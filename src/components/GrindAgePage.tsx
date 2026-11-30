@@ -35,6 +35,7 @@ type Props = {
   connected: boolean
   onBack: () => void
   onOpenSettings: () => void
+  onShare?: (data: GrindAgeOk) => void
 }
 
 const GAUGE_MAX = 300
@@ -60,7 +61,7 @@ function BackHeader({ onBack, children }: { onBack: () => void; children?: React
 }
 
 /** Full page behind the Home card: the hero reading, pace, trend, what drives it, and a quick way to log weight. */
-export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings }: Props) {
+export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings, onShare }: Props) {
   const { data, loading, error, refresh } = grindAge
 
   // A pushed page opens at the top, whatever the previous tab's scroll was
@@ -69,7 +70,7 @@ export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings }: Pr
   }, [])
 
   if (connected && data?.status === 'ok') {
-    return <GrindAgeBody data={data} error={error} onBack={onBack} onRefresh={refresh} />
+    return <GrindAgeBody data={data} error={error} onBack={onBack} onRefresh={refresh} onShare={onShare} />
   }
 
   let body: ReactNode
@@ -123,11 +124,13 @@ function GrindAgeBody({
   error,
   onBack,
   onRefresh,
+  onShare,
 }: {
   data: GrindAgeOk
   error: string | null
   onBack: () => void
   onRefresh: () => Promise<boolean>
+  onShare?: (data: GrindAgeOk) => void
 }) {
   const { result, pace, history } = data
   const chrono = result.chronologicalAge
@@ -154,7 +157,7 @@ function GrindAgeBody({
 
       <div className="ga-layout">
         <div className="ga-col ga-col--hero">
-          <Hero data={data} gap={gap} tone={tone} />
+          <Hero data={data} gap={gap} tone={tone} onShare={onShare} />
           <PaceCard pace={pace} history={history} weekStart={data.weekStart} />
 
           <div className="section-header">
@@ -207,7 +210,17 @@ function GrindAgeBody({
   )
 }
 
-function Hero({ data, gap, tone }: { data: GrindAgeOk; gap: number; tone: ReturnType<typeof gapTone> }) {
+function Hero({
+  data,
+  gap,
+  tone,
+  onShare,
+}: {
+  data: GrindAgeOk
+  gap: number
+  tone: ReturnType<typeof gapTone>
+  onShare?: (data: GrindAgeOk) => void
+}) {
   const { result, pace } = data
   const chrono = result.chronologicalAge
   const [ref, width] = useElementWidth<HTMLDivElement>()
@@ -257,6 +270,11 @@ function Hero({ data, gap, tone }: { data: GrindAgeOk; gap: number; tone: Return
       </div>
 
       <p className="t-subhead ga-sentence">{gapSentence(gap)}</p>
+      {onShare && (
+        <button type="button" className="btn btn-ghost btn-sm ga-share" onClick={() => onShare(data)}>
+          Share
+        </button>
+      )}
     </section>
   )
 }

@@ -9,6 +9,7 @@ import { LiftEditorSheet } from './components/LiftEditorSheet'
 import { LiftProgressSheet } from './components/LiftProgressSheet'
 import { LogDetail } from './components/LogDetail'
 import { LogFormSheet } from './components/LogFormSheet'
+import { ShareCardSheet, type ShareTarget } from './components/ShareCardSheet'
 import { LogMealSheet } from './components/LogMealSheet'
 import { OAuthConsentRoute } from './components/OAuthConsent'
 import { HistoryPage } from './components/HistoryPage'
@@ -32,9 +33,11 @@ import { useTheme } from './hooks/useTheme'
 import { useTrackedLifts } from './hooks/useTrackedLifts'
 import { friendlyDateShort, toLocalDateString } from './lib/dates'
 import { weekWindow } from './lib/foodWeek'
+import { fetchMeals } from './lib/meals'
+import type { LiftHistoryPoint } from './lib/overload'
 import { supabase } from './lib/supabase'
 import { restDeepLinkDate } from './lib/push'
-import { formatPrToast } from './lib/strength'
+import { formatPrToast, type PrKind } from './lib/strength'
 import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type MealSlot, type TrackedLift } from './types/database'
 
 type LiftSheetState =
@@ -107,7 +110,12 @@ export default function App() {
   const [detailId, setDetailId] = useState<string | null>(null)
   const [liftSheet, setLiftSheet] = useState<LiftSheetState>(null)
   const [progressLift, setProgressLift] = useState<TrackedLift | null>(null)
-  const [toast, setToast] = useState<{ msg: string; variant: 'ok' | 'error' } | null>(null)
+  const [toast, setToast] = useState<{
+    msg: string
+    variant: 'ok' | 'error'
+    action?: { label: string; onClick: () => void }
+  } | null>(null)
+  const [shareCard, setShareCard] = useState<ShareTarget | null>(null)
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
   const [settingsFrom, setSettingsFrom] = useState<Tab>('home')
   /** Scroll Settings to the Gemini key group on open (from the log meal sheet) */
@@ -144,9 +152,18 @@ export default function App() {
     if (tab === 'home') void refreshHomeMeals()
   }, [tab, refreshHomeMeals])
 
-  const showToast = useCallback((msg: string, variant: 'ok' | 'error' = 'ok') => {
-    setToast({ msg, variant })
-  }, [])
+  const showToast = useCallback(
+    (msg: string, variant: 'ok' | 'error' = 'ok', action?: { label: string; onClick: () => void }) => {
+      setToast({ msg, variant, action })
+    },
+    [],
+  )
+
+  const userId = user?.id
+  const fetchWeekMeals = useCallback(
+    (from: string, to: string) => (userId ? fetchMeals(userId, from, to) : Promise.resolve([])),
+    [userId],
+  )
 
   // Opened from a workout notification (/app?workout=<id>)
   useEffect(() => {
@@ -460,6 +477,7 @@ export default function App() {
                 onOpenLift={(lift) => setProgressLift(lift)}
                 health={health}
                 weightUnit={weightUnit}
+                onShareWeek={() => setShareCard({ kind: 'week', date: toLocalDateString() })}
               />
             )}
             {tab === 'body' && (
@@ -508,6 +526,7 @@ export default function App() {
                   },
                 }}
                 connected={health.isConnected}
+                onShare={(data) => setShareCard({ kind: 'age', data })}
                 onBack={() => setTab(grindAgeFrom)}
                 onOpenSettings={() => {
                   setSettingsFrom('grind-age')
@@ -600,6 +619,9 @@ export default function App() {
           showToast('Lift removed')
           setProgressLift(null)
         }}
+        onShare={(lift, history, targetId) =>
+          setShareCard({ kind: 'pr', liftName: lift.exercise_name, history, targetId, unit: lift.unit })
+        }
       />
 
       <LiftEditorSheet
@@ -618,7 +640,25 @@ export default function App() {
               input.sets_detail ?? [],
               input.unit === 'lb' ? 'lb' : 'kg',
             )
-            showToast(prToast ?? 'Lift updated')
+            const liftId = liftSheet.lift.id
+            const liftName = input.exercise_name.trim()
+            const prKind: PrKind | undefined = (['oneRepMax', 'heaviest', 'volume'] as const).find((k) => prKinds.includes(k))
+            showToast(
+              prToast ?? 'Lift updated',
+              'ok',
+              prToast
+                ? {
+                    label: 'Share',
+                    onClick: () => {
+                      const unit = input.unit
+                      // A failed read opens the sheet on its "couldn't load" state rather than a spinner
+                      void fetchHistory(liftId, 1000)
+                        .catch((): LiftHistoryPoint[] => [])
+                        .then((history) => setShareCard({ kind: 'pr', liftName, history, prKind, unit }))
+                    },
+                  }
+                : undefined,
+            )
             setLiftSheet(null)
             // Keep progress sheet in sync if reopened
             setProgressLift(null)
@@ -645,6 +685,7 @@ export default function App() {
         photoUrl={detailLog ? photoUrls[detailLog.id] : undefined}
         onClose={() => setDetailId(null)}
         onEdit={openEdit}
+        onShare={(log) => setShareCard({ kind: 'workout', log })}
         onDelete={async (id) => {
           try {
             await removeLog(id)
@@ -656,9 +697,22 @@ export default function App() {
         }}
       />
 
+      <ShareCardSheet
+        target={shareCard}
+        onClose={() => setShareCard(null)}
+        weightUnit={weightUnit}
+        weekStart={weekStart}
+        weeklyGoal={weeklyGoal}
+        streak={stats.current}
+        logs={logs}
+        fetchAllHistory={fetchAllHistory}
+        fetchWeekMeals={fetchWeekMeals}
+      />
+
       <Toast
         message={toast?.msg ?? null}
         variant={toast?.variant}
+        action={toast?.action}
         onDone={() => setToast(null)}
       />
 

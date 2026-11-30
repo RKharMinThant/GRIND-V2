@@ -5,6 +5,7 @@
 //           |instrument   (hero primitives: ArcGauge, Ring glow, CountUp)
 //           |nutrition|nutrition-setup|nutrition-over|nutrition-bonus   (Home food card states)
 //           |food|food-empty|food-setup|food-bonus|food-over|food-loading   (Food tab states)
+//           |share-gallery|share-sheet (&kind=workout|workout-nophoto|pr|week|age)
 //           |sheet-meal-review|sheet-meal-quick|sheet-targets
 //           |add-search|add-portion|add-saved|add-scan-denied|food-copy|food-panel   (add food; panel at ≥1024px)
 //           history (List) | calendar (Month)   (merged History page)   |log-chooser (dock Log menu)
@@ -49,6 +50,7 @@ import type { Log, Meal, MealSlot, TrackedLift } from '../types/database'
 import * as fx from './fixtures'
 import { demoDraft, demoFoodApi, demoPortionHit } from './foodFixtures'
 import { FoodApiContext } from '../hooks/useFoodApi'
+import { ShareGallery, ShareSheetPreview } from './ShareGallery'
 
 const SCREENS = [
   'home',
@@ -93,6 +95,8 @@ const SCREENS = [
   'add-scan-denied',
   'food-copy',
   'food-panel',
+  'share-gallery',
+  'share-sheet',
 ] as const
 type Screen = (typeof SCREENS)[number]
 
@@ -351,6 +355,8 @@ export default function DesignPreview() {
   }
 
   if (screen === 'instrument') return <InstrumentPreview />
+  if (screen === 'share-gallery') return <ShareGallery />
+  if (screen === 'share-sheet') return <ShareSheetPreview />
 
   if (screen === 'oauth-consent') {
     return (

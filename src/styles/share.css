@@ -1,0 +1,119 @@
+/* Share card sheet: live preview, style and size controls */
+.sheet--share .share-preview-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 20px;
+}
+
+.share-preview {
+  position: relative;
+  /* Fit the card inside a box, whatever its shape */
+  height: min(40vh, 460px);
+  max-width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-2);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.share-preview[data-sticker='true'] {
+  background-color: #8e8e93;
+  background-image:
+    linear-gradient(45deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.18) 75%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.18) 75%);
+  background-size: 24px 24px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+
+.share-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.share-spinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.share-weekstep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.share-weekstep-label {
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.share-weekstep .btn-icon {
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.share-weekstep .btn-icon:disabled {
+  opacity: 0.35;
+}
+
+.share-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 0 4px;
+  color: var(--text);
+}
+
+.share-sticker .sheet-hint {
+  text-align: center;
+}
+
+.share-note {
+  text-align: center;
+}
+
+.share-actions .btn-ghost {
+  flex: none;
+}
+
+/* Toast with an action (PR "Share") */
+.toast.toast--action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 22px;
+  padding-right: 8px;
+}
+
+.toast.toast--action.show {
+  pointer-events: auto;
+}
+
+.toast-action {
+  flex: none;
+  min-height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.ga-share {
+  display: flex;
+  margin: 16px auto 0;
+}

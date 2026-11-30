@@ -36,6 +36,7 @@ type Props = {
   onOpenLift: (lift: TrackedLift) => void
   health: HealthState
   weightUnit: WeightUnit
+  onShareWeek?: () => void
 }
 
 export function ProgressView({
@@ -49,6 +50,7 @@ export function ProgressView({
   weekStart = DEFAULT_WEEK_START,
   health,
   weightUnit,
+  onShareWeek,
 }: Props) {
   const insights = buildProgressInsights(logs, weeklyGoal, weekStart)
   const maxWeek = Math.max(1, ...insights.last4Weeks.map((w) => w.count), weeklyGoal)
@@ -114,7 +116,14 @@ export function ProgressView({
 
       <div className="progress-layout">
         <div className="progress-col progress-col--load">
-          <div className="section-header">Last 4 weeks</div>
+          <div className="section-header">
+            <span>Last 4 weeks</span>
+            {onShareWeek && (
+              <button type="button" onClick={onShareWeek}>
+                Share week
+              </button>
+            )}
+          </div>
           <div className="card week-card">
             <div className="week-bars">
               {insights.last4Weeks.map((w) => (

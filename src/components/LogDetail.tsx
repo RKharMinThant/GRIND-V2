@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { pickHealthFields } from '../health/logic'
 import { friendlyDate } from '../lib/dates'
-import { formatFocusAreas, formatGrams, parseFocusAreas, type Log } from '../types/database'
+import { formatFocusAreas, formatGrams, isRestLog, parseFocusAreas, type Log } from '../types/database'
 import { HealthStats } from './HealthStats'
 import { Sheet, SheetAction, SheetCancel, SheetHeader } from './Sheet'
 import { WorkoutMetrics } from './WorkoutMetrics'
@@ -12,9 +12,10 @@ type Props = {
   onClose: () => void
   onEdit: (log: Log) => void
   onDelete: (id: string) => Promise<void>
+  onShare?: (log: Log) => void
 }
 
-export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete }: Props) {
+export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }: Props) {
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const open = Boolean(log)
@@ -141,6 +142,14 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete }: Props) {
           <div className="sheet-card">
             <p>{current.notes}</p>
           </div>
+        </div>
+      )}
+
+      {onShare && !isRestLog(current.workout) && (
+        <div className="sheet-section">
+          <button type="button" className="btn btn-ghost btn-full" onClick={() => onShare(current)} disabled={busy}>
+            Share
+          </button>
         </div>
       )}
 

@@ -19,6 +19,8 @@ type Props = {
   onClose: () => void
   onEdit: (lift: TrackedLift) => void
   onDelete: (lift: TrackedLift) => Promise<void>
+  /** Share the best set; history is the lift's full history and targetId the point it was set in */
+  onShare?: (lift: TrackedLift, history: LiftHistoryPoint[], targetId: string) => void
 }
 
 export function LiftProgressSheet({
@@ -27,6 +29,7 @@ export function LiftProgressSheet({
   onClose,
   onEdit,
   onDelete,
+  onShare,
 }: Props) {
   const open = Boolean(liftProp)
   // Keep the last lift on screen while the sheet slides away
@@ -142,6 +145,10 @@ export function LiftProgressSheet({
       setConfirmDelete(false)
     }
   }
+
+  const bestPoint = strength.bests.heaviest
+    ? history.find((p) => p.recorded_at === strength.bests.heaviest?.recorded_at)
+    : undefined
 
   const titleId = 'lift-progress-title'
   const arrowTone = status?.status === 'up' ? 'up' : status?.status === 'down' ? 'down' : 'flat'
@@ -295,6 +302,14 @@ export function LiftProgressSheet({
           </div>
         </div>
       </section>
+
+      {onShare && bestPoint && (
+        <div className="sheet-section">
+          <button type="button" className="btn btn-ghost btn-full" onClick={() => onShare(shown, history, bestPoint.id)}>
+            Share best set
+          </button>
+        </div>
+      )}
 
       <p className="t-footnote lp-muted lp-updated">Last updated {friendlyUpdatedAt(shown.updated_at)}</p>
 
