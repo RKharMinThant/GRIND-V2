@@ -12,6 +12,7 @@ import {
 import { createPortal } from 'react-dom'
 import { spring } from 'motion'
 import { SheetContext, useSheetClose, type SheetApi } from '../hooks/useSheetClose'
+import { registerOpenSheet } from '../hooks/useAnySheetOpen'
 import { SheetValue, useSheetDrag, type SheetRelease, shouldDismiss } from '../hooks/useSheetDrag'
 
 type Playback = { stop: () => void; finished: Promise<void> }
@@ -142,6 +143,19 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
+/** Wide screens show sheets as a centred dialog instead of a bottom sheet (see sheets.css). */
+const DESKTOP_QUERY = '(min-width: 1024px)'
+function useIsDesktop(): boolean {
+  const [desktop, setDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia(DESKTOP_QUERY).matches)
+  useEffect(() => {
+    const query = window.matchMedia(DESKTOP_QUERY)
+    const onChange = () => setDesktop(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+  return desktop
+}
+
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
@@ -167,6 +181,9 @@ function SheetPanel({
   onExited,
 }: SheetProps & { onExited: () => void }) {
   const reduced = usePrefersReducedMotion()
+  const desktop = useIsDesktop()
+  const desktopRef = useRef(desktop)
+  desktopRef.current = desktop
   const panelRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const gripRef = useRef<HTMLDivElement>(null)
@@ -190,6 +207,16 @@ function SheetPanel({
       const f = fade.get()
       const h = heightRef.current || window.innerHeight
       const panel = panelRef.current
+      if (desktopRef.current) {
+        // Dialog: the same 0..innerHeight value drives a scale + fade instead of a slide
+        const p = Math.max(0, Math.min(1, 1 - offset / window.innerHeight))
+        if (panel) {
+          panel.style.transform = `scale(${0.96 + 0.04 * p})`
+          panel.style.opacity = String(p * f)
+        }
+        if (scrimRef.current) scrimRef.current.style.opacity = String(p * f)
+        return
+      }
       if (panel) {
         panel.style.transform = `translate3d(0, ${offset}px, 0)`
         panel.style.opacity = String(f)
@@ -199,7 +226,7 @@ function SheetPanel({
     apply()
     const stops = [y.on(apply), fade.on(apply)]
     return () => stops.forEach((stop) => stop())
-  }, [y, fade])
+  }, [y, fade, desktop])
 
   /* Latest props for async callbacks */
   const live = useRef({ open, onClose, dismissible, onOpened, onExited, reduced })
@@ -236,6 +263,9 @@ function SheetPanel({
       if (live.current.reduced) {
         y.set(0)
         anim.current = animate(fade, 1, { tween: 200 })
+      } else if (desktopRef.current) {
+        fade.set(1)
+        anim.current = animate(y, 0, { tween: 220 })
       } else {
         fade.set(1)
         anim.current = animate(y, 0, SETTLE)
@@ -268,6 +298,8 @@ function SheetPanel({
       }
       if (live.current.reduced) {
         anim.current = animate(fade, 0, { tween: 180 })
+      } else if (desktopRef.current) {
+        anim.current = animate(y, window.innerHeight, { tween: 160 })
       } else {
         anim.current = animate(y, getHeight() + 24, {
           response: 0.38,
@@ -347,7 +379,7 @@ function SheetPanel({
   const { gripProps } = useSheetDrag({
     y,
     getHeight,
-    enabled: dismissible,
+    enabled: dismissible && !desktop,
     scrollRef,
     onGrab,
     onRelease,
@@ -356,6 +388,7 @@ function SheetPanel({
   /* Esc, focus containment, scroll lock, focus return */
   useEffect(() => {
     sheetStack.push(id)
+    const releaseCount = registerOpenSheet()
     const unlock = lockBody()
     const returnTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
     // Opened from inside another sheet (which may be on its way out): fall back to where that one
@@ -369,7 +402,7 @@ function SheetPanel({
 
     const isTop = () => sheetStack[sheetStack.length - 1] === id
     const onKey = (e: KeyboardEvent) => {
-      if (!isTop()) return
+      if (!isTop() || e.defaultPrevented) return
       if (e.key === 'Escape') {
         if (!live.current.open || !live.current.dismissible) return
         e.preventDefault()
@@ -410,6 +443,7 @@ function SheetPanel({
       document.removeEventListener('focusin', onFocusIn)
       const at = sheetStack.indexOf(id)
       if (at >= 0) sheetStack.splice(at, 1)
+      releaseCount()
       sheetFocus.delete(id)
       unlock()
       const target = [returnTo, fallback].find(
@@ -440,7 +474,7 @@ function SheetPanel({
 
   return (
     <SheetContext.Provider value={api}>
-      <div className="sheet-root">
+      <div className="sheet-root" data-desktop={desktop ? 'true' : undefined}>
         <div ref={scrimRef} className="sheet-scrim" style={{ opacity: 0 }} aria-hidden onClick={requestClose} />
         <div
           ref={panelRef}

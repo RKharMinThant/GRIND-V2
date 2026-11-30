@@ -307,3 +307,99 @@
 .heatmap-legend .swatch.l3 {
   background: var(--accent);
 }
+
+/* ── Desktop Summary ───────────────────────────────────────────────────────────
+   Three columns grouped by what you scan together: Training (week, totals,
+   activity), Body and fuel (food, steps, readiness, GRIND Age), Journal (a
+   detected workout, recent sessions). Two columns below 1360px, with the
+   journal spanning the row underneath. Phones render one stream (Dashboard.tsx). */
+@media (min-width: 1024px) {
+  .home-greeting {
+    margin-bottom: 8px;
+  }
+
+  .home-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    align-items: start;
+  }
+
+  .home-col {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .home-col--journal {
+    grid-column: 1 / -1;
+    margin-top: 24px;
+  }
+
+  .home-cell {
+    min-width: 0;
+  }
+
+  .home-cell:empty {
+    display: none;
+  }
+
+  /* The column gap carries the rhythm, so the first header sits flush */
+  .home-cell .section-header:first-child {
+    margin-top: 0;
+  }
+
+  /* Journal rows become separate cards when the column is wide */
+  .home-cols .home-col--journal .logs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .home-col--journal .log-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  .home-col--journal .log-card::after {
+    display: none;
+  }
+
+  .home-col--journal .empty {
+    max-width: 480px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .home-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .home-col--journal {
+    grid-column: auto;
+    margin-top: 0;
+  }
+
+  /* Back to one joined list inside the narrow column */
+  .home-cols .home-col--journal .logs-grid {
+    display: block;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .home-col--journal .log-card {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .home-col--journal .log-card::after {
+    display: block;
+  }
+}

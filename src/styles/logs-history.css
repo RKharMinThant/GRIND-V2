@@ -3,20 +3,15 @@
   margin-bottom: 12px;
 }
 
-.history-calendar-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+/* List | Month switch under the title */
+.history-seg {
+  margin-bottom: 16px;
 }
 
-.history-calendar-btn svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+@media (min-width: 720px) {
+  .history-seg {
+    max-width: 280px;
+  }
 }
 
 /* iOS search field: fill, magnifier inset */
@@ -80,4 +75,94 @@
   font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
+}
+
+.date-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-dim);
+  color: var(--accent-ink);
+}
+
+.date-filter-clear {
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+/* ── Desktop: month on the left, list on the right, no switch ──────────────── */
+@media (min-width: 1024px) {
+  .history-split {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .history-cal {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* room for the focus ring inside the scroll box */
+    padding: 3px;
+    margin: -3px;
+  }
+
+  .history-main {
+    min-width: 0;
+  }
+
+  .history-page .page-header {
+    margin-bottom: 24px;
+  }
+
+  /* Chips wrap instead of scrolling edge to edge */
+  .history-page .filter-row {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .history-main .search-field {
+    max-width: 480px;
+  }
+
+  .history-main .month-group:first-of-type .section-header {
+    margin-top: 24px;
+  }
+
+  /* Entries as separate cards, two across when the column allows */
+  .history-main .list-group.logs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 8px 12px;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .history-main .log-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  .history-main .log-card::after {
+    display: none;
+  }
+}
+
+@media (min-width: 1360px) {
+  .history-split {
+    grid-template-columns: 420px minmax(0, 1fr);
+  }
 }

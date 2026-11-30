@@ -1,7 +1,7 @@
 // Loading, delivering to and pruning a user's push subscriptions.
 // Shared by push-test (one user, on demand) and push-dispatch (everyone, on a schedule).
 
-import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2.119.2'
 import { sendPush, type PushPayload, type StoredSubscription } from './webpush.ts'
 
 /** Consecutive failures tolerated before a subscription is dropped. */

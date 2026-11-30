@@ -346,6 +346,28 @@ export const foodMealsOver: Meal[] = [
   ]),
 ]
 
+/** Earlier days for the Food week strip: a light day, a heavy one, and a few near target. */
+const pastDay = (daysAgo: number, id: string, rows: [Meal['slot'], string, number, number][]): Meal[] =>
+  rows.map(([slot, name, kcal, protein], n) => ({
+    ...mkMeal(`${id}${n}`, slot, 'quick', false, null, [
+      { name, grams: null, kcal, protein_g: protein, carbs_g: Math.round((kcal * 0.45) / 4), fat_g: Math.round((kcal * 0.3) / 9), fiber_g: 4 },
+    ]),
+    eaten_on: addDays(todayStr, -daysAgo),
+  }))
+
+export const foodPastMeals: Meal[] = [
+  ...pastDay(1, 'p1', [['breakfast', 'Oats and berries', 480, 22], ['lunch', 'Chicken wrap', 720, 46], ['dinner', 'Salmon and rice', 850, 52], ['snack', 'Greek yoghurt', 260, 24]]),
+  ...pastDay(2, 'p2', [['breakfast', 'Pancakes', 820, 20], ['lunch', 'Burger and fries', 1150, 48], ['dinner', 'Pasta bolognese', 940, 44], ['snack', 'Ice cream', 310, 5]]),
+  ...pastDay(3, 'p3', [['breakfast', 'Eggs on toast', 450, 24], ['lunch', 'Tuna salad', 610, 44], ['dinner', 'Steak and potatoes', 900, 58]]),
+  ...pastDay(4, 'p4', [['lunch', 'Chicken bowl', 780, 54], ['dinner', 'Stir fry', 700, 38]]),
+  ...pastDay(5, 'p5', [['breakfast', 'Protein smoothie', 420, 36], ['lunch', 'Turkey sandwich', 640, 38], ['dinner', 'Curry and rice', 1020, 40], ['snack', 'Almonds', 200, 7]]),
+  ...pastDay(6, 'p6', [['breakfast', 'Granola bowl', 520, 16], ['dinner', 'Pizza (2 slices)', 780, 32]]),
+]
+
+/** Today plus the six days before it, as the Food page loads them. */
+export const foodWeekMeals: Meal[] = [...foodMeals, ...foodPastMeals]
+export const foodWeekMealsOver: Meal[] = [...foodMealsOver, ...foodPastMeals]
+
 export const foodTotalsNormal = dayTotals(foodMeals.flatMap((m) => m.items))
 export const foodTotalsOver = dayTotals(foodMealsOver.flatMap((m) => m.items))
 

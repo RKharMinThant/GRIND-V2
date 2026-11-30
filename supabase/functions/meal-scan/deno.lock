@@ -2,6 +2,7 @@
   "version": "5",
   "specifiers": {
     "jsr:@supabase/supabase-js@2": "2.119.2",
+    "jsr:@supabase/supabase-js@2.119.2": "2.119.2",
     "npm:@supabase/auth-js@2.119.2": "2.119.2",
     "npm:@supabase/functions-js@2.119.2": "2.119.2",
     "npm:@supabase/postgrest-js@2.119.2": "2.119.2",

@@ -37,7 +37,7 @@ export type Profile = {
 export type NutritionGoal = 'lose' | 'maintain' | 'gain'
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
-export type MealSource = 'photo' | 'quick' | 'agent'
+export type MealSource = 'photo' | 'quick' | 'agent' | 'search' | 'barcode' | 'saved' | 'copy'
 
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const satisfies readonly MealSlot[]
 
@@ -79,6 +79,60 @@ export type Meal = {
   created_at: string
   updated_at: string
   items: MealItem[]
+}
+
+/** A food from USDA or Open Food Facts (mirrors FoodHit in supabase/functions/_shared/foodSources.ts). Numbers per 100 g. */
+export type FoodHit = {
+  origin: 'usda' | 'off'
+  origin_ref: string
+  name: string
+  brand: string | null
+  /** Null for Open Food Facts search hits: they come without nutrients, so look the barcode up (lookupBarcode) first */
+  per100g: Per100g | null
+  serving: { label: string; grams: number } | null
+}
+
+export type Per100g = { kcal: number; protein_g: number; carbs_g: number; fat_g: number; fiber_g: number | null }
+
+/** A hit that carries its nutrition, ready to portion */
+export type NutrientHit = FoodHit & { per100g: Per100g }
+
+export type SavedFoodOrigin = 'custom' | 'usda' | 'off'
+
+/** A food in the user's library (migration 025). Numbers are per serving. */
+export type SavedFood = {
+  id: string
+  user_id: string
+  name: string
+  brand: string | null
+  origin: SavedFoodOrigin
+  origin_ref: string | null
+  serving_label: string
+  serving_g: number | null
+  kcal: number
+  protein_g: number
+  carbs_g: number
+  fat_g: number
+  fiber_g: number | null
+  pinned: boolean
+  last_used_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type SavedFoodInput = {
+  name: string
+  brand?: string | null
+  origin?: SavedFoodOrigin
+  origin_ref?: string | null
+  serving_label?: string
+  serving_g?: number | null
+  kcal: number
+  protein_g?: number
+  carbs_g?: number
+  fat_g?: number
+  fiber_g?: number | null
+  pinned?: boolean
 }
 
 export type Log = {

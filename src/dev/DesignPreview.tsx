@@ -4,7 +4,11 @@
 //           |grindage|grindage-new|sheet-rest|sheet-calendar   (sheet-grindage = grindage)
 //           |instrument   (hero primitives: ArcGauge, Ring glow, CountUp)
 //           |nutrition|nutrition-setup|nutrition-over|nutrition-bonus   (Home food card states)
-//           |food|food-empty|sheet-meal-review|sheet-meal-quick|sheet-targets
+//           |food|food-empty|food-setup|food-bonus|food-over|food-loading   (Food tab states)
+//           |sheet-meal-review|sheet-meal-quick|sheet-targets
+//           |add-search|add-portion|add-saved|add-scan-denied|food-copy|food-panel   (add food; panel at ≥1024px)
+//           history (List) | calendar (Month)   (merged History page)   |log-chooser (dock Log menu)
+//   Wide layouts: open at a window ≥1024px for the sidebar, two-column Food and dialog sheets.
 //   &theme=light|dark   (default dark)
 // Mounted only when import.meta.env.DEV (see main.tsx), so production builds drop it.
 
@@ -13,7 +17,6 @@ import { AnimatedPage } from '../components/AnimatedPage'
 import { AuthScreen } from '../components/AuthScreen'
 import { BodyView } from '../components/BodyView'
 import { CalendarSheet } from '../components/CalendarSheet'
-import { CalendarView } from '../components/CalendarView'
 import { Dashboard } from '../components/Dashboard'
 import { FoodPage } from '../components/FoodPage'
 import { GrindAgePage } from '../components/GrindAgePage'
@@ -23,7 +26,7 @@ import { LogDetail } from '../components/LogDetail'
 import { LogFormSheet } from '../components/LogFormSheet'
 import { LogMealSheet } from '../components/LogMealSheet'
 import { OAuthConsent } from '../components/OAuthConsent'
-import { LogsList } from '../components/LogsList'
+import { HistoryPage } from '../components/HistoryPage'
 import { ProgressView } from '../components/ProgressView'
 import { RestDaySheet } from '../components/RestDaySheet'
 import { SettingsView } from '../components/SettingsView'
@@ -37,12 +40,15 @@ import { useHealth } from '../health/useHealth'
 import type { GrindAgeState } from '../hooks/useGrindAge'
 import type { useMeals } from '../hooks/useMeals'
 import { toLocalDateString } from '../lib/dates'
+import { weekWindow } from '../lib/foodWeek'
 import { dayTotals } from '../lib/nutrition'
 import type { ThemePreference } from '../lib/theme'
 import type { AgentGrant } from '../hooks/useAgentGrants'
 import type { GeminiKeyStatus } from '../hooks/useGeminiKey'
-import type { Log, Meal, TrackedLift } from '../types/database'
+import type { Log, Meal, MealSlot, TrackedLift } from '../types/database'
 import * as fx from './fixtures'
+import { demoDraft, demoFoodApi, demoPortionHit } from './foodFixtures'
+import { FoodApiContext } from '../hooks/useFoodApi'
 
 const SCREENS = [
   'home',
@@ -72,10 +78,21 @@ const SCREENS = [
   'nutrition-bonus',
   'food',
   'food-empty',
+  'food-setup',
+  'food-bonus',
+  'food-over',
+  'food-loading',
+  'log-chooser',
   'sheet-meal-review',
   'sheet-meal-quick',
   'sheet-meal-nokey',
   'sheet-targets',
+  'add-search',
+  'add-portion',
+  'add-saved',
+  'add-scan-denied',
+  'food-copy',
+  'food-panel',
 ] as const
 type Screen = (typeof SCREENS)[number]
 
@@ -105,10 +122,21 @@ const TAB_FOR_SCREEN: Partial<Record<Screen, Tab>> = {
   'nutrition-bonus': 'home',
   food: 'food',
   'food-empty': 'food',
+  'food-setup': 'food',
+  'food-bonus': 'food',
+  'food-over': 'food',
+  'food-loading': 'food',
+  'log-chooser': 'home',
   'sheet-meal-review': 'food',
   'sheet-meal-quick': 'food',
   'sheet-meal-nokey': 'food',
   'sheet-targets': 'home',
+  'add-search': 'food',
+  'add-portion': 'food',
+  'add-saved': 'food',
+  'add-scan-denied': 'food',
+  'food-copy': 'food',
+  'food-panel': 'food',
 }
 
 /** Stable references: the key status hooks refetch when these change. */
@@ -198,7 +226,7 @@ function InstrumentPreview() {
   )
 }
 
-const tabIndex = (tab: Tab) => (tab === 'home' ? 0 : tab === 'history' ? 1 : tab === 'progress' ? 2 : 3)
+const tabIndex = (tab: Tab) => (tab === 'home' ? 0 : tab === 'food' ? 1 : tab === 'progress' ? 2 : 3)
 
 export default function DesignPreview() {
   const initial = useMemo(readParams, [])
@@ -219,30 +247,55 @@ export default function DesignPreview() {
   const [detail, setDetail] = useState<Log | null>(screen === 'sheet-detail' ? fx.sampleLog : null)
   const [restOpen, setRestOpen] = useState(screen === 'sheet-rest')
   const [calendarOpen, setCalendarOpen] = useState(screen === 'sheet-calendar')
-  const [mealOpen, setMealOpen] = useState(screen === 'sheet-meal-review' || screen === 'sheet-meal-quick' || screen === 'sheet-meal-nokey')
+  const [mealOpen, setMealOpen] = useState(
+    screen === 'sheet-meal-review' ||
+      screen === 'sheet-meal-quick' ||
+      screen === 'sheet-meal-nokey' ||
+      screen === 'add-search' ||
+      screen === 'add-portion' ||
+      screen === 'add-saved' ||
+      screen === 'add-scan-denied',
+  )
   const [targetsOpen, setTargetsOpen] = useState(screen === 'sheet-targets')
   const [foodDate, setFoodDate] = useState(toLocalDateString())
+  const [mealSlot, setMealSlot] = useState<MealSlot | undefined>()
 
   const nutrition =
-    screen === 'nutrition-setup' ? fx.nutritionSetup : screen === 'nutrition-bonus' ? fx.nutritionBonus : fx.nutritionNormal
-  const foodList = screen === 'food-empty' || foodDate !== toLocalDateString() ? NO_MEALS : screen === 'nutrition-over' ? fx.foodMealsOver : fx.foodMeals
+    screen === 'nutrition-setup' || screen === 'food-setup'
+      ? fx.nutritionSetup
+      : screen === 'nutrition-bonus' || screen === 'food-bonus'
+        ? fx.nutritionBonus
+        : screen === 'food-loading'
+          ? { ...fx.nutritionNormal, loading: true }
+          : fx.nutritionNormal
+  const overScreen = screen === 'nutrition-over' || screen === 'food-over'
+  const foodRange = weekWindow(toLocalDateString(), foodDate)
+  const foodList = useMemo(
+    () =>
+      screen === 'food-empty'
+        ? NO_MEALS
+        : screen === 'food-copy'
+          ? fx.foodPastMeals.filter((m) => m.eaten_on >= foodRange.from && m.eaten_on <= foodRange.to)
+          : (overScreen ? fx.foodWeekMealsOver : fx.foodWeekMeals).filter((m) => m.eaten_on >= foodRange.from && m.eaten_on <= foodRange.to),
+    [screen, overScreen, foodRange.from, foodRange.to],
+  )
   const foodTotals = screen === 'nutrition-setup' ? dayTotals([]) : screen === 'nutrition-over' ? fx.foodTotalsOver : fx.foodTotalsNormal
+  const foodApi = useMemo(() => demoFoodApi({ cameraDenied: screen === 'add-scan-denied' }), [screen])
   const mealsApi: Pick<
     ReturnType<typeof useMeals>,
-    'meals' | 'loading' | 'error' | 'totals' | 'refresh' | 'updateItem' | 'deleteItem' | 'deleteMeal' | 'getMealPhotoUrl'
+    'meals' | 'loading' | 'error' | 'refresh' | 'updateItem' | 'deleteItem' | 'deleteMeal' | 'getMealPhotoUrl'
   > = useMemo(
     () => ({
       meals: foodList,
-      loading: false,
+      loading: screen === 'food-loading',
       error: null,
-      totals: dayTotals(foodList.flatMap((m) => m.items)),
       refresh: asyncNoop,
       updateItem: async () => fx.foodMeals[0].items[0],
       deleteItem: asyncNoop,
       deleteMeal: asyncNoop,
       getMealPhotoUrl: async () => fx.mealPhotoPlaceholder,
     }),
-    [foodList],
+    [foodList, screen],
   )
 
   useEffect(() => {
@@ -330,7 +383,7 @@ export default function DesignPreview() {
   }
 
   return (
-    <>
+    <FoodApiContext.Provider value={foodApi}>
       <Shell
         tab={tab}
         displayName={fx.profile.displayName}
@@ -339,11 +392,16 @@ export default function DesignPreview() {
         onThemeCycle={cycleTheme}
         onTab={setTab}
         onNewLog={() => setLogOpen(true)}
+        onLogMeal={() => {
+          setMealSlot(undefined)
+          setMealOpen(true)
+        }}
+        defaultChooserOpen={screen === 'log-chooser'}
         onOpenSettings={() => openSettings(tab === 'settings' ? 'home' : tab)}
         // The Calendar tab only has a dock slot for accounts without the Body tab
         showBody={screen !== 'calendar'}
       >
-        <AnimatedPage pageKey={tab} tabIndex={tabIndex(tab)}>
+        <AnimatedPage pageKey={tab === 'calendar' ? 'history' : tab} tabIndex={tabIndex(tab)}>
           {tab === 'home' && (
             <Dashboard
               logs={fx.logs}
@@ -380,20 +438,27 @@ export default function DesignPreview() {
             <FoodPage
               date={foodDate}
               onDateChange={setFoodDate}
+              range={foodRange}
               meals={mealsApi}
               nutrition={nutrition}
-              onBack={() => setTab('home')}
-              onLogMeal={() => setMealOpen(true)}
+              onSaveMeal={asyncNoop}
+              panelInit={screen === 'food-panel' ? { initialQuery: 'banana', initialDraft: demoDraft } : undefined}
+              onLogMeal={(slot) => {
+                setMealSlot(slot)
+                setMealOpen(true)
+              }}
               onOpenTargets={() => setTargetsOpen(true)}
               onNotify={noop}
             />
           )}
-          {tab === 'history' && (
-            <LogsList
+          {(tab === 'history' || tab === 'calendar') && (
+            <HistoryPage
+              view={tab === 'calendar' ? 'month' : 'list'}
+              onView={(v) => setTab(v === 'month' ? 'calendar' : 'history')}
               logs={fx.logs}
               photoUrls={fx.photoUrls}
               onOpenLog={(id) => setDetail(fx.logs.find((l) => l.id === id) ?? null)}
-              onOpenCalendar={() => setCalendarOpen(true)}
+              onCreateForDate={() => setLogOpen(true)}
             />
           )}
           {tab === 'progress' && (
@@ -455,13 +520,6 @@ export default function DesignPreview() {
               onOpenSettings={() => openSettings('grind-age')}
             />
           )}
-          {tab === 'calendar' && (
-            <CalendarView
-              logs={fx.logs}
-              onOpenLog={(id) => setDetail(fx.logs.find((l) => l.id === id) ?? null)}
-              onCreateForDate={() => setLogOpen(true)}
-            />
-          )}
         </AnimatedPage>
       </Shell>
 
@@ -496,10 +554,22 @@ export default function DesignPreview() {
       <LogMealSheet
         open={mealOpen}
         defaultDate={foodDate}
+        defaultSlot={mealSlot}
         onClose={() => setMealOpen(false)}
         onSave={async () => setMealOpen(false)}
         seed={screen === 'sheet-meal-review' ? { items: fx.scanItems, confidence: 'low', previewUrl: fx.mealPhotoPlaceholder } : undefined}
-        startMode={screen === 'sheet-meal-quick' ? 'quick' : undefined}
+        startMode={
+          screen === 'sheet-meal-quick'
+            ? 'manual'
+            : screen === 'add-saved'
+              ? 'saved'
+              : screen === 'add-scan-denied'
+                ? 'scan'
+                : undefined
+        }
+        startQuery={screen === 'add-search' ? 'banana' : undefined}
+        startPortion={screen === 'add-portion' ? { kind: 'hit', hit: demoPortionHit, source: 'search' } : undefined}
+        startDraft={screen === 'add-search' || screen === 'add-portion' ? demoDraft : undefined}
         geminiKeyOverride={screen === 'sheet-meal-nokey' ? GEMINI_NONE : GEMINI_SET}
         onOpenSettings={() => {
           setMealOpen(false)
@@ -555,6 +625,6 @@ export default function DesignPreview() {
         }}
         onDelete={asyncNoop}
       />
-    </>
+    </FoodApiContext.Provider>
   )
 }

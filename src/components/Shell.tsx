@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
 import type { ThemePreference } from '../lib/theme'
 
 export type Tab = 'home' | 'history' | 'progress' | 'calendar' | 'body' | 'settings' | 'grind-age' | 'food'
@@ -11,12 +11,17 @@ type Props = {
   resolvedTheme?: 'light' | 'dark'
   onThemeCycle?: () => void
   onTab: (t: Tab) => void
+  /** Log workout */
   onNewLog: () => void
+  /** Log meal */
+  onLogMeal: () => void
   onOpenSettings: () => void
   isAdmin?: boolean
   onAdminPanel?: () => void
   /** Body tab takes Calendar's dock slot (Fitbit-enabled accounts) */
   showBody?: boolean
+  /** Design preview only: start with the Log chooser open */
+  defaultChooserOpen?: boolean
   children: ReactNode
 }
 
@@ -25,7 +30,7 @@ const TAB_TITLES: Record<Tab, string> = {
   home: 'Summary',
   history: 'History',
   progress: 'Progress',
-  calendar: 'Calendar',
+  calendar: 'History',
   body: 'Body',
   settings: 'Settings',
   'grind-age': 'GRIND Age',
@@ -78,6 +83,38 @@ function IconCalendar() {
   )
 }
 
+function IconFood() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M6 3v7a2 2 0 0 0 2 2v9M10 3v7M6 7h4M17 3c-2 1-3 3.5-3 6s1 3 3 3v9" />
+    </svg>
+  )
+}
+
+function IconGrindAge() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M4.5 17a8 8 0 1 1 15 0M12 17l3.5-4.5" />
+    </svg>
+  )
+}
+
+function IconAdmin() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    </svg>
+  )
+}
+
+function IconDumbbell() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden>
+      <path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11" />
+    </svg>
+  )
+}
+
 function IconPlus() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden>
@@ -86,15 +123,19 @@ function IconPlus() {
   )
 }
 
+type NavItem = { tab: Tab; label: string; icon: ReactNode; active: boolean }
+
 export function Shell({
   tab,
   displayName,
   onTab,
   onNewLog,
+  onLogMeal,
   onOpenSettings,
   isAdmin,
   onAdminPanel,
   showBody,
+  defaultChooserOpen = false,
   children,
 }: Props) {
   const initial = (displayName[0] || 'G').toUpperCase()
@@ -110,8 +151,121 @@ export function Shell({
     return () => window.removeEventListener('scroll', update)
   }, [tab])
 
+  // Log chooser: the centre dock button opens a small menu above it
+  const [chooserOpen, setChooserOpen] = useState(defaultChooserOpen)
+  const logWrapRef = useRef<HTMLDivElement>(null)
+  const logBtnRef = useRef<HTMLButtonElement>(null)
+  const chooserRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!chooserOpen) return
+    const onDown = (e: PointerEvent) => {
+      if (!logWrapRef.current?.contains(e.target as Node)) setChooserOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      setChooserOpen(false)
+      logBtnRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [chooserOpen])
+
+  // Opened from the keyboard or a tap: put focus on the first choice
+  useEffect(() => {
+    if (chooserOpen && !defaultChooserOpen) chooserRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
+  }, [chooserOpen, defaultChooserOpen])
+
+  const onChooserKeys = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    const items = [...(chooserRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+    const at = items.indexOf(document.activeElement as HTMLElement)
+    const next = e.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length
+    e.preventDefault()
+    items[next]?.focus()
+  }
+
+  const choose = (fn: () => void) => () => {
+    setChooserOpen(false)
+    fn()
+  }
+
+  const historyActive = tab === 'history' || tab === 'calendar'
+
+  const nav: NavItem[] = [
+    { tab: 'home', label: 'Summary', icon: <IconHome />, active: tab === 'home' },
+    { tab: 'food', label: 'Food', icon: <IconFood />, active: tab === 'food' },
+    { tab: 'history', label: 'History', icon: <IconHistory />, active: historyActive },
+    { tab: 'progress', label: 'Progress', icon: <IconProgress />, active: tab === 'progress' },
+    ...(showBody ? [{ tab: 'body' as Tab, label: 'Body', icon: <IconBody />, active: tab === 'body' }] : []),
+    { tab: 'grind-age', label: 'GRIND Age', icon: <IconGrindAge />, active: tab === 'grind-age' },
+  ]
+
   return (
     <div className="app-shell" data-scrolled={scrolled ? 'true' : 'false'}>
+      {/* ≥1024px: the sidebar replaces the top bar and the dock */}
+      <aside className="sidebar" aria-label="Sidebar">
+        <div className="sidebar-brand logo">
+          GRIND<span>.</span>
+        </div>
+
+        <div className="sidebar-actions">
+          <button type="button" className="sidebar-action sidebar-action--primary" onClick={onNewLog}>
+            <IconDumbbell />
+            Log workout
+          </button>
+          <button type="button" className="sidebar-action sidebar-action--tonal" onClick={onLogMeal}>
+            <IconFood />
+            Log meal
+          </button>
+        </div>
+
+        <nav className="sidebar-nav" aria-label="Sections">
+          {nav.map((item) => (
+            <button
+              key={item.tab}
+              type="button"
+              className={`sidebar-row ${item.active ? 'active' : ''}`}
+              onClick={() => onTab(item.tab)}
+              aria-current={item.active ? 'page' : undefined}
+            >
+              <span className="sidebar-row-icon">{item.icon}</span>
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-foot">
+          {isAdmin && (
+            <button type="button" className="sidebar-row" onClick={onAdminPanel}>
+              <span className="sidebar-row-icon">
+                <IconAdmin />
+              </span>
+              Admin panel
+            </button>
+          )}
+          <button
+            type="button"
+            className={`sidebar-row sidebar-row--user ${tab === 'settings' ? 'active' : ''}`}
+            onClick={onOpenSettings}
+            aria-current={tab === 'settings' ? 'page' : undefined}
+            aria-label={`Settings, ${displayName || 'you'}`}
+          >
+            <span className="avatar sidebar-avatar" aria-hidden>
+              {initial}
+            </span>
+            <span className="sidebar-user-name">{displayName || 'Settings'}</span>
+            <span className="sidebar-user-hint" aria-hidden>
+              Settings
+            </span>
+          </button>
+        </div>
+      </aside>
+
       <header className="topbar">
         <div className="topbar-title" aria-hidden={!scrolled}>
           {TAB_TITLES[tab]}
@@ -146,7 +300,7 @@ export function Shell({
 
       <main className="app-main">{children}</main>
 
-      {/* iOS tab bar: Home · History · Log · Progress · Calendar|Body */}
+      {/* iOS tab bar: Summary · Food · Log · Progress · Calendar|Body */}
       <nav className="dock-bar" aria-label="Main">
         <button
           type="button"
@@ -157,28 +311,60 @@ export function Shell({
           <span className="dock-slot-icon">
             <IconHome />
           </span>
-          <span className="dock-slot-label">Home</span>
+          <span className="dock-slot-label">Summary</span>
         </button>
 
         <button
           type="button"
-          className={`dock-slot ${tab === 'history' ? 'active' : ''}`}
-          onClick={() => onTab('history')}
-          aria-current={tab === 'history' ? 'page' : undefined}
+          className={`dock-slot ${tab === 'food' ? 'active' : ''}`}
+          onClick={() => onTab('food')}
+          aria-current={tab === 'food' ? 'page' : undefined}
         >
           <span className="dock-slot-icon">
-            <IconHistory />
+            <IconFood />
           </span>
-          <span className="dock-slot-label">History</span>
+          <span className="dock-slot-label">Food</span>
         </button>
 
-        <div className="dock-log-wrap">
+        <div className="dock-log-wrap" ref={logWrapRef}>
+          {chooserOpen && (
+            <div
+              ref={chooserRef}
+              className="log-chooser"
+              role="menu"
+              aria-label="Log"
+              onKeyDown={onChooserKeys}
+            >
+              <button type="button" role="menuitem" className="log-chooser-item" onClick={choose(onNewLog)}>
+                <span className="log-chooser-icon">
+                  <IconDumbbell />
+                </span>
+                <span className="log-chooser-text">
+                  <span className="log-chooser-title">Log workout</span>
+                  <span className="log-chooser-sub">Session or rest day</span>
+                </span>
+              </button>
+              <button type="button" role="menuitem" className="log-chooser-item" onClick={choose(onLogMeal)}>
+                <span className="log-chooser-icon">
+                  <IconFood />
+                </span>
+                <span className="log-chooser-text">
+                  <span className="log-chooser-title">Log meal</span>
+                  <span className="log-chooser-sub">Scan a photo or add by hand</span>
+                </span>
+              </button>
+            </div>
+          )}
           <button
+            ref={logBtnRef}
             type="button"
             className="dock-log"
-            onClick={onNewLog}
-            title="Log session"
-            aria-label="Log session"
+            data-open={chooserOpen ? 'true' : 'false'}
+            onClick={() => setChooserOpen((o) => !o)}
+            title="Log"
+            aria-label="Log"
+            aria-haspopup="menu"
+            aria-expanded={chooserOpen}
           >
             <span className="dock-log-plus" aria-hidden>
               <IconPlus />
@@ -213,9 +399,9 @@ export function Shell({
         ) : (
           <button
             type="button"
-            className={`dock-slot ${tab === 'calendar' ? 'active' : ''}`}
+            className={`dock-slot ${historyActive ? 'active' : ''}`}
             onClick={() => onTab('calendar')}
-            aria-current={tab === 'calendar' ? 'page' : undefined}
+            aria-current={historyActive ? 'page' : undefined}
           >
             <span className="dock-slot-icon">
               <IconCalendar />

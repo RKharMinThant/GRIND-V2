@@ -538,3 +538,42 @@
     animation: none;
   }
 }
+
+/* ── Desktop: the gauge and trend stay in view while the drivers scroll ────── */
+@media (min-width: 1024px) {
+  .ga-layout {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 0 32px;
+    align-items: start;
+  }
+
+  .ga-col {
+    min-width: 0;
+  }
+
+  .ga-col--hero {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* room for the focus ring inside the scroll box */
+    padding: 3px;
+    margin: -3px;
+  }
+
+  .ga-col .section-header:first-child {
+    margin-top: 0;
+  }
+
+  .ga-col--drivers {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .ga-layout {
+    grid-template-columns: 440px minmax(0, 1fr);
+  }
+}

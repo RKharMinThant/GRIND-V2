@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { monthKey, monthLabelFromKey } from '../lib/dates'
+import { friendlyDate, monthKey, monthLabelFromKey } from '../lib/dates'
 import type { Log } from '../types/database'
 import { WORKOUT_TYPES } from '../types/database'
 import { LogCard } from './LogCard'
@@ -8,16 +8,20 @@ type Props = {
   logs: Log[]
   photoUrls: Record<string, string>
   onOpenLog: (id: string) => void
-  onOpenCalendar?: () => void
+  /** Show only this day (set from the desktop calendar) */
+  dateFilter?: string | null
+  onClearDate?: () => void
 }
 
-export function LogsList({ logs, photoUrls, onOpenLog, onOpenCalendar }: Props) {
+/** The List view of the History page: search, type filter, entries grouped by month. */
+export function LogsList({ logs, photoUrls, onOpenLog, dateFilter, onClearDate }: Props) {
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<string>('all')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return logs.filter((l) => {
+      if (dateFilter && l.log_date !== dateFilter) return false
       if (typeFilter !== 'all' && l.workout_type !== typeFilter) return false
       if (!q) return true
       return (
@@ -27,7 +31,7 @@ export function LogsList({ logs, photoUrls, onOpenLog, onOpenCalendar }: Props) 
         (l.workout_type?.toLowerCase().includes(q) ?? false)
       )
     })
-  }, [logs, query, typeFilter])
+  }, [logs, query, typeFilter, dateFilter])
 
   const groups = useMemo(() => {
     const map = new Map<string, Log[]>()
@@ -41,25 +45,7 @@ export function LogsList({ logs, photoUrls, onOpenLog, onOpenCalendar }: Props) 
   }, [filtered])
 
   return (
-    <div className="page history-page">
-      <div className="page-header">
-        <div className="page-title">History</div>
-        {onOpenCalendar && (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm history-calendar-btn"
-            onClick={onOpenCalendar}
-            aria-label="Open calendar"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden>
-              <rect x="3" y="5" width="18" height="16" rx="3" />
-              <path d="M16 3v4M8 3v4M3 11h18" />
-            </svg>
-            Calendar
-          </button>
-        )}
-      </div>
-
+    <div className="history-list">
       <label className="search-field">
         <svg viewBox="0 0 24 24" aria-hidden>
           <circle cx="11" cy="11" r="7" />
@@ -74,6 +60,15 @@ export function LogsList({ logs, photoUrls, onOpenLog, onOpenCalendar }: Props) 
           onChange={(e) => setQuery(e.target.value)}
         />
       </label>
+
+      {dateFilter && (
+        <div className="date-filter">
+          <span className="t-subhead">Showing {friendlyDate(dateFilter)}</span>
+          <button type="button" className="date-filter-clear" onClick={onClearDate}>
+            Show all
+          </button>
+        </div>
+      )}
 
       <div className="filter-row">
         <button

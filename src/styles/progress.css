@@ -496,3 +496,72 @@
   white-space: nowrap;
 }
 
+
+/* ── Desktop: weekly load on the left, the lifts as a card grid on the right ─ */
+@media (min-width: 1024px) {
+  .progress-page .page-header {
+    margin-bottom: 8px;
+  }
+
+  .progress-layout {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 0 32px;
+    align-items: start;
+  }
+
+  .progress-col {
+    min-width: 0;
+  }
+
+  .progress-col--load {
+    position: sticky;
+    top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* room for the focus ring inside the scroll box */
+    padding: 3px;
+    margin: -3px;
+  }
+
+  .progress-col--load .section-header:first-child,
+  .progress-col--lifts .section-header:first-child {
+    margin-top: 16px;
+  }
+
+  .week-bar-track {
+    height: 104px;
+  }
+
+  /* Each exercise is its own card; as many as fit across */
+  .progress-col--lifts .list-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 8px 12px;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .progress-col--lifts .muscle-lift-row {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  .progress-col--lifts .muscle-lift-row::after {
+    display: none;
+  }
+
+  .progress-col--lifts .progress-empty {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1360px) {
+  .progress-layout {
+    grid-template-columns: 400px minmax(0, 1fr);
+  }
+}

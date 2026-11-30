@@ -208,6 +208,9 @@ export const ACTIVITY_OPTIONS = [
   { value: 'very_active', label: 'Very active', hint: 'Physical job plus daily training' },
 ] as const
 
+/** Why the calorie target can be higher on a big burn day */
+export const BONUS_RULE = "Today's Fitbit burn is well above your usual, so GRIND adds half the extra."
+
 export const fmtInt = (n: number): string => Math.round(n).toLocaleString()
 
 /** Profile columns the food targets editor writes (migration 024, plus sex and birth date). */

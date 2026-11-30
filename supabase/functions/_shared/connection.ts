@@ -2,7 +2,7 @@
 // `resolveAccessToken` is the plain result for callers with no request to answer (the
 // scheduler); `getAccessToken` wraps it in the HTTP responses the browser-facing functions use.
 
-import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2.119.2'
 import { json } from './cors.ts'
 import { ExpiredGrantError, refreshAccessToken } from './google.ts'
 import { getHealthUserId } from './googleApi.ts'

@@ -11,14 +11,23 @@ type Props = {
   onCreateForDate: (date: string) => void
   /** Inside a sheet: no page wrapper or title */
   embedded?: boolean
+  /** Controlled selection (History's desktop split filters its list by it). Clicking the selected day again clears it. */
+  selectedDate?: string | null
+  onSelectDate?: (date: string | null) => void
 }
 
-export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded }: Props) {
+export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selectedDate, onSelectDate }: Props) {
   const today = toLocalDateString()
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())
-  const [selected, setSelected] = useState<string | null>(null)
+  const [localSelected, setLocalSelected] = useState<string | null>(null)
+  const controlled = onSelectDate !== undefined
+  const selected = controlled ? (selectedDate ?? null) : localSelected
+  function setSelected(date: string | null) {
+    if (controlled) onSelectDate(date)
+    else setLocalSelected(date)
+  }
 
   const byDate = useMemo(() => {
     const map = new Map<string, Log[]>()
@@ -75,7 +84,7 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded }: Pro
           mark === 'session' ? ', session logged' : mark === 'rest' ? ', rest day' : ''
         }`}
         aria-pressed={selected === ds}
-        onClick={() => setSelected(ds)}
+        onClick={() => setSelected(controlled && selected === ds ? null : ds)}
       >
         <span className="cal-day num">{day}</span>
         <span className="cal-dot" aria-hidden />

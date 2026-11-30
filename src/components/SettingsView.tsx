@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import { toLocalDateString } from '../lib/dates'
 import { relativeSync } from '../health/logic'
 import { useAgentGrants, type AgentGrant } from '../hooks/useAgentGrants'
@@ -324,6 +325,30 @@ function GeminiKeyGroup({ override, focus }: { override?: GeminiKeyStatus; focus
   )
 }
 
+type NavSection = { id: string; label: string }
+
+/** Desktop section list: every group stays in one scrolling column, this scrolls to and tracks them. */
+function SettingsNav({ sections, active, onJump }: { sections: NavSection[]; active: string; onJump: (id: string) => void }) {
+  return (
+    <nav className="set-nav" aria-label="Settings sections">
+      {sections.map((sec) => (
+        <a
+          key={sec.id}
+          href={`#${sec.id}`}
+          className={`set-nav-row${active === sec.id ? ' active' : ''}`}
+          aria-current={active === sec.id ? 'true' : undefined}
+          onClick={(e) => {
+            e.preventDefault()
+            onJump(sec.id)
+          }}
+        >
+          {sec.label}
+        </a>
+      ))}
+    </nav>
+  )
+}
+
 /** iOS group: footnote header above an inset grouped list, optional footnote below. */
 function Group({
   title,
@@ -340,7 +365,11 @@ function Group({
   children: ReactNode
 }) {
   return (
-    <section className={`set-group${tight ? ' set-group--tight' : ''}`} aria-label={label}>
+    <section
+      className={`set-group${tight ? ' set-group--tight' : ''}`}
+      aria-label={label}
+      id={title ? `set-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined}
+    >
       {title && <h2 className="set-group-title">{title}</h2>}
       <div className="list-group">{children}</div>
       {footer && <p className="set-footer">{footer}</p>}
@@ -467,6 +496,65 @@ export function SettingsView({
   const connection = health.connection
   const status = connection?.status ?? 'disconnected'
 
+  // Desktop: the section list follows what is rendered (Fitbit, Food targets and the agent
+  // groups come and go) and highlights the group nearest the top while scrolling.
+  const desktop = useIsDesktop()
+  const mainRef = useRef<HTMLDivElement>(null)
+  const [sections, setSections] = useState<NavSection[]>([])
+  const [activeId, setActiveId] = useState('')
+  const sectionKey = sections.map((sec) => sec.id).join('|')
+
+  useEffect(() => {
+    const root = mainRef.current
+    if (!desktop || !root) return
+    function collect() {
+      const found = [...root!.querySelectorAll<HTMLElement>('.set-group[id]')].map((el) => ({
+        id: el.id,
+        label: el.querySelector('.set-group-title')?.textContent?.trim() || el.getAttribute('aria-label') || el.id,
+      }))
+      setSections((prev) => (prev.map((p) => p.id).join('|') === found.map((f) => f.id).join('|') ? prev : found))
+    }
+    collect()
+    const mo = new MutationObserver(collect)
+    mo.observe(root, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [desktop])
+
+  useEffect(() => {
+    if (!desktop || !sectionKey) return
+    const ids = sectionKey.split('|')
+    let frame = 0
+    function update() {
+      frame = 0
+      let current = ids[0]
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= 140) current = id
+      }
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = ids[ids.length - 1]
+      }
+      setActiveId(current)
+    }
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [desktop, sectionKey])
+
+  function jumpTo(id: string) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+    setActiveId(id)
+  }
+
   return (
     <div className="page settings-page">
       <div className="set-head">
@@ -479,263 +567,267 @@ export function SettingsView({
         <h1 className="page-title">Settings</h1>
       </div>
 
-      <Group
-        title="Profile"
-        label="Profile"
-        tight
-        footer="Used only to work out your GRIND Age."
-      >
-        <label className="list-row set-field" htmlFor="setName">
-          <span className="list-row-label">Name</span>
-          <input
-            id="setName"
-            className="set-input"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={40}
-            autoComplete="nickname"
-          />
-        </label>
-        <label className="list-row set-field" htmlFor="setGoal">
-          <span className="list-row-label">Weekly goal</span>
-          <input
-            id="setGoal"
-            className="set-input num-input"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={14}
-            value={goal}
-            onChange={(e) => setGoal(e.target.value)}
-          />
-        </label>
-        <label className="list-row set-field" htmlFor="setSteps">
-          <span className="list-row-label">Daily step goal</span>
-          <input
-            id="setSteps"
-            className="set-input num-input"
-            type="number"
-            inputMode="numeric"
-            min={1000}
-            max={100000}
-            step={500}
-            value={stepGoal}
-            onChange={(e) => setStepGoal(e.target.value)}
-          />
-        </label>
-        <label className="list-row set-field" htmlFor="setBirth">
-          <span className="list-row-label">Birth date</span>
-          <input
-            id="setBirth"
-            className="set-input"
-            type="date"
-            min="1900-01-01"
-            max={toLocalDateString()}
-            value={birth}
-            onChange={(e) => setBirth(e.target.value)}
-          />
-        </label>
-        <Segment
-          label="Sex"
-          value={sex ?? ('' as 'male' | 'female' | '')}
-          options={[
-            { value: 'male' as const, label: 'Male' },
-            { value: 'female' as const, label: 'Female' },
-          ]}
-          onChange={(v) => v && void save({ sex: v }, true)}
-        />
-      </Group>
+      {desktop && <SettingsNav sections={sections} active={activeId} onJump={jumpTo} />}
 
-      {error && (
-        <p className="set-error" role="alert">
-          {error}
-        </p>
-      )}
-      <button
-        type="button"
-        className="btn btn-primary btn-full set-save"
-        disabled={saving}
-        onClick={() =>
-          void save({
-            display_name: name.trim() || displayName,
-            weekly_goal: Math.min(14, Math.max(1, Number(goal) || 4)),
-            daily_step_goal: Math.min(100000, Math.max(1000, Math.round((Number(stepGoal) || 10000) / 500) * 500)),
-            ...(birth && birth !== (birthDate ?? '') ? { birth_date: birth } : {}),
-          })
-        }
-      >
-        {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
-      </button>
-
-      {onOpenTargets && (
+      <div className="set-main" ref={mainRef}>
         <Group
-          title="Food targets"
-          label="Food targets"
-          footer="A starting estimate from your height, weight, goal and activity. Sex and birth date are the ones above."
+          title="Profile"
+          label="Profile"
+          tight
+          footer="Used only to work out your GRIND Age."
         >
-          <button type="button" className="list-row list-row--nav" onClick={onOpenTargets}>
-            <span className="list-row-label">Calories and protein</span>
-            <span className="list-row-value">{foodTargetsSummary ?? 'Set up'}</span>
-          </button>
+          <label className="list-row set-field" htmlFor="setName">
+            <span className="list-row-label">Name</span>
+            <input
+              id="setName"
+              className="set-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={40}
+              autoComplete="nickname"
+            />
+          </label>
+          <label className="list-row set-field" htmlFor="setGoal">
+            <span className="list-row-label">Weekly goal</span>
+            <input
+              id="setGoal"
+              className="set-input num-input"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={14}
+              value={goal}
+              onChange={(e) => setGoal(e.target.value)}
+            />
+          </label>
+          <label className="list-row set-field" htmlFor="setSteps">
+            <span className="list-row-label">Daily step goal</span>
+            <input
+              id="setSteps"
+              className="set-input num-input"
+              type="number"
+              inputMode="numeric"
+              min={1000}
+              max={100000}
+              step={500}
+              value={stepGoal}
+              onChange={(e) => setStepGoal(e.target.value)}
+            />
+          </label>
+          <label className="list-row set-field" htmlFor="setBirth">
+            <span className="list-row-label">Birth date</span>
+            <input
+              id="setBirth"
+              className="set-input"
+              type="date"
+              min="1900-01-01"
+              max={toLocalDateString()}
+              value={birth}
+              onChange={(e) => setBirth(e.target.value)}
+            />
+          </label>
+          <Segment
+            label="Sex"
+            value={sex ?? ('' as 'male' | 'female' | '')}
+            options={[
+              { value: 'male' as const, label: 'Male' },
+              { value: 'female' as const, label: 'Female' },
+            ]}
+            onChange={(v) => v && void save({ sex: v }, true)}
+          />
         </Group>
-      )}
 
-      <GeminiKeyGroup override={geminiKeyOverride} focus={focusGemini} />
-
-      <Group title="Appearance" label="Appearance">
-        <div className="list-row set-row-control">
-          <ThemeSegment preference={themePreference} onChange={onThemeChange} />
-        </div>
-      </Group>
-
-      <Group
-        title="Units & week"
-        label="Units and week"
-        footer="New lifts start in your chosen unit; existing lifts keep theirs."
-      >
-        <Segment
-          label="Distance"
-          value={distanceUnit}
-          options={[
-            { value: 'km' as DistanceUnit, label: 'km' },
-            { value: 'mi' as DistanceUnit, label: 'miles' },
-          ]}
-          onChange={(v) => void save({ distance_unit: v }, true)}
-        />
-        <Segment
-          label="Lift weight"
-          value={weightUnit}
-          options={[
-            { value: 'kg' as WeightUnit, label: 'kg' },
-            { value: 'lb' as WeightUnit, label: 'lb' },
-          ]}
-          onChange={(v) => void save({ weight_unit: v }, true)}
-        />
-        <Segment
-          label="Week starts on"
-          value={weekStart}
-          options={[
-            { value: 0 as WeekStart, label: 'Sunday' },
-            { value: 1 as WeekStart, label: 'Monday' },
-          ]}
-          onChange={(v) => void save({ week_start: v }, true)}
-        />
-      </Group>
-
-      {health.enabled && (
-        <Group
-          title="Fitbit"
-          label="Fitbit"
-          footer={
-            status === 'connected'
-              ? `Source: ${health.source === 'demo' ? 'demo data' : 'Google Health'}.`
-              : 'Workouts, sleep, heart rate and steps.'
+        {error && (
+          <p className="set-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          className="btn btn-primary btn-full set-save"
+          disabled={saving}
+          onClick={() =>
+            void save({
+              display_name: name.trim() || displayName,
+              weekly_goal: Math.min(14, Math.max(1, Number(goal) || 4)),
+              daily_step_goal: Math.min(100000, Math.max(1000, Math.round((Number(stepGoal) || 10000) / 500) * 500)),
+              ...(birth && birth !== (birthDate ?? '') ? { birth_date: birth } : {}),
+            })
           }
         >
-          <div className="list-row">
-            <span className="list-row-label set-status">
-              <span className="set-dot" data-status={status} aria-hidden />
-              {status === 'connected' ? 'Connected' : status === 'expired' ? 'Connection expired' : 'Not connected'}
-            </span>
-            {status === 'connected' && (
-              <span className="list-row-value">Synced {relativeSync(connection?.lastSyncedAt ?? null)}</span>
-            )}
+          {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
+        </button>
+
+        {onOpenTargets && (
+          <Group
+            title="Food targets"
+            label="Food targets"
+            footer="A starting estimate from your height, weight, goal and activity. Sex and birth date are the ones above."
+          >
+            <button type="button" className="list-row list-row--nav" onClick={onOpenTargets}>
+              <span className="list-row-label">Calories and protein</span>
+              <span className="list-row-value">{foodTargetsSummary ?? 'Set up'}</span>
+            </button>
+          </Group>
+        )}
+
+        <GeminiKeyGroup override={geminiKeyOverride} focus={focusGemini} />
+
+        <Group title="Appearance" label="Appearance">
+          <div className="list-row set-row-control">
+            <ThemeSegment preference={themePreference} onChange={onThemeChange} />
           </div>
-          {status === 'connected' ? (
-            <>
+        </Group>
+
+        <Group
+          title="Units & week"
+          label="Units and week"
+          footer="New lifts start in your chosen unit; existing lifts keep theirs."
+        >
+          <Segment
+            label="Distance"
+            value={distanceUnit}
+            options={[
+              { value: 'km' as DistanceUnit, label: 'km' },
+              { value: 'mi' as DistanceUnit, label: 'miles' },
+            ]}
+            onChange={(v) => void save({ distance_unit: v }, true)}
+          />
+          <Segment
+            label="Lift weight"
+            value={weightUnit}
+            options={[
+              { value: 'kg' as WeightUnit, label: 'kg' },
+              { value: 'lb' as WeightUnit, label: 'lb' },
+            ]}
+            onChange={(v) => void save({ weight_unit: v }, true)}
+          />
+          <Segment
+            label="Week starts on"
+            value={weekStart}
+            options={[
+              { value: 0 as WeekStart, label: 'Sunday' },
+              { value: 1 as WeekStart, label: 'Monday' },
+            ]}
+            onChange={(v) => void save({ week_start: v }, true)}
+          />
+        </Group>
+
+        {health.enabled && (
+          <Group
+            title="Fitbit"
+            label="Fitbit"
+            footer={
+              status === 'connected'
+                ? `Source: ${health.source === 'demo' ? 'demo data' : 'Google Health'}.`
+                : 'Workouts, sleep, heart rate and steps.'
+            }
+          >
+            <div className="list-row">
+              <span className="list-row-label set-status">
+                <span className="set-dot" data-status={status} aria-hidden />
+                {status === 'connected' ? 'Connected' : status === 'expired' ? 'Connection expired' : 'Not connected'}
+              </span>
+              {status === 'connected' && (
+                <span className="list-row-value">Synced {relativeSync(connection?.lastSyncedAt ?? null)}</span>
+              )}
+            </div>
+            {status === 'connected' ? (
+              <>
+                <button
+                  type="button"
+                  className="list-row set-action"
+                  onClick={() => void health.sync()}
+                  disabled={health.loading}
+                >
+                  {health.loading ? 'Syncing…' : 'Sync now'}
+                </button>
+                <button type="button" className="list-row set-action set-action--danger" onClick={() => void health.disconnect()}>
+                  Disconnect
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
                 className="list-row set-action"
-                onClick={() => void health.sync()}
-                disabled={health.loading}
+                onClick={() => void health.connect()}
+                disabled={health.connecting || !connection}
               >
-                {health.loading ? 'Syncing…' : 'Sync now'}
+                {health.connecting ? 'Connecting…' : status === 'expired' ? 'Reconnect' : 'Connect Fitbit'}
               </button>
-              <button type="button" className="list-row set-action set-action--danger" onClick={() => void health.disconnect()}>
-                Disconnect
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="list-row set-action"
-              onClick={() => void health.connect()}
-              disabled={health.connecting || !connection}
-            >
-              {health.connecting ? 'Connecting…' : status === 'expired' ? 'Reconnect' : 'Connect Fitbit'}
-            </button>
-          )}
-          {health.error && (
-            <div className="list-row set-row-error">
-              <span className="list-row-label">{health.error}</span>
-              <button type="button" className="set-inline-btn" onClick={() => void health.sync()}>
-                Retry
-              </button>
+            )}
+            {health.error && (
+              <div className="list-row set-row-error">
+                <span className="list-row-label">{health.error}</span>
+                <button type="button" className="set-inline-btn" onClick={() => void health.sync()}>
+                  Retry
+                </button>
+              </div>
+            )}
+          </Group>
+        )}
+
+        {/* onChange goes straight to the profile update so a failure surfaces on the switch itself */}
+        <NotificationsCard
+          push={push}
+          prefs={notificationPrefs}
+          fitbitConnected={status === 'connected'}
+          onChange={(next) => onUpdateProfile({ notification_prefs: next })}
+        />
+
+        <ConnectedAgents override={agentGrants} />
+
+        <Group
+          title="Data"
+          label="Data"
+          footer={`${logs.length} session${logs.length === 1 ? '' : 's'} · ${lifts.length} lift${
+            lifts.length === 1 ? '' : 's'
+          }`}
+        >
+          <button
+            type="button"
+            className="list-row set-action"
+            onClick={() => void exportJson()}
+            disabled={exporting}
+          >
+            {exporting ? 'Preparing…' : 'Export JSON'}
+          </button>
+          {exportNote && (
+            <div className="list-row set-row-error" role="status">
+              <span className="list-row-label">{exportNote}</span>
             </div>
           )}
-        </Group>
-      )}
-
-      {/* onChange goes straight to the profile update so a failure surfaces on the switch itself */}
-      <NotificationsCard
-        push={push}
-        prefs={notificationPrefs}
-        fitbitConnected={status === 'connected'}
-        onChange={(next) => onUpdateProfile({ notification_prefs: next })}
-      />
-
-      <ConnectedAgents override={agentGrants} />
-
-      <Group
-        title="Data"
-        label="Data"
-        footer={`${logs.length} session${logs.length === 1 ? '' : 's'} · ${lifts.length} lift${
-          lifts.length === 1 ? '' : 's'
-        }`}
-      >
-        <button
-          type="button"
-          className="list-row set-action"
-          onClick={() => void exportJson()}
-          disabled={exporting}
-        >
-          {exporting ? 'Preparing…' : 'Export JSON'}
-        </button>
-        {exportNote && (
-          <div className="list-row set-row-error" role="status">
-            <span className="list-row-label">{exportNote}</span>
-          </div>
-        )}
-        <button
-          type="button"
-          className="list-row set-action"
-          onClick={() => downloadText(exportFilename('csv'), logsToCsv(logs), 'text/csv')}
-        >
-          Sessions as CSV
-        </button>
-      </Group>
-
-      <Group title="Account" label="Account">
-        <div className="list-row">
-          <span className="list-row-label">Signed in as</span>
-          <span className="list-row-value set-email">{email}</span>
-        </div>
-        {isAdmin && onAdminPanel && (
-          <button type="button" className="list-row list-row--nav" onClick={onAdminPanel}>
-            <span className="list-row-label">Admin panel</span>
+          <button
+            type="button"
+            className="list-row set-action"
+            onClick={() => downloadText(exportFilename('csv'), logsToCsv(logs), 'text/csv')}
+          >
+            Sessions as CSV
           </button>
-        )}
-      </Group>
+        </Group>
 
-      <Group label="Sign out">
-        <button type="button" className="list-row set-action set-action--center set-action--danger" onClick={onSignOut}>
-          Sign out
-        </button>
-      </Group>
+        <Group title="Account" label="Account">
+          <div className="list-row">
+            <span className="list-row-label">Signed in as</span>
+            <span className="list-row-value set-email">{email}</span>
+          </div>
+          {isAdmin && onAdminPanel && (
+            <button type="button" className="list-row list-row--nav" onClick={onAdminPanel}>
+              <span className="list-row-label">Admin panel</span>
+            </button>
+          )}
+        </Group>
 
-      <p className="set-about t-caption">
-        GRIND v{APP_VERSION} · <a href="/">grind marketing site</a>
-      </p>
+        <Group label="Sign out">
+          <button type="button" className="list-row set-action set-action--center set-action--danger" onClick={onSignOut}>
+            Sign out
+          </button>
+        </Group>
+
+        <p className="set-about t-caption">
+          GRIND v{APP_VERSION} · <a href="/">grind marketing site</a>
+        </p>
+      </div>
     </div>
   )
 }

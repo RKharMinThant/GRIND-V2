@@ -12,6 +12,7 @@
     "test": "vitest run",
     "health:deploy": "npx supabase functions deploy health-oauth-start && npx supabase functions deploy health-oauth-callback --no-verify-jwt && npx supabase functions deploy health-data && npx supabase functions deploy health-body && npx supabase functions deploy health-disconnect && npx supabase functions deploy health-webhook --no-verify-jwt && npx supabase functions deploy health-age",
     "nutrition:deploy": "npx supabase functions deploy meal-scan",
+    "food:deploy": "npx supabase functions deploy food-search",
     "mcp:deploy": "npx supabase functions deploy mcp --no-verify-jwt",
     "health:secrets": "node scripts/push-secrets.mjs",
     "health:webhook": "node scripts/register-health-webhook.mjs",
@@ -19,11 +20,13 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.2",
+    "barcode-detector": "^3.2.5",
     "browser-image-compression": "^2.0.2",
     "motion": "^13.5.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.1"
+    "react-router-dom": "^7.18.1",
+    "zxing-wasm": "^3.1.8"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",

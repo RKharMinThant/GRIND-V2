@@ -708,3 +708,41 @@ button.list-row:disabled {
 .sheet-review-value .metric-chips {
   justify-content: flex-end;
 }
+
+/* ── Dialog (≥1024px) ──────────────────────────────────────────────────────────
+   Sheets become a centred dialog: scale 0.96 → 1 plus a fade (driven from Sheet.tsx),
+   no grabber, no drag. Scrolling and the header/footer layout are unchanged. */
+@media (min-width: 1024px) {
+  .sheet-root {
+    align-items: center;
+    padding: 24px;
+  }
+
+  .sheet {
+    max-width: 560px;
+    max-height: 86vh;
+    border-radius: 20px;
+    transform-origin: 50% 50%;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border);
+  }
+
+  .sheet::after {
+    display: none;
+  }
+
+  .sheet-grab {
+    padding-top: 6px;
+    border-radius: 20px 20px 0 0;
+    cursor: default;
+    touch-action: auto;
+  }
+
+  .sheet-grabber {
+    display: none;
+  }
+
+  .sheet-footer {
+    border-radius: 0 0 20px 20px;
+  }
+}

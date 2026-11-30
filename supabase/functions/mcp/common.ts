@@ -40,6 +40,7 @@ export type ErrorCode =
   | 'upstream_error'
   | 'db_error'
   | 'rate_limited'
+  | 'limit_reached'
 
 export const ok = (obj: Record<string, unknown>): ToolResult => ({
   content: [{ type: 'text', text: JSON.stringify(obj) }],
@@ -75,6 +76,8 @@ export function mapPgError(e: PgErr): ToolError {
       return new ToolError('conflict', 'That record already exists.')
     case '23514':
       return new ToolError('invalid_input', 'A value is out of range.')
+    case '54000': // saved_foods cap (migration 025)
+      return new ToolError('limit_reached', 'The saved food library is full (500). Ask the user to remove some in the app.')
     case '22P02':
       return new ToolError('invalid_input', 'A value has an invalid format.')
     default:

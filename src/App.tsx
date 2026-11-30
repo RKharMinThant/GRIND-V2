@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AdminPanel } from './components/AdminPanel'
 import { AnimatedPage } from './components/AnimatedPage'
 import { AuthScreen } from './components/AuthScreen'
-import { CalendarView } from './components/CalendarView'
 import { BodyView } from './components/BodyView'
-import { CalendarSheet } from './components/CalendarSheet'
 import { Dashboard } from './components/Dashboard'
 import { FoodPage } from './components/FoodPage'
 import { LiftEditorSheet } from './components/LiftEditorSheet'
@@ -13,7 +11,7 @@ import { LogDetail } from './components/LogDetail'
 import { LogFormSheet } from './components/LogFormSheet'
 import { LogMealSheet } from './components/LogMealSheet'
 import { OAuthConsentRoute } from './components/OAuthConsent'
-import { LogsList } from './components/LogsList'
+import { HistoryPage } from './components/HistoryPage'
 import { ProgressView } from './components/ProgressView'
 import { GrindAgePage } from './components/GrindAgePage'
 import { RestDaySheet } from './components/RestDaySheet'
@@ -33,10 +31,11 @@ import { useLogs } from './hooks/useLogs'
 import { useTheme } from './hooks/useTheme'
 import { useTrackedLifts } from './hooks/useTrackedLifts'
 import { friendlyDateShort, toLocalDateString } from './lib/dates'
+import { weekWindow } from './lib/foodWeek'
 import { supabase } from './lib/supabase'
 import { restDeepLinkDate } from './lib/push'
 import { formatPrToast } from './lib/strength'
-import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type TrackedLift } from './types/database'
+import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type MealSlot, type TrackedLift } from './types/database'
 
 type LiftSheetState =
   | { mode: 'add'; group?: string }
@@ -110,14 +109,18 @@ export default function App() {
   const [progressLift, setProgressLift] = useState<TrackedLift | null>(null)
   const [toast, setToast] = useState<{ msg: string; variant: 'ok' | 'error' } | null>(null)
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
-  const [calendarOpen, setCalendarOpen] = useState(false)
   const [settingsFrom, setSettingsFrom] = useState<Tab>('home')
   /** Scroll Settings to the Gemini key group on open (from the log meal sheet) */
   const [focusGemini, setFocusGemini] = useState(false)
-  /** Tab the Food page was opened from, and the day it is showing */
-  const [foodFrom, setFoodFrom] = useState<Tab>('home')
+  /** The day the Food tab is showing */
   const [foodDate, setFoodDate] = useState(() => toLocalDateString())
   const [mealSheetOpen, setMealSheetOpen] = useState(false)
+  // The focus request only lives while Settings is showing
+  useEffect(() => {
+    if (tab !== 'settings') setFocusGemini(false)
+  }, [tab])
+  /** Slot the meal sheet starts on when opened from a slot's "+" */
+  const [mealSlot, setMealSlot] = useState<MealSlot | undefined>()
   const [targetsOpen, setTargetsOpen] = useState(false)
   /** Tab the GRIND Age page was opened from. Kept apart from settingsFrom so Settings → Back lands on the page. */
   const [grindAgeFrom, setGrindAgeFrom] = useState<Tab>('home')
@@ -127,10 +130,11 @@ export default function App() {
   const [restDate, setRestDate] = useState<string | null>(null)
   const [restOpen, setRestOpen] = useState(false)
 
-  // Two queries: today for the Home card, and the Food page's day (only while that page is open)
+  // Two queries: today for the Home card, and the Food page's 7-day window (only while that page is open)
   const today = useToday()
   const homeMeals = useMeals(user?.id, today, today)
-  const foodMeals = useMeals(user?.id, foodDate, foodDate, tab === 'food')
+  const foodRange = weekWindow(today, foodDate)
+  const foodMeals = useMeals(user?.id, foodRange.from, foodRange.to, tab === 'food')
   const viewDate = tab === 'food' ? foodDate : today
   const activeMeals = tab === 'food' ? foodMeals : homeMeals
 
@@ -213,9 +217,13 @@ export default function App() {
   }
 
   function openFood() {
-    setFoodFrom(tab === 'food' ? 'home' : tab)
     setFoodDate(toLocalDateString())
     setTab('food')
+  }
+
+  function openLogMeal(slot?: MealSlot) {
+    setMealSlot(slot)
+    setMealSheetOpen(true)
   }
 
   async function saveProfile(patch: ProfilePatch) {
@@ -231,6 +239,18 @@ export default function App() {
     if (error) throw error
     await nutrition.refreshWeight()
     void grindAge.refresh()
+  }
+
+  function openGeminiSettings() {
+    setMealSheetOpen(false)
+    setSettingsFrom(tab === 'settings' ? 'home' : tab)
+    setFocusGemini(true)
+    setTab('settings')
+  }
+
+  function refreshAllMeals() {
+    void homeMeals.refresh()
+    void foodMeals.refresh()
   }
 
   async function saveMeal(input: AddMealInput) {
@@ -361,6 +381,7 @@ export default function App() {
         onThemeCycle={toggleLightDark}
         onTab={setTab}
         onNewLog={() => openNew()}
+        onLogMeal={() => openLogMeal()}
         onOpenSettings={() => {
           setSettingsFrom(tab === 'settings' ? 'home' : tab)
           setTab('settings')
@@ -375,10 +396,9 @@ export default function App() {
           </div>
         ) : (
           <AnimatedPage
-            pageKey={tab}
-            tabIndex={
-              tab === 'home' ? 0 : tab === 'history' ? 1 : tab === 'progress' ? 2 : 3
-            }
+            // History and Calendar are one page, so switching between them doesn't transition
+            pageKey={tab === 'calendar' ? 'history' : tab}
+            tabIndex={tab === 'home' ? 0 : tab === 'food' ? 1 : tab === 'progress' ? 2 : 3}
           >
             {tab === 'home' && (
               <Dashboard
@@ -414,16 +434,18 @@ export default function App() {
                 foodError={homeMeals.error}
                 onRetryFood={() => void homeMeals.refresh()}
                 onOpenFood={openFood}
-                onLogMeal={() => setMealSheetOpen(true)}
+                onLogMeal={() => openLogMeal()}
                 onSetupTargets={() => setTargetsOpen(true)}
               />
             )}
-            {tab === 'history' && (
-              <LogsList
+            {(tab === 'history' || tab === 'calendar') && (
+              <HistoryPage
+                view={tab === 'calendar' ? 'month' : 'list'}
+                onView={(v) => setTab(v === 'month' ? 'calendar' : 'history')}
                 logs={logs}
                 photoUrls={photoUrls}
                 onOpenLog={openDetail}
-                onOpenCalendar={() => setCalendarOpen(true)}
+                onCreateForDate={(date) => openNew(date)}
               />
             )}
             {tab === 'progress' && (
@@ -496,20 +518,18 @@ export default function App() {
             {tab === 'food' && (
               <FoodPage
                 date={foodDate}
-                onDateChange={setFoodDate}
+                onDateChange={(d) => setFoodDate(d > today ? today : d)}
+                range={foodRange}
                 meals={foodMeals}
                 nutrition={nutrition}
-                onBack={() => setTab(foodFrom)}
-                onLogMeal={() => setMealSheetOpen(true)}
+                onLogMeal={openLogMeal}
                 onOpenTargets={() => setTargetsOpen(true)}
                 onNotify={showToast}
-              />
-            )}
-            {tab === 'calendar' && (
-              <CalendarView
-                logs={logs}
-                onOpenLog={openDetail}
-                onCreateForDate={(date) => openNew(date)}
+                userId={user?.id}
+                onSaveMeal={saveMeal}
+                onOpenSettings={openGeminiSettings}
+                sheetOpen={mealSheetOpen}
+                onMealsChanged={refreshAllMeals}
               />
             )}
           </AnimatedPage>
@@ -524,14 +544,6 @@ export default function App() {
         ready={!logsLoading}
         onConfirm={logRestDay}
         onClose={() => setRestOpen(false)}
-      />
-
-      <CalendarSheet
-        open={calendarOpen}
-        logs={logs}
-        onClose={() => setCalendarOpen(false)}
-        onOpenLog={openDetail}
-        onCreateForDate={(date) => openNew(date)}
       />
 
       <LogFormSheet
@@ -555,14 +567,10 @@ export default function App() {
       <LogMealSheet
         open={mealSheetOpen}
         defaultDate={viewDate}
+        defaultSlot={mealSlot}
         onClose={() => setMealSheetOpen(false)}
         onSave={saveMeal}
-        onOpenSettings={() => {
-          setMealSheetOpen(false)
-          setSettingsFrom(tab === 'settings' ? 'home' : tab)
-          setFocusGemini(true)
-          setTab('settings')
-        }}
+        onOpenSettings={openGeminiSettings}
       />
 
       <TargetsSheet

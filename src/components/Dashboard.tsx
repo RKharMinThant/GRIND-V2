@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
+import { useIsDesktop } from '../hooks/useIsDesktop'
 import { unlinkedWorkouts } from '../health/logic'
 import type { HealthWorkout } from '../health/types'
 import type { HealthState } from '../health/useHealth'
@@ -84,6 +85,7 @@ export function Dashboard({
   weekStart = DEFAULT_WEEK_START,
   distanceUnit = DEFAULT_DISTANCE_UNIT,
 }: Props) {
+  const desktop = useIsDesktop()
   const [restBusy, setRestBusy] = useState(false)
   const recent = logs.slice(0, 6)
   const logDates = logs.map((l) => l.log_date)
@@ -111,15 +113,8 @@ export function Dashboard({
     day: 'numeric',
   })
 
-  return (
-    <div className="page home-page">
-      <header className="home-greeting">
-        <div className="t-eyebrow home-date">{dateEyebrow}</div>
-        <h1 className="page-title">
-          {greetingForHour()}, {firstName}
-        </h1>
-      </header>
-
+  const weekCell = (
+    <>
       <div className="section-header">
         <h2>This week</h2>
       </div>
@@ -178,7 +173,10 @@ export function Dashboard({
           </button>
         </div>
       </section>
-
+    </>
+  )
+  const nutritionCell = (
+    <>
       <NutritionCard
         nutrition={nutrition}
         totals={foodTotals}
@@ -189,7 +187,10 @@ export function Dashboard({
         mealsError={foodError}
         onRetryMeals={onRetryFood}
       />
-
+    </>
+  )
+  const todayCell = (
+    <>
       {health.isConnected && (
         <TodayStrip
           today={health.today}
@@ -199,11 +200,17 @@ export function Dashboard({
           onOpen={onOpenBody}
         />
       )}
-
+    </>
+  )
+  const ageCell = (
+    <>
       {health.isConnected && (
         <GrindAgeCard grindAge={grindAge} onOpen={onOpenGrindAge} onOpenSettings={onOpenSettings} />
       )}
-
+    </>
+  )
+  const detectedCell = (
+    <>
       {detected[0] && (
         <WorkoutDetectedCard
           workout={detected[0]}
@@ -212,7 +219,10 @@ export function Dashboard({
           onDismiss={health.dismiss}
         />
       )}
-
+    </>
+  )
+  const recoveryCell = (
+    <>
       {health.isConnected && (
         <RecoveryCard
           recovery={health.recovery}
@@ -221,7 +231,10 @@ export function Dashboard({
           onRetry={() => void health.sync()}
         />
       )}
-
+    </>
+  )
+  const totalsCell = (
+    <>
       <div className="section-header">
         <h2>Totals</h2>
       </div>
@@ -239,13 +252,19 @@ export function Dashboard({
           <span className="num">{stats.monthDays}</span>
         </div>
       </div>
-
+    </>
+  )
+  const heatmapCell = (
+    <>
       <Heatmap
         logDates={logDates}
         weekStart={weekStart}
         steps={health.isConnected ? health.steps : undefined}
       />
-
+    </>
+  )
+  const recentCell = (
+    <>
       <div className="section-header">
         <h2>Recent</h2>
         {logs.length > 0 && (
@@ -286,6 +305,51 @@ export function Dashboard({
             />
           ))}
         </div>
+      )}
+    </>
+  )
+
+  /** Phones keep one stream in this order. Desktop groups by what you scan together. */
+  const phone: [string, ReactNode][] = [
+    ['week', weekCell],
+    ['nutrition', nutritionCell],
+    ['today', todayCell],
+    ['age', ageCell],
+    ['detected', detectedCell],
+    ['recovery', recoveryCell],
+    ['totals', totalsCell],
+    ['heatmap', heatmapCell],
+    ['recent', recentCell],
+  ]
+  const columns: { id: string; cells: [string, ReactNode][] }[] = [
+    { id: 'train', cells: [phone[0], phone[6], phone[7], phone[3]] },
+    { id: 'body', cells: [phone[1], phone[2], phone[5]] },
+    { id: 'journal', cells: [phone[4], phone[8]] },
+  ]
+
+  return (
+    <div className="page home-page">
+      <header className="home-greeting">
+        <div className="t-eyebrow home-date">{dateEyebrow}</div>
+        <h1 className="page-title">
+          {greetingForHour()}, {firstName}
+        </h1>
+      </header>
+
+      {desktop ? (
+        <div className="home-cols">
+          {columns.map((col) => (
+            <div key={col.id} className={`home-col home-col--${col.id}`}>
+              {col.cells.map(([key, node]) => (
+                <div key={key} className={`home-cell home-cell--${key}`}>
+                  {node}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : (
+        phone.map(([key, node]) => <Fragment key={key}>{node}</Fragment>)
       )}
     </div>
   )

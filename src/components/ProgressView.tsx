@@ -112,143 +112,150 @@ export function ProgressView({
         </button>
       </div>
 
-      <div className="section-header">Last 4 weeks</div>
-      <div className="card week-card">
-        <div className="week-bars">
-          {insights.last4Weeks.map((w) => (
-            <div key={w.key} className="week-bar-col">
-              <div className="week-bar-count num">{w.count}</div>
-              <div className="week-bar-track">
-                <div
-                  className="week-bar-fill"
-                  style={{ height: `${Math.max(6, (w.count / maxWeek) * 100)}%` }}
-                />
-              </div>
-              <div className="week-bar-label t-caption">{weekLabel(w.key, w.label)}</div>
+      <div className="progress-layout">
+        <div className="progress-col progress-col--load">
+          <div className="section-header">Last 4 weeks</div>
+          <div className="card week-card">
+            <div className="week-bars">
+              {insights.last4Weeks.map((w) => (
+                <div key={w.key} className="week-bar-col">
+                  <div className="week-bar-count num">{w.count}</div>
+                  <div className="week-bar-track">
+                    <div
+                      className="week-bar-fill"
+                      style={{ height: `${Math.max(6, (w.count / maxWeek) * 100)}%` }}
+                    />
+                  </div>
+                  <div className="week-bar-label t-caption">{weekLabel(w.key, w.label)}</div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="section-header">Training load</div>
-      <div className="list-group load-group">
-        <LoadRow
-          label="Lifting volume"
-          tone="strength"
-          summary={lifting}
-          unit={weightUnit}
-        />
-        {cardio && <LoadRow label="Cardio zone minutes" tone="activity" summary={cardio} unit="min" />}
-      </div>
-      <p className="progress-note t-footnote">Last 7 days vs your 4-week average.</p>
-
-      <div className="section-header">Recent PRs</div>
-      {prs.length === 0 ? (
-        <p className="progress-note progress-note--solo t-footnote">
-          PRs show up here when you beat a previous best.
-        </p>
-      ) : (
-        <div className="list-group pr-group">
-          {prs.map(({ event, lift }) => (
-            <button
-              type="button"
-              key={`${lift.id}-${event.kind}-${event.recorded_at}`}
-              className="list-row pr-row"
-              onClick={() => onOpenLift(lift)}
-            >
-              <span className="icon-badge icon-badge--strength" aria-hidden>
-                <TrophyIcon />
-              </span>
-              <span className="pr-main">
-                <span className="pr-name">{event.liftName}</span>
-                <span className="pr-kind t-footnote">{PR_LABELS[event.kind]}</span>
-              </span>
-              <span className="pr-side">
-                <span className="pr-value num">
-                  {formatValue(event.value)}
-                  <span className="unit"> {event.unit}</span>
-                </span>
-                <span className="pr-date t-footnote">{shortDate(event.recorded_at)}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="section-header lifts-header">
-        <span>Lifts</span>
-        {totalLifts > 0 && (
-          <span className="lifts-count">
-            {totalLifts} exercise{totalLifts === 1 ? '' : 's'}
-          </span>
-        )}
-      </div>
-
-      {liftsLoading && totalLifts === 0 ? (
-        <div className="progress-empty">
-          <div className="spinner" />
-          <p className="t-subhead">Loading…</p>
-        </div>
-      ) : byMuscle.length === 0 ? (
-        <div className="progress-empty">
-          <div className="progress-empty-icon" aria-hidden>
-            <DumbbellIcon />
           </div>
-          <p className="progress-empty-title t-title3">No lifts yet</p>
-          <p className="progress-empty-copy t-subhead">
-            Add an exercise with sets, reps, and weight. Group by muscle so you can track progressive
-            overload over time.
-          </p>
-          <button type="button" className="btn btn-primary" onClick={() => onOpenAdd()}>
-            Add your first lift
-          </button>
+
+          <div className="section-header">Training load</div>
+          <div className="list-group load-group">
+            <LoadRow
+              label="Lifting volume"
+              tone="strength"
+              summary={lifting}
+              unit={weightUnit}
+            />
+            {cardio && <LoadRow label="Cardio zone minutes" tone="activity" summary={cardio} unit="min" />}
+          </div>
+          <p className="progress-note t-footnote">Last 7 days vs your 4-week average.</p>
+
+          <div className="section-header">Recent PRs</div>
+          {prs.length === 0 ? (
+            <p className="progress-note progress-note--solo t-footnote">
+              PRs show up here when you beat a previous best.
+            </p>
+          ) : (
+            <div className="list-group pr-group">
+              {prs.map(({ event, lift }) => (
+                <button
+                  type="button"
+                  key={`${lift.id}-${event.kind}-${event.recorded_at}`}
+                  className="list-row pr-row"
+                  onClick={() => onOpenLift(lift)}
+                >
+                  <span className="icon-badge icon-badge--strength" aria-hidden>
+                    <TrophyIcon />
+                  </span>
+                  <span className="pr-main">
+                    <span className="pr-name">{event.liftName}</span>
+                    <span className="pr-kind t-footnote">{PR_LABELS[event.kind]}</span>
+                  </span>
+                  <span className="pr-side">
+                    <span className="pr-value num">
+                      {formatValue(event.value)}
+                      <span className="unit"> {event.unit}</span>
+                    </span>
+                    <span className="pr-date t-footnote">{shortDate(event.recorded_at)}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
         </div>
-      ) : (
-        byMuscle.map(({ group, lifts }) => (
-          <section key={group} className="muscle-group">
-            <div className="section-header section-header--group">
-              <h3>{group}</h3>
-              <button
-                type="button"
-                className="muscle-group-add"
-                aria-label={`Add ${group} exercise`}
-                onClick={() => onOpenAdd(group)}
-              >
-                Add
+
+        <div className="progress-col progress-col--lifts">
+          <div className="section-header lifts-header">
+            <span>Lifts</span>
+            {totalLifts > 0 && (
+              <span className="lifts-count">
+                {totalLifts} exercise{totalLifts === 1 ? '' : 's'}
+              </span>
+            )}
+          </div>
+
+          {liftsLoading && totalLifts === 0 ? (
+            <div className="progress-empty">
+              <div className="spinner" />
+              <p className="t-subhead">Loading…</p>
+            </div>
+          ) : byMuscle.length === 0 ? (
+            <div className="progress-empty">
+              <div className="progress-empty-icon" aria-hidden>
+                <DumbbellIcon />
+              </div>
+              <p className="progress-empty-title t-title3">No lifts yet</p>
+              <p className="progress-empty-copy t-subhead">
+                Add an exercise with sets, reps, and weight. Group by muscle so you can track progressive
+                overload over time.
+              </p>
+              <button type="button" className="btn btn-primary" onClick={() => onOpenAdd()}>
+                Add your first lift
               </button>
             </div>
-            <div className="list-group">
-              {lifts.map((lift) => {
-                const { status, deltaLabel, arrow } = compareTrackedLift(lift)
-                const updated = friendlyUpdatedAt(lift.updated_at)
-                const line = getLiftSets(lift).length
-                  ? formatSetsDetail(getLiftSets(lift), lift.unit)
-                  : formatLiftLine(lift)
-                return (
+          ) : (
+            byMuscle.map(({ group, lifts }) => (
+              <section key={group} className="muscle-group">
+                <div className="section-header section-header--group">
+                  <h3>{group}</h3>
                   <button
                     type="button"
-                    key={lift.id}
-                    className={`list-row list-row--nav muscle-lift-row status-${status}`}
-                    onClick={() => onOpenLift(lift)}
+                    className="muscle-group-add"
+                    aria-label={`Add ${group} exercise`}
+                    onClick={() => onOpenAdd(group)}
                   >
-                    <span className="muscle-lift-main">
-                      <span className="muscle-lift-name">{lift.exercise_name}</span>
-                      <span className="muscle-lift-nums t-footnote">{line}</span>
-                      {updated && <span className="muscle-lift-updated t-caption">Updated {updated}</span>}
-                    </span>
-                    <span className={`lift-trend status-${status}`}>
-                      <span className="lift-trend-arrow" aria-hidden>
-                        {arrow}
-                      </span>
-                      <span className="lift-trend-label num">{deltaLabel}</span>
-                    </span>
+                    Add
                   </button>
-                )
-              })}
-            </div>
-          </section>
-        ))
-      )}
+                </div>
+                <div className="list-group">
+                  {lifts.map((lift) => {
+                    const { status, deltaLabel, arrow } = compareTrackedLift(lift)
+                    const updated = friendlyUpdatedAt(lift.updated_at)
+                    const line = getLiftSets(lift).length
+                      ? formatSetsDetail(getLiftSets(lift), lift.unit)
+                      : formatLiftLine(lift)
+                    return (
+                      <button
+                        type="button"
+                        key={lift.id}
+                        className={`list-row list-row--nav muscle-lift-row status-${status}`}
+                        onClick={() => onOpenLift(lift)}
+                      >
+                        <span className="muscle-lift-main">
+                          <span className="muscle-lift-name">{lift.exercise_name}</span>
+                          <span className="muscle-lift-nums t-footnote">{line}</span>
+                          {updated && <span className="muscle-lift-updated t-caption">Updated {updated}</span>}
+                        </span>
+                        <span className={`lift-trend status-${status}`}>
+                          <span className="lift-trend-arrow" aria-hidden>
+                            {arrow}
+                          </span>
+                          <span className="lift-trend-label num">{deltaLabel}</span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   )
 }

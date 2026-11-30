@@ -444,3 +444,80 @@
 .set-input--secret {
   -webkit-text-security: disc;
 }
+
+/* ── Desktop: a section list beside one scrolling column of groups ─────────── */
+.set-nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .settings-page {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 680px);
+    gap: 0 48px;
+    align-items: start;
+    justify-content: start;
+  }
+
+  .settings-page > .set-head {
+    grid-column: 1 / -1;
+    margin-bottom: 16px;
+  }
+
+  .set-main {
+    min-width: 0;
+  }
+
+  .set-main .set-group {
+    scroll-margin-top: 24px;
+  }
+
+  .set-nav {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .set-nav-row {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: var(--fs-subhead);
+    line-height: var(--lh-subhead);
+    font-weight: 500;
+    letter-spacing: var(--ls-subhead);
+    text-decoration: none;
+    transition-property: background-color, color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .set-nav-row.active {
+    background: var(--fill);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .set-nav-row:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: -2px;
+  }
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .set-nav-row:hover:not(.active) {
+    background: var(--ghost-hover-bg);
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-nav-row {
+    transition: none;
+  }
+}

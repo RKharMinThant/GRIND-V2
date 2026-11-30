@@ -4,7 +4,8 @@
 import type { McpServer } from '@modelcontextprotocol/server'
 import { z } from 'zod'
 import { burnBonus, dayTotals, defaultSlotForMinutes, kcalFromMacros, remaining, resolveTargets, splitBurns, type Totals } from '../../_shared/nutrition.ts'
-import { cleanName } from '../../_shared/mealScan.ts'
+import { cleanName, clampNum } from '../../_shared/mealScan.ts'
+import { FoodSourceError, type FoodHit, isBarcode, lookupBarcode, mergeHits, searchOff, searchUsda } from '../../_shared/foodSources.ts'
 import {
   bad,
   callEdge,
@@ -292,6 +293,170 @@ export function registerNutritionTools(server: McpServer, ctx: Ctx) {
         meal,
         photo_removed: false,
       })
+    },
+  })
+
+  const compactHit = (h: FoodHit) => ({
+    source: h.origin === 'usda' ? 'USDA' : 'Open Food Facts',
+    id: h.origin_ref,
+    name: h.name,
+    brand: h.brand,
+    // null for packaged hits from search: call lookup_barcode with `id` to get their nutrition
+    per_100g: h.per100g,
+    ...(h.per100g ? {} : { needs_lookup_barcode: true }),
+    serving: h.serving,
+  })
+
+  defineTool(server, ctx, 'search_foods', {
+    title: 'Search foods',
+    description:
+      "Searches USDA FoodData Central and Open Food Facts for a food by name. Returns up to 25 hits. USDA hits carry nutrition per 100 g; packaged (Open Food Facts) hits come WITHOUT nutrition (per_100g is null, needs_lookup_barcode is true), so call lookup_barcode with the hit's id to get it. A typical serving (label and grams) is included when known. To log one: pick the right hit, compute the numbers for the portion eaten (per_100g × grams / 100), show the user the estimate, and call log_meal only after they say yes.",
+    input: { query: z.string().trim().min(2).max(80).describe("Food name, e.g. 'greek yogurt' or 'chicken breast raw'") },
+    hints: { ro: true, idempotent: true, open: true },
+    run: async ({ query }, c) => {
+      if (!(await take(c, 'food_search', 120, 3600))) throw new ToolError('rate_limited', 'Too many food searches. Try again later.')
+      const key = Deno.env.get('USDA_API_KEY')
+      const [usda, off] = await Promise.allSettled([searchUsda(query, key || 'DEMO_KEY'), searchOff(query)])
+      if (usda.status === 'rejected' && off.status === 'rejected') {
+        throw new ToolError('upstream_error', "The food databases didn't respond. Try again shortly.")
+      }
+      const hits = mergeHits(
+        usda.status === 'fulfilled' ? usda.value : [],
+        off.status === 'fulfilled' ? off.value : [],
+        query,
+      )
+      const partial = usda.status === 'rejected' || off.status === 'rejected'
+      return ok({ query, hits: hits.map(compactHit), ...(partial ? { partial: true } : {}) })
+    },
+  })
+
+  defineTool(server, ctx, 'lookup_barcode', {
+    title: 'Look up a barcode',
+    description:
+      'Looks up a packaged food by its barcode (8 to 14 digits) in Open Food Facts. Returns nutrition per 100 g and the pack serving when known, or not_found. Use it to get nutrition for a packaged search_foods hit (pass the hit id).',
+    input: { code: z.string().trim().regex(/^\d{8,14}$/, 'Barcode must be 8 to 14 digits').describe('EAN/UPC barcode digits') },
+    hints: { ro: true, idempotent: true, open: true },
+    run: async ({ code }, c) => {
+      if (!isBarcode(code)) throw bad('Barcode must be 8 to 14 digits.')
+      if (!(await take(c, 'food_search', 120, 3600))) throw new ToolError('rate_limited', 'Too many food searches. Try again later.')
+      let hit: FoodHit | null
+      try {
+        hit = await lookupBarcode(code)
+      } catch (e) {
+        if (e instanceof FoodSourceError) throw new ToolError('upstream_error', "Open Food Facts didn't respond. Try again shortly.")
+        throw e
+      }
+      if (!hit) throw new ToolError('not_found', 'No product with that barcode was found.')
+      return ok({ product: compactHit(hit) })
+    },
+  })
+
+  defineTool(server, ctx, 'copy_meals', {
+    title: 'Copy meals to another day',
+    description:
+      "Copies the user's meals from one date to another (optionally only one slot), items included, as new meals marked as copied. Refuses the same date, a target more than 1 day in the future, or more than 20 meals. Show the user what will be copied (list_meals) and get a clear yes first. Returns how many meals were copied.",
+    input: {
+      from_date: LocalDate.describe('Date to copy from, YYYY-MM-DD'),
+      to_date: LocalDate.describe('Date to copy to, YYYY-MM-DD'),
+      slot: Slot.optional().describe('Only copy this slot'),
+      time_zone: TimeZone,
+    },
+    hints: { ro: false, idempotent: false },
+    run: async (a, c) => {
+      const zone = await resolveZone(c, a.time_zone)
+      for (const d of [a.from_date, a.to_date]) {
+        const err = mealDateError(d, zone.today)
+        if (err) throw bad(err)
+      }
+      if (a.from_date === a.to_date) throw bad('from_date and to_date must differ.')
+      const { data, error } = await c.db.rpc('copy_meals', { p_from: a.from_date, p_to: a.to_date, p_slot: a.slot ?? null })
+      if (error) {
+        if (error.code === '22023') throw bad(`Can't copy: ${error.message}.`)
+        throw mapPgError(error)
+      }
+      const meals = await mealsOn(c, a.to_date)
+      return ok({ copied: Number(data) || 0, to_date: a.to_date, day_totals: totalsOf(meals), meals })
+    },
+  })
+
+  const SAVED_COLUMNS =
+    'id, name, brand, origin, serving_label, serving_g, kcal, protein_g, carbs_g, fat_g, fiber_g, pinned, last_used_at'
+  const toSaved = (r: Row) => ({
+    id: r.id as string,
+    name: r.name as string,
+    brand: (r.brand as string | null) ?? null,
+    origin: r.origin as string,
+    serving_label: r.serving_label as string,
+    serving_g: num(r.serving_g),
+    kcal: Number(r.kcal),
+    protein_g: Number(r.protein_g),
+    carbs_g: Number(r.carbs_g),
+    fat_g: Number(r.fat_g),
+    fiber_g: num(r.fiber_g),
+    pinned: r.pinned === true,
+    last_used_at: (r.last_used_at as string | null) ?? null,
+  })
+
+  defineTool(server, ctx, 'list_saved_foods', {
+    title: 'List saved foods',
+    description:
+      "Lists the user's saved foods (their own food library), pinned first then most recently used. Nutrition is per serving (serving_label, serving_g). Use these numbers when the user says they ate one of their saved foods.",
+    input: { pinned_only: z.boolean().default(false).describe('Only pinned foods') },
+    hints: { ro: true, idempotent: true },
+    run: async ({ pinned_only }, c) => {
+      let q = c.db.from('saved_foods').select(SAVED_COLUMNS).eq('user_id', c.userId)
+      if (pinned_only) q = q.eq('pinned', true)
+      const rows = rowsOf(
+        await q.order('pinned', { ascending: false })
+          .order('last_used_at', { ascending: false, nullsFirst: false })
+          .order('name', { ascending: true })
+          .limit(500),
+      )
+      return ok({ foods: rows.map(toSaved) })
+    },
+  })
+
+  defineTool(server, ctx, 'save_food', {
+    title: 'Save a food',
+    description:
+      "Adds a custom food to the user's saved foods, with nutrition for ONE serving (not per 100 g). Only after the user asks to save it. Agents can't delete saved foods; the user manages them in GRIND.",
+    input: {
+      name: z.string().min(1).max(240).describe("Food name, e.g. 'Protein shake'"),
+      brand: z.string().max(160).optional(),
+      serving_label: z.string().max(80).optional().describe("What one serving is, e.g. '1 scoop' (default '1 serving')"),
+      serving_g: z.number().gt(0).max(5000).optional().describe('Grams in one serving'),
+      kcal: z.number().min(0).max(10000).describe('Calories per serving'),
+      protein_g: z.number().min(0).max(1000),
+      carbs_g: z.number().min(0).max(1000),
+      fat_g: z.number().min(0).max(1000),
+      fiber_g: z.number().min(0).max(1000).optional(),
+      pinned: z.boolean().default(false),
+    },
+    hints: { ro: false, idempotent: false },
+    run: async (a, c) => {
+      const name = cleanName(a.name, 120)
+      if (!name) throw bad('The food needs a name.')
+      if (!(await take(c, 'saved_food', 60, 3600))) throw new ToolError('rate_limited', 'Too many foods saved. Try again later.')
+      const brand = a.brand == null ? '' : cleanName(a.brand, 80)
+      const label = a.serving_label == null ? '' : cleanName(a.serving_label, 40)
+      const row = must(
+        await c.db.from('saved_foods').insert({
+          user_id: c.userId,
+          name,
+          brand: brand || null,
+          origin: 'custom',
+          origin_ref: null,
+          serving_label: label || '1 serving',
+          serving_g: a.serving_g == null ? null : clampNum(a.serving_g, 5000, 0.1),
+          kcal: round1(a.kcal),
+          protein_g: round1(a.protein_g),
+          carbs_g: round1(a.carbs_g),
+          fat_g: round1(a.fat_g),
+          fiber_g: a.fiber_g == null ? null : round1(a.fiber_g),
+          pinned: a.pinned,
+        }).select(SAVED_COLUMNS).single(),
+      )
+      return ok({ saved: toSaved(row) })
     },
   })
 }

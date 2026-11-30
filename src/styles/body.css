@@ -258,3 +258,30 @@
     animation: none;
   }
 }
+
+/* ── Desktop: activity is the hero row, the other metrics sit two across ───── */
+@media (min-width: 1024px) {
+  .body-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+    align-items: start;
+  }
+
+  .body-page > .page-header,
+  .body-page > .body-section:first-of-type,
+  .body-page > .body-connect,
+  .body-page > .body-loading,
+  .body-page > .body-foot {
+    grid-column: 1 / -1;
+  }
+
+  /* Heart is the tall one: it takes the left column, sleep and vitals stack beside it */
+  .body-page > .body-section:nth-of-type(2) {
+    grid-row: span 2;
+  }
+
+  .body-page > .body-connect {
+    max-width: 560px;
+  }
+}

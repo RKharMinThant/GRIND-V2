@@ -32,3 +32,10 @@
 .sheet .spinner {
   border-width: 2px;
 }
+
+/* Session detail in the centred dialog: a photo never towers over the facts below */
+@media (min-width: 1024px) {
+  .detail-hero img {
+    max-height: 260px;
+  }
+}

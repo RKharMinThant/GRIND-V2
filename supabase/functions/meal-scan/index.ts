@@ -23,7 +23,7 @@ import {
   sniffMealImage,
   stripCodeFences,
 } from '../_shared/mealScan.ts'
-import { createClient } from 'jsr:@supabase/supabase-js@2'
+import { createClient } from 'jsr:@supabase/supabase-js@2.119.2'
 
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 const API_REVISION = '2026-05-20'

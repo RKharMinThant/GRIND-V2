@@ -83,7 +83,7 @@ export function NotificationsCard({ push, prefs, fitbitConnected, onChange }: Pr
   const title = <h2 className="set-group-title">Notifications</h2>
 
   return (
-    <section className="set-group" aria-label="Notifications">
+    <section className="set-group" aria-label="Notifications" id="set-notifications">
       {title}
 
       {push.support === 'needs-install' && (

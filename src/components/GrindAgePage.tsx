@@ -152,51 +152,57 @@ function GrindAgeBody({
         </p>
       )}
 
-      <Hero data={data} gap={gap} tone={tone} />
-      <PaceCard pace={pace} history={history} weekStart={data.weekStart} />
+      <div className="ga-layout">
+        <div className="ga-col ga-col--hero">
+          <Hero data={data} gap={gap} tone={tone} />
+          <PaceCard pace={pace} history={history} weekStart={data.weekStart} />
 
-      <div className="section-header">
-        <h2>Trend</h2>
-        {trendNote && <span className="section-header-note">{trendNote}</span>}
+          <div className="section-header">
+            <h2>Trend</h2>
+            {trendNote && <span className="section-header-note">{trendNote}</span>}
+          </div>
+          <div className="card">
+            <AgeTrend
+              points={points}
+              chronologicalAge={chrono}
+              tone={tone}
+              ariaLabel={`GRIND Age by week, from ${first.grindAge.toFixed(1)} to ${points[points.length - 1].grindAge.toFixed(1)}. Real age ${chrono.toFixed(1)}.`}
+            />
+          </div>
+        </div>
+
+        <div className="ga-col ga-col--drivers">
+          <div className="section-header">
+            <h2>Drivers</h2>
+          </div>
+          {FACTOR_GROUPS.map((group) => {
+            const factors = group.factors
+              .map((id) => result.factors.find((f) => f.id === id))
+              .filter((f): f is GrindAgeFactor => Boolean(f))
+            if (factors.length === 0) return null
+            const net = groupYears(result, group.id)
+            return (
+              <section key={group.id} className="ga-group t-tone" data-tone={group.tone} aria-label={group.label}>
+                <div className="ga-group-head">
+                  <h3 className="ga-group-title">{group.label}</h3>
+                  <span className="num ga-group-net" data-dir={yearsDir(net)}>
+                    {net == null ? '—' : formatYears(net)}
+                  </span>
+                </div>
+                <ul className="list-group ga-factors">
+                  {factors.map((f) => (
+                    <FactorRow key={f.id} factor={f} />
+                  ))}
+                </ul>
+              </section>
+            )
+          })}
+
+          <MeasurementForm onRefresh={onRefresh} />
+
+          <p className="t-footnote ga-disclaimer">An estimate from your own data — not medical advice. Updated weekly.</p>
+        </div>
       </div>
-      <div className="card">
-        <AgeTrend
-          points={points}
-          chronologicalAge={chrono}
-          tone={tone}
-          ariaLabel={`GRIND Age by week, from ${first.grindAge.toFixed(1)} to ${points[points.length - 1].grindAge.toFixed(1)}. Real age ${chrono.toFixed(1)}.`}
-        />
-      </div>
-
-      <div className="section-header">
-        <h2>Drivers</h2>
-      </div>
-      {FACTOR_GROUPS.map((group) => {
-        const factors = group.factors
-          .map((id) => result.factors.find((f) => f.id === id))
-          .filter((f): f is GrindAgeFactor => Boolean(f))
-        if (factors.length === 0) return null
-        const net = groupYears(result, group.id)
-        return (
-          <section key={group.id} className="ga-group t-tone" data-tone={group.tone} aria-label={group.label}>
-            <div className="ga-group-head">
-              <h3 className="ga-group-title">{group.label}</h3>
-              <span className="num ga-group-net" data-dir={yearsDir(net)}>
-                {net == null ? '—' : formatYears(net)}
-              </span>
-            </div>
-            <ul className="list-group ga-factors">
-              {factors.map((f) => (
-                <FactorRow key={f.id} factor={f} />
-              ))}
-            </ul>
-          </section>
-        )
-      })}
-
-      <MeasurementForm onRefresh={onRefresh} />
-
-      <p className="t-footnote ga-disclaimer">An estimate from your own data — not medical advice. Updated weekly.</p>
     </div>
   )
 }

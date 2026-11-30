@@ -1,11 +1,9 @@
 import { useId, useState } from 'react'
 import type { NutritionTargetsState } from '../hooks/useNutritionTargets'
-import { fmtInt, missingSummary } from '../lib/nutritionUi'
+import { BONUS_RULE, fmtInt, missingSummary } from '../lib/nutritionUi'
 import { remaining, type Targets, type Totals } from '../lib/nutrition'
 import { Ring } from './charts/Ring'
 import { CountUp } from './CountUp'
-
-const BONUS_RULE = "Today's Fitbit burn is well above your usual, so GRIND adds half the extra."
 
 function InfoIcon() {
   return (

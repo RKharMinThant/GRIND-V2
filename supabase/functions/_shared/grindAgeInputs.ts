@@ -5,7 +5,7 @@
 //
 // The maths below the Google calls is pure (no I/O) so it can be tested on its own.
 
-import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2'
+import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2.119.2'
 import { normalizeActivity, normalizeSleepNights } from './bodyNormalize.ts'
 import { dailyRollUpRange, FILTERS, listAll } from './googleApi.ts'
 import type { GrindAgeInputs, Sex } from './grindAgeTypes.ts'
