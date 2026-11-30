@@ -1,4 +1,4 @@
-import type { Log, TrackedLift } from '../types/database'
+import type { Log, Meal, TrackedLift } from '../types/database'
 
 const CSV_COLUMNS = [
   'date',
@@ -49,14 +49,16 @@ export function logsToCsv(logs: Log[]): string {
 }
 
 /** Everything the app holds, for a backup you can read later. */
-export function buildExportJson(logs: Log[], lifts: TrackedLift[]): string {
+export function buildExportJson(logs: Log[], lifts: TrackedLift[], meals: Meal[] = []): string {
   return JSON.stringify(
     {
       app: 'GRIND',
       exportedAt: new Date().toISOString(),
-      counts: { sessions: logs.length, lifts: lifts.length },
+      counts: { sessions: logs.length, lifts: lifts.length, meals: meals.length },
       sessions: [...logs].sort((a, b) => a.log_date.localeCompare(b.log_date)),
       lifts,
+      // Each meal carries its items (name, grams, kcal, protein, carbs, fat, fiber)
+      meals: [...meals].sort((a, b) => a.eaten_on.localeCompare(b.eaten_on) || a.created_at.localeCompare(b.created_at)),
     },
     null,
     2,

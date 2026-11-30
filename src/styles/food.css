@@ -1,0 +1,485 @@
+/* ── Food: Home card, Food page, meal sheet, targets sheet ─────────────────────
+   Reuses the instrument layer (instrument.css) and grouped lists (cards.css).
+   Over-target is a neutral blue, never the danger colour. Prefixes: nut- card,
+   food- page, meal- sheet, mif- item fields, targets- targets sheet. */
+
+.nutrition-card {
+  position: relative;
+}
+
+/* The tap target for "open the food page" wraps the numbers */
+.nut-main {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+  border-radius: var(--radius);
+}
+.nut-main:active {
+  transform: none;
+  opacity: 0.85;
+}
+
+.nut-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.nut-protein {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.nut-protein .t-eyebrow {
+  margin-top: 6px;
+}
+.nut-note {
+  color: var(--muted);
+}
+
+.nut-kcal {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.nut-kcal-eaten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.nut-kcal-of {
+  color: var(--muted);
+}
+.nut-remaining {
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.nut-remaining[data-over='true'] {
+  color: var(--activity-ink);
+}
+
+/* Thin progress bar. Fill colours are per macro; "over" is a calm blue. */
+.nut-bar {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  --bar: var(--c-strength);
+}
+.nut-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar);
+  transition: width var(--dur-slow, 500ms) var(--ease-out);
+}
+.nut-bar[data-tone='kcal'] {
+  --bar: var(--c-strength);
+}
+.nut-bar[data-tone='over'] {
+  --bar: var(--c-activity);
+}
+.nut-bar[data-tone='carbs'] {
+  --bar: var(--c-sleep);
+}
+.nut-bar[data-tone='fat'] {
+  --bar: var(--warn);
+}
+.nut-bar--kcal {
+  height: 8px;
+  border-radius: 4px;
+}
+
+.nut-macros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+.nut-macro {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.nut-macro-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.nut-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.nut-setup-copy {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.nut-setup-eaten {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+/* Burn bonus line + its info popover */
+.nut-bonus {
+  margin-top: 14px;
+}
+.nut-bonus-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--activity-ink);
+  font-weight: 600;
+}
+.nut-info {
+  display: inline-grid;
+  place-items: center;
+  /* 44px target around a 16px glyph, pulled in so the row stays compact */
+  width: 44px;
+  height: 44px;
+  margin: -14px -8px -14px 0;
+  color: var(--muted);
+  border-radius: 50%;
+}
+.nut-bonus-tip {
+  margin: 4px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text);
+}
+
+/* ── Food page ─────────────────────────────────────────────────────────────── */
+.food-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.food-date .btn-icon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.food-date .btn-icon:disabled {
+  opacity: 0.3;
+}
+.food-date-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.food-date-sub {
+  color: var(--muted);
+}
+.food-log {
+  margin: 16px 0 8px;
+}
+.food-plain-totals {
+  display: flex;
+  gap: 32px;
+}
+.food-plain-totals > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.food-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--muted);
+}
+.food-loading {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+}
+.food-slot {
+  margin-top: 8px;
+}
+.food-slot .section-header {
+  align-items: baseline;
+}
+.food-meal + .food-meal {
+  margin-top: 12px;
+}
+.food-meal-photo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.meal-thumb {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.meal-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.food-meal-note {
+  margin: 0;
+  color: var(--muted);
+}
+.food-item {
+  align-items: center;
+}
+.food-item-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.food-item-name {
+  overflow-wrap: anywhere;
+}
+.food-item-sub {
+  color: var(--muted);
+}
+.food-item-nums {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+.food-item-nums .t-footnote {
+  color: var(--muted);
+}
+.food-meal-total {
+  background: transparent;
+}
+.food-edit-hint {
+  margin: 0 0 14px;
+}
+.food-delete {
+  margin-top: 4px;
+  color: var(--danger-ink);
+}
+
+/* ── Meal item fields (log sheet, edit sheet) ──────────────────────────────── */
+.meal-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.meal-item-fields {
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.sheet .meal-item-fields .field {
+  margin-bottom: 0;
+}
+.sheet .meal-item-fields .field input {
+  background: var(--surface);
+  padding: 9px 12px;
+}
+.mif-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.mif-name {
+  flex: 1;
+  min-width: 0;
+}
+.mif-remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: 18px;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.mif-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (max-width: 359px) {
+  .mif-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.mif-unit {
+  color: var(--muted-2);
+}
+.mif-error {
+  margin: 4px 0 0;
+  padding: 0 4px;
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+  color: var(--danger-ink);
+}
+.field input[aria-invalid='true'] {
+  outline: 2px solid var(--danger);
+  outline-offset: 0;
+}
+.meal-add-item {
+  margin: 12px 0 0;
+}
+.meal-meta {
+  margin-top: 20px;
+}
+.meal-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 16px 4px 4px;
+}
+
+/* ── Log meal sheet ────────────────────────────────────────────────────────── */
+.meal-pick-empty {
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.meal-pick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+.meal-pick-actions .btn {
+  flex: 1 1 140px;
+}
+.meal-photo-preview {
+  width: min(100%, 280px);
+  margin-inline: auto;
+}
+.meal-photo-preview img {
+  max-height: 240px;
+}
+.meal-privacy {
+  margin-bottom: 16px;
+}
+.meal-scan-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+.meal-scan-error p {
+  margin: 0;
+}
+.meal-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 4px 14px;
+}
+.meal-review-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.meal-confidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+/* ── Targets sheet ─────────────────────────────────────────────────────────── */
+.sheet .targets-result {
+  margin-bottom: 20px;
+  background: var(--surface-2);
+  box-shadow: none;
+}
+.targets-result-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  margin: 6px 0 2px;
+}
+.targets-sep {
+  margin: 0 4px;
+  color: var(--muted-2);
+}
+.targets-estimate {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+.targets-choice {
+  flex-wrap: wrap;
+}
+.targets-choice .segmented {
+  flex: none;
+  max-width: 100%;
+}
+.targets-activity {
+  min-height: 56px;
+}
+.targets-check {
+  flex: none;
+  color: var(--accent-ink);
+}
+.targets-slider {
+  padding-bottom: 0;
+}
+.targets-range {
+  width: 100%;
+  accent-color: var(--accent-ink);
+}
+.targets-weight {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nut-bar > span {
+    transition: none;
+  }
+}
+
+/* Four slots must fit a 320px sheet */
+.meal-meta .segmented button {
+  padding-inline: 2px;
+  min-width: 0;
+  font-size: var(--fs-footnote);
+}
+
+.meal-nokey {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.meal-nokey p {
+  margin: 0;
+}

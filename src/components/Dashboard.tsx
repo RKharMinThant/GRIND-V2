@@ -7,11 +7,14 @@ import { greetingForHour, toLocalDateString, weekSessionCount } from '../lib/dat
 import type { StreakStats } from '../lib/streaks'
 import type { Log } from '../types/database'
 import type { GrindAgeState } from '../hooks/useGrindAge'
+import type { NutritionTargetsState } from '../hooks/useNutritionTargets'
+import type { Totals } from '../lib/nutrition'
 import { CountUp } from './CountUp'
 import { GoalRing } from './GoalRing'
 import { GrindAgeCard } from './GrindAgeCard'
 import { Heatmap } from './Heatmap'
 import { LogCard } from './LogCard'
+import { NutritionCard } from './NutritionCard'
 import { RecoveryCard } from './RecoveryCard'
 import { TodayStrip } from './TodayStrip'
 import { WeekStrip } from './WeekStrip'
@@ -38,6 +41,15 @@ type Props = {
   grindAge: GrindAgeState
   onOpenGrindAge: () => void
   onOpenSettings: () => void
+  nutrition: NutritionTargetsState
+  /** Today's eaten totals */
+  foodTotals: Totals
+  onOpenFood: () => void
+  onLogMeal: () => void
+  onSetupTargets: () => void
+  foodLoading?: boolean
+  foodError?: string | null
+  onRetryFood?: () => void
   weekStart?: WeekStart
   distanceUnit?: DistanceUnit
 }
@@ -61,6 +73,14 @@ export function Dashboard({
   grindAge,
   onOpenGrindAge,
   onOpenSettings,
+  nutrition,
+  foodTotals,
+  onOpenFood,
+  onLogMeal,
+  onSetupTargets,
+  foodLoading,
+  foodError,
+  onRetryFood,
   weekStart = DEFAULT_WEEK_START,
   distanceUnit = DEFAULT_DISTANCE_UNIT,
 }: Props) {
@@ -158,6 +178,17 @@ export function Dashboard({
           </button>
         </div>
       </section>
+
+      <NutritionCard
+        nutrition={nutrition}
+        totals={foodTotals}
+        onOpen={onOpenFood}
+        onLogMeal={onLogMeal}
+        onSetup={onSetupTargets}
+        mealsLoading={foodLoading}
+        mealsError={foodError}
+        onRetryMeals={onRetryFood}
+      />
 
       {health.isConnected && (
         <TodayStrip

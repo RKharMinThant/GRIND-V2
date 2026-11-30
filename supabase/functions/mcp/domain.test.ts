@@ -2,6 +2,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   activityToWorkoutType,
+  daysBetween,
+  localMinutesOfDay,
+  mealDateError,
   addDays,
   bestOneRepMax,
   calcStreakStats,
@@ -278,5 +281,23 @@ describe('decodeBase64Image', () => {
     expect(decodeBase64Image('A'.repeat(4 * 1000)).length).toBe(3000)
     expect(decodeBase64Image('A'.repeat(4 * 1024 * 1024)).length).toBe(3 * 1024 * 1024) // exactly 3 MB is fine
     expect(() => decodeBase64Image('A'.repeat(4 * 1024 * 1024 + 4))).toThrow(/3 MB/)
+  })
+})
+
+describe('nutrition helpers', () => {
+  it('localMinutesOfDay reads the wall clock in a zone', () => {
+    const t = new Date('2026-11-30T22:15:00Z')
+    expect(localMinutesOfDay(t, 'UTC')).toBe(22 * 60 + 15)
+    expect(localMinutesOfDay(t, 'Asia/Yangon')).toBe(4 * 60 + 45) // +06:30
+    expect(localMinutesOfDay(new Date('2026-11-30T00:05:00Z'), 'UTC')).toBe(5)
+  })
+  it('mealDateError allows up to tomorrow', () => {
+    expect(mealDateError('2026-12-01', '2026-11-30')).toBeNull()
+    expect(mealDateError('2026-12-02', '2026-11-30')).toMatch(/between/)
+    expect(mealDateError('1999-12-31', '2026-11-30')).toMatch(/between/)
+  })
+  it('daysBetween is inclusive', () => {
+    expect(daysBetween('2026-11-30', '2026-11-30')).toBe(1)
+    expect(daysBetween('2026-09-01', '2026-11-30')).toBe(91)
   })
 })

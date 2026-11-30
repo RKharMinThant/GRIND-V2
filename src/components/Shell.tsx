@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ThemePreference } from '../lib/theme'
 
-export type Tab = 'home' | 'history' | 'progress' | 'calendar' | 'body' | 'settings' | 'grind-age'
+export type Tab = 'home' | 'history' | 'progress' | 'calendar' | 'body' | 'settings' | 'grind-age' | 'food'
 
 type Props = {
   tab: Tab
@@ -29,6 +29,7 @@ const TAB_TITLES: Record<Tab, string> = {
   body: 'Body',
   settings: 'Settings',
   'grind-age': 'GRIND Age',
+  food: 'Food',
 }
 
 /** Scroll distance (px) after which the top bar picks up its material */

@@ -292,3 +292,99 @@ export const grindAgeNewData: GrindAgeOk = { ...grindAgeData, pace: null, histor
 // ── Sample day for the single-session sheet ──────────────────────────────────
 
 export const sampleLog: Log = logs.find((l) => l.workout !== 'Rest' && l.notes) ?? logs[0]
+
+// ── Food ─────────────────────────────────────────────────────────────────────
+
+import type { NutritionTargetsState } from '../hooks/useNutritionTargets'
+import { dayTotals, type Targets } from '../lib/nutrition'
+import type { Meal, MealItem, MealItemInput } from '../types/database'
+
+export const foodTargets: Targets = { kcal: 2450, protein_g: 160, carbs_g: 270, fat_g: 68, fiber_g: 34 }
+
+const mkItem = (mealId: string, n: number, i: Omit<MealItem, 'id' | 'meal_id' | 'user_id' | 'sort_order' | 'created_at'>): MealItem => ({
+  ...i,
+  id: `${mealId}-i${n}`,
+  meal_id: mealId,
+  user_id: PREVIEW_USER_ID,
+  sort_order: n,
+  created_at: `2026-01-01T0${n}:00:00Z`,
+})
+
+const todayStr = toLocalDateString()
+const mkMeal = (id: string, slot: Meal['slot'], source: Meal['source'], photo: boolean, note: string | null, items: Parameters<typeof mkItem>[2][]): Meal => ({
+  id,
+  user_id: PREVIEW_USER_ID,
+  eaten_on: todayStr,
+  slot,
+  source,
+  note,
+  photo_path: photo ? `${PREVIEW_USER_ID}/${id}/1.jpg` : null,
+  created_at: `2026-01-01T0${id.length}:00:00Z`,
+  updated_at: `2026-01-01T0${id.length}:00:00Z`,
+  items: items.map((it, n) => mkItem(id, n, it)),
+})
+
+export const foodMeals: Meal[] = [
+  mkMeal('m1', 'breakfast', 'photo', true, 'cooked in butter', [
+    { name: 'Scrambled eggs', grams: 150, kcal: 225, protein_g: 15, carbs_g: 2, fat_g: 17, fiber_g: 0 },
+    { name: 'Sourdough toast', grams: 60, kcal: 150, protein_g: 5, carbs_g: 29, fat_g: 1, fiber_g: 2 },
+  ]),
+  mkMeal('m2', 'lunch', 'quick', false, null, [
+    { name: 'Chicken breast, grilled', grams: 200, kcal: 330, protein_g: 62, carbs_g: 0, fat_g: 7, fiber_g: 0 },
+    { name: 'Jasmine rice', grams: 250, kcal: 325, protein_g: 7, carbs_g: 71, fat_g: 1, fiber_g: 1 },
+  ]),
+  mkMeal('m3', 'snack', 'quick', false, null, [
+    { name: 'Whey shake', grams: null, kcal: 140, protein_g: 25, carbs_g: 4, fat_g: 2, fiber_g: 0 },
+  ]),
+]
+
+/** Over the calorie target: neutral wording, no alarm colour. */
+export const foodMealsOver: Meal[] = [
+  ...foodMeals,
+  mkMeal('m4', 'dinner', 'photo', false, null, [
+    { name: 'Pepperoni pizza', grams: 480, kcal: 1400, protein_g: 56, carbs_g: 150, fat_g: 58, fiber_g: 6 },
+  ]),
+]
+
+export const foodTotalsNormal = dayTotals(foodMeals.flatMap((m) => m.items))
+export const foodTotalsOver = dayTotals(foodMealsOver.flatMap((m) => m.items))
+
+const burn = { bonus: 0, reason: 'not_enough_history' } as const
+const baseNutrition: NutritionTargetsState = {
+  targets: foodTargets,
+  mode: 'auto',
+  bonus: 0,
+  burn,
+  missing: [],
+  latestWeightKg: 80,
+  loading: false,
+  error: null,
+  refreshWeight: async () => {},
+}
+
+export const nutritionNormal = baseNutrition
+export const nutritionBonus: NutritionTargetsState = {
+  ...baseNutrition,
+  bonus: 280,
+  burn: { bonus: 280, median: 2600, threshold: 390 },
+}
+export const nutritionSetup: NutritionTargetsState = {
+  ...baseNutrition,
+  targets: null,
+  missing: ['height_cm', 'nutrition_goal', 'activity_level', 'weight_kg'],
+  latestWeightKg: null,
+}
+
+/** What the scanner would return for a plate of eggs, toast and avocado. */
+export const scanItems: MealItemInput[] = [
+  { name: 'Fried eggs (2)', grams: 100, kcal: 196, protein_g: 13.6, carbs_g: 0.8, fat_g: 15, fiber_g: 0 },
+  { name: 'Sourdough toast', grams: 60, kcal: 150, protein_g: 5, carbs_g: 29, fat_g: 1, fiber_g: 2 },
+  { name: 'Avocado', grams: 70, kcal: 112, protein_g: 1.4, carbs_g: 6, fat_g: 10.3, fiber_g: 4.7 },
+]
+
+/** A plain placeholder image, so the preview needs no network or storage. */
+export const mealPhotoPlaceholder =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#7a8a5a"/><circle cx="120" cy="120" r="78" fill="#e8e2cf"/><circle cx="96" cy="108" r="26" fill="#f2c94c"/><circle cx="150" cy="138" r="30" fill="#6b8f3c"/></svg>',
+  )

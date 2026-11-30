@@ -6,27 +6,34 @@ import { CalendarView } from './components/CalendarView'
 import { BodyView } from './components/BodyView'
 import { CalendarSheet } from './components/CalendarSheet'
 import { Dashboard } from './components/Dashboard'
+import { FoodPage } from './components/FoodPage'
 import { LiftEditorSheet } from './components/LiftEditorSheet'
 import { LiftProgressSheet } from './components/LiftProgressSheet'
 import { LogDetail } from './components/LogDetail'
 import { LogFormSheet } from './components/LogFormSheet'
+import { LogMealSheet } from './components/LogMealSheet'
 import { OAuthConsentRoute } from './components/OAuthConsent'
 import { LogsList } from './components/LogsList'
 import { ProgressView } from './components/ProgressView'
 import { GrindAgePage } from './components/GrindAgePage'
 import { RestDaySheet } from './components/RestDaySheet'
-import { SettingsView } from './components/SettingsView'
+import { SettingsView, type ProfilePatch } from './components/SettingsView'
 import { Shell, type Tab } from './components/Shell'
+import { TargetsSheet } from './components/TargetsSheet'
 import { Toast } from './components/Toast'
 import type { HealthWorkout } from './health/types'
 import { useHealth } from './health/useHealth'
 import { useGrindAge } from './hooks/useGrindAge'
+import { useMeals, type AddMealInput } from './hooks/useMeals'
+import { useNutritionTargets } from './hooks/useNutritionTargets'
+import { useToday } from './hooks/useToday'
 import { usePush } from './hooks/usePush'
 import { useAuth } from './hooks/useAuth'
 import { useLogs } from './hooks/useLogs'
 import { useTheme } from './hooks/useTheme'
 import { useTrackedLifts } from './hooks/useTrackedLifts'
-import { toLocalDateString } from './lib/dates'
+import { friendlyDateShort, toLocalDateString } from './lib/dates'
+import { supabase } from './lib/supabase'
 import { restDeepLinkDate } from './lib/push'
 import { formatPrToast } from './lib/strength'
 import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type TrackedLift } from './types/database'
@@ -51,6 +58,7 @@ export default function App() {
     birthDate,
     sex,
     isAdmin,
+    profile,
     loading: authLoading,
     authError,
     setAuthError,
@@ -87,6 +95,8 @@ export default function App() {
 
   const grindAge = useGrindAge(user?.id, health.isConnected)
 
+  const nutrition = useNutritionTargets(user?.id, profile, health)
+
   // Web Push registration for this device (no-op until the user enables it)
   const push = usePush(Boolean(user))
 
@@ -102,6 +112,13 @@ export default function App() {
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
   const [calendarOpen, setCalendarOpen] = useState(false)
   const [settingsFrom, setSettingsFrom] = useState<Tab>('home')
+  /** Scroll Settings to the Gemini key group on open (from the log meal sheet) */
+  const [focusGemini, setFocusGemini] = useState(false)
+  /** Tab the Food page was opened from, and the day it is showing */
+  const [foodFrom, setFoodFrom] = useState<Tab>('home')
+  const [foodDate, setFoodDate] = useState(() => toLocalDateString())
+  const [mealSheetOpen, setMealSheetOpen] = useState(false)
+  const [targetsOpen, setTargetsOpen] = useState(false)
   /** Tab the GRIND Age page was opened from. Kept apart from settingsFrom so Settings → Back lands on the page. */
   const [grindAgeFrom, setGrindAgeFrom] = useState<Tab>('home')
   /** Workout id from a notification deep link, held until health data arrives */
@@ -109,6 +126,19 @@ export default function App() {
   /** Day to log from a "Rest day?" notification (/app?rest=YYYY-MM-DD) */
   const [restDate, setRestDate] = useState<string | null>(null)
   const [restOpen, setRestOpen] = useState(false)
+
+  // Two queries: today for the Home card, and the Food page's day (only while that page is open)
+  const today = useToday()
+  const homeMeals = useMeals(user?.id, today, today)
+  const foodMeals = useMeals(user?.id, foodDate, foodDate, tab === 'food')
+  const viewDate = tab === 'food' ? foodDate : today
+  const activeMeals = tab === 'food' ? foodMeals : homeMeals
+
+  // The Food page may have changed today's meals; re-read when Home comes back
+  const refreshHomeMeals = homeMeals.refresh
+  useEffect(() => {
+    if (tab === 'home') void refreshHomeMeals()
+  }, [tab, refreshHomeMeals])
 
   const showToast = useCallback((msg: string, variant: 'ok' | 'error' = 'ok') => {
     setToast({ msg, variant })
@@ -181,6 +211,41 @@ export default function App() {
       showToast('Session logged')
     }
   }
+
+  function openFood() {
+    setFoodFrom(tab === 'food' ? 'home' : tab)
+    setFoodDate(toLocalDateString())
+    setTab('food')
+  }
+
+  async function saveProfile(patch: ProfilePatch) {
+    await updateProfile(patch)
+    // Age depends on both, so recompute rather than wait for next week
+    if (patch.birth_date !== undefined || patch.sex !== undefined) void grindAge.refresh()
+  }
+
+  async function logWeight(kg: number) {
+    const { error } = await supabase
+      .from('body_measurements')
+      .insert({ measured_on: toLocalDateString(), weight_kg: kg })
+    if (error) throw error
+    await nutrition.refreshWeight()
+    void grindAge.refresh()
+  }
+
+  async function saveMeal(input: AddMealInput) {
+    const { warning } = await activeMeals.addMeal(input)
+    setMealSheetOpen(false)
+    // Whatever happened to the photo or the re-read, the meal is saved: re-read both lists
+    void homeMeals.refresh()
+    void foodMeals.refresh()
+    if (warning) showToast(warning)
+    else showToast(input.eaten_on === viewDate ? 'Meal logged' : `Meal logged for ${friendlyDateShort(input.eaten_on)}`)
+  }
+
+  const foodTargetsSummary = nutrition.targets
+    ? `${nutrition.targets.protein_g} g protein · ${nutrition.targets.kcal.toLocaleString()} kcal`
+    : 'Not set up'
 
   function openNew(date?: string) {
     setEditing(null)
@@ -343,6 +408,14 @@ export default function App() {
                   setSettingsFrom('home')
                   setTab('settings')
                 }}
+                nutrition={nutrition}
+                foodTotals={homeMeals.totals}
+                foodLoading={homeMeals.loading}
+                foodError={homeMeals.error}
+                onRetryFood={() => void homeMeals.refresh()}
+                onOpenFood={openFood}
+                onLogMeal={() => setMealSheetOpen(true)}
+                onSetupTargets={() => setTargetsOpen(true)}
               />
             )}
             {tab === 'history' && (
@@ -385,29 +458,51 @@ export default function App() {
                 push={push}
                 themePreference={preference}
                 onThemeChange={setPreference}
-                onUpdateProfile={async (patch) => {
-                  await updateProfile(patch)
-                  // Age depends on both, so recompute rather than wait for next week
-                  if (patch.birth_date !== undefined || patch.sex !== undefined) void grindAge.refresh()
-                }}
+                onUpdateProfile={saveProfile}
+                userId={user.id}
+                foodTargetsSummary={foodTargetsSummary}
+                onOpenTargets={() => setTargetsOpen(true)}
+                focusGemini={focusGemini}
                 health={health}
                 logs={logs}
                 lifts={lifts}
                 isAdmin={isAdmin}
                 onAdminPanel={() => setAdminPanelOpen(true)}
                 onSignOut={() => void signOut()}
-                onBack={() => setTab(settingsFrom)}
+                onBack={() => {
+                  setFocusGemini(false)
+                  setTab(settingsFrom)
+                }}
               />
             )}
             {tab === 'grind-age' && (
               <GrindAgePage
-                grindAge={grindAge}
+                grindAge={{
+                  ...grindAge,
+                  // A weight logged on this page also moves the food targets
+                  refresh: async () => {
+                    void nutrition.refreshWeight()
+                    return grindAge.refresh()
+                  },
+                }}
                 connected={health.isConnected}
                 onBack={() => setTab(grindAgeFrom)}
                 onOpenSettings={() => {
                   setSettingsFrom('grind-age')
                   setTab('settings')
                 }}
+              />
+            )}
+            {tab === 'food' && (
+              <FoodPage
+                date={foodDate}
+                onDateChange={setFoodDate}
+                meals={foodMeals}
+                nutrition={nutrition}
+                onBack={() => setTab(foodFrom)}
+                onLogMeal={() => setMealSheetOpen(true)}
+                onOpenTargets={() => setTargetsOpen(true)}
+                onNotify={showToast}
               />
             )}
             {tab === 'calendar' && (
@@ -455,6 +550,33 @@ export default function App() {
         healthWorkouts={health.isConnected ? health.workouts : undefined}
         healthSource={health.source}
         attachWorkout={attachWorkout}
+      />
+
+      <LogMealSheet
+        open={mealSheetOpen}
+        defaultDate={viewDate}
+        onClose={() => setMealSheetOpen(false)}
+        onSave={saveMeal}
+        onOpenSettings={() => {
+          setMealSheetOpen(false)
+          setSettingsFrom(tab === 'settings' ? 'home' : tab)
+          setFocusGemini(true)
+          setTab('settings')
+        }}
+      />
+
+      <TargetsSheet
+        open={targetsOpen}
+        onClose={() => setTargetsOpen(false)}
+        profile={profile}
+        weightUnit={weightUnit}
+        latestWeightKg={nutrition.latestWeightKg}
+        fitbitConnected={health.isConnected}
+        onSave={async (patch) => {
+          await saveProfile(patch)
+          showToast('Food targets saved')
+        }}
+        onLogWeight={logWeight}
       />
 
       <LiftProgressSheet

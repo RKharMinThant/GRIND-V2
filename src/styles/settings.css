@@ -422,3 +422,25 @@
     animation: none;
   }
 }
+
+/* Meal photo scanning */
+.set-gemini-intro {
+  margin: 0 0 8px;
+}
+.set-gemini-intro a,
+.set-group > .set-footer a {
+  color: var(--accent-ink);
+}
+.set-ok {
+  color: var(--accent-ink);
+}
+.set-group .set-footer + .set-footer,
+.set-group .set-ok + .set-footer {
+  margin-top: 8px;
+}
+#meal-photo-scanning {
+  scroll-margin-top: 72px;
+}
+.set-input--secret {
+  -webkit-text-security: disc;
+}

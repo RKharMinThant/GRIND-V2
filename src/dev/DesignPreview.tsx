@@ -1,8 +1,10 @@
 // Dev-only design preview: every screen with demo data, no login and no network.
-//   /preview?screen=home|history|progress|calendar|body|settings|auth|oauth-consent
+//   /preview?screen=home|history|progress|calendar|body|settings|settings-gemini|auth|oauth-consent
 //           |sheet-log|sheet-lift|sheet-lift-edit|sheet-lift-progress|sheet-detail
 //           |grindage|grindage-new|sheet-rest|sheet-calendar   (sheet-grindage = grindage)
 //           |instrument   (hero primitives: ArcGauge, Ring glow, CountUp)
+//           |nutrition|nutrition-setup|nutrition-over|nutrition-bonus   (Home food card states)
+//           |food|food-empty|sheet-meal-review|sheet-meal-quick|sheet-targets
 //   &theme=light|dark   (default dark)
 // Mounted only when import.meta.env.DEV (see main.tsx), so production builds drop it.
 
@@ -13,27 +15,33 @@ import { BodyView } from '../components/BodyView'
 import { CalendarSheet } from '../components/CalendarSheet'
 import { CalendarView } from '../components/CalendarView'
 import { Dashboard } from '../components/Dashboard'
+import { FoodPage } from '../components/FoodPage'
 import { GrindAgePage } from '../components/GrindAgePage'
 import { LiftEditorSheet } from '../components/LiftEditorSheet'
 import { LiftProgressSheet } from '../components/LiftProgressSheet'
 import { LogDetail } from '../components/LogDetail'
 import { LogFormSheet } from '../components/LogFormSheet'
+import { LogMealSheet } from '../components/LogMealSheet'
 import { OAuthConsent } from '../components/OAuthConsent'
 import { LogsList } from '../components/LogsList'
 import { ProgressView } from '../components/ProgressView'
 import { RestDaySheet } from '../components/RestDaySheet'
 import { SettingsView } from '../components/SettingsView'
 import { Shell, type Tab } from '../components/Shell'
+import { TargetsSheet } from '../components/TargetsSheet'
 import { ArcGauge } from '../components/charts/ArcGauge'
 import { Ring } from '../components/charts/Ring'
 import { CountUp } from '../components/CountUp'
 import { createMockProvider } from '../health/mockProvider'
 import { useHealth } from '../health/useHealth'
 import type { GrindAgeState } from '../hooks/useGrindAge'
+import type { useMeals } from '../hooks/useMeals'
 import { toLocalDateString } from '../lib/dates'
+import { dayTotals } from '../lib/nutrition'
 import type { ThemePreference } from '../lib/theme'
 import type { AgentGrant } from '../hooks/useAgentGrants'
-import type { Log, TrackedLift } from '../types/database'
+import type { GeminiKeyStatus } from '../hooks/useGeminiKey'
+import type { Log, Meal, TrackedLift } from '../types/database'
 import * as fx from './fixtures'
 
 const SCREENS = [
@@ -43,6 +51,8 @@ const SCREENS = [
   'calendar',
   'body',
   'settings',
+  'settings-gemini',
+  'settings-gemini-set',
   'auth',
   'oauth-consent',
   'sheet-log',
@@ -56,6 +66,16 @@ const SCREENS = [
   'sheet-rest',
   'sheet-calendar',
   'instrument',
+  'nutrition',
+  'nutrition-setup',
+  'nutrition-over',
+  'nutrition-bonus',
+  'food',
+  'food-empty',
+  'sheet-meal-review',
+  'sheet-meal-quick',
+  'sheet-meal-nokey',
+  'sheet-targets',
 ] as const
 type Screen = (typeof SCREENS)[number]
 
@@ -66,6 +86,8 @@ const TAB_FOR_SCREEN: Partial<Record<Screen, Tab>> = {
   calendar: 'calendar',
   body: 'body',
   settings: 'settings',
+  'settings-gemini': 'settings',
+  'settings-gemini-set': 'settings',
   'sheet-log': 'home',
   grindage: 'grind-age',
   'grindage-new': 'grind-age',
@@ -77,7 +99,21 @@ const TAB_FOR_SCREEN: Partial<Record<Screen, Tab>> = {
   'sheet-lift-edit': 'progress',
   'sheet-lift-progress': 'progress',
   instrument: 'home',
+  nutrition: 'home',
+  'nutrition-setup': 'home',
+  'nutrition-over': 'home',
+  'nutrition-bonus': 'home',
+  food: 'food',
+  'food-empty': 'food',
+  'sheet-meal-review': 'food',
+  'sheet-meal-quick': 'food',
+  'sheet-meal-nokey': 'food',
+  'sheet-targets': 'home',
 }
+
+/** Stable references: the key status hooks refetch when these change. */
+const GEMINI_NONE: GeminiKeyStatus = { has_key: false, last4: null, updated_at: null }
+const GEMINI_SET: GeminiKeyStatus = { has_key: true, last4: 'a3Fz', updated_at: new Date(Date.now() - 3 * 86_400_000).toISOString() }
 
 /** Stable reference: SettingsView re-runs its grants load when this changes. */
 const DEMO_GRANTS: AgentGrant[] = [
@@ -86,6 +122,7 @@ const DEMO_GRANTS: AgentGrant[] = [
 ]
 
 const noop = () => {}
+const NO_MEALS: Meal[] = []
 const asyncNoop = async () => {}
 
 function readParams(): { screen: Screen; theme: 'light' | 'dark' } {
@@ -182,6 +219,31 @@ export default function DesignPreview() {
   const [detail, setDetail] = useState<Log | null>(screen === 'sheet-detail' ? fx.sampleLog : null)
   const [restOpen, setRestOpen] = useState(screen === 'sheet-rest')
   const [calendarOpen, setCalendarOpen] = useState(screen === 'sheet-calendar')
+  const [mealOpen, setMealOpen] = useState(screen === 'sheet-meal-review' || screen === 'sheet-meal-quick' || screen === 'sheet-meal-nokey')
+  const [targetsOpen, setTargetsOpen] = useState(screen === 'sheet-targets')
+  const [foodDate, setFoodDate] = useState(toLocalDateString())
+
+  const nutrition =
+    screen === 'nutrition-setup' ? fx.nutritionSetup : screen === 'nutrition-bonus' ? fx.nutritionBonus : fx.nutritionNormal
+  const foodList = screen === 'food-empty' || foodDate !== toLocalDateString() ? NO_MEALS : screen === 'nutrition-over' ? fx.foodMealsOver : fx.foodMeals
+  const foodTotals = screen === 'nutrition-setup' ? dayTotals([]) : screen === 'nutrition-over' ? fx.foodTotalsOver : fx.foodTotalsNormal
+  const mealsApi: Pick<
+    ReturnType<typeof useMeals>,
+    'meals' | 'loading' | 'error' | 'totals' | 'refresh' | 'updateItem' | 'deleteItem' | 'deleteMeal' | 'getMealPhotoUrl'
+  > = useMemo(
+    () => ({
+      meals: foodList,
+      loading: false,
+      error: null,
+      totals: dayTotals(foodList.flatMap((m) => m.items)),
+      refresh: asyncNoop,
+      updateItem: async () => fx.foodMeals[0].items[0],
+      deleteItem: asyncNoop,
+      deleteMeal: asyncNoop,
+      getMealPhotoUrl: async () => fx.mealPhotoPlaceholder,
+    }),
+    [foodList],
+  )
 
   useEffect(() => {
     const root = document.documentElement
@@ -307,6 +369,23 @@ export default function DesignPreview() {
                 setTab('grind-age')
               }}
               onOpenSettings={() => openSettings('home')}
+              nutrition={nutrition}
+              foodTotals={foodTotals}
+              onOpenFood={() => setTab('food')}
+              onLogMeal={() => setMealOpen(true)}
+              onSetupTargets={() => setTargetsOpen(true)}
+            />
+          )}
+          {tab === 'food' && (
+            <FoodPage
+              date={foodDate}
+              onDateChange={setFoodDate}
+              meals={mealsApi}
+              nutrition={nutrition}
+              onBack={() => setTab('home')}
+              onLogMeal={() => setMealOpen(true)}
+              onOpenTargets={() => setTargetsOpen(true)}
+              onNotify={noop}
             />
           )}
           {tab === 'history' && (
@@ -360,7 +439,11 @@ export default function DesignPreview() {
               logs={fx.logs}
               lifts={fx.lifts}
               agentGrants={DEMO_GRANTS}
+              geminiKeyOverride={screen === 'settings-gemini' ? GEMINI_NONE : GEMINI_SET}
+              focusGemini={screen === 'settings-gemini' || screen === 'settings-gemini-set'}
               onSignOut={noop}
+              foodTargetsSummary="160 g protein · 2,450 kcal"
+              onOpenTargets={() => setTargetsOpen(true)}
               onBack={() => setTab(settingsFrom)}
             />
           )}
@@ -408,6 +491,37 @@ export default function DesignPreview() {
         healthWorkouts={health.isConnected ? health.workouts : undefined}
         healthSource={health.source}
         attachWorkout={null}
+      />
+
+      <LogMealSheet
+        open={mealOpen}
+        defaultDate={foodDate}
+        onClose={() => setMealOpen(false)}
+        onSave={async () => setMealOpen(false)}
+        seed={screen === 'sheet-meal-review' ? { items: fx.scanItems, confidence: 'low', previewUrl: fx.mealPhotoPlaceholder } : undefined}
+        startMode={screen === 'sheet-meal-quick' ? 'quick' : undefined}
+        geminiKeyOverride={screen === 'sheet-meal-nokey' ? GEMINI_NONE : GEMINI_SET}
+        onOpenSettings={() => {
+          setMealOpen(false)
+          openSettings('food')
+        }}
+      />
+
+      <TargetsSheet
+        open={targetsOpen}
+        onClose={() => setTargetsOpen(false)}
+        profile={{
+          sex: fx.profile.sex,
+          birth_date: fx.profile.birthDate,
+          height_cm: screen === 'sheet-targets' ? null : 180,
+          nutrition_goal: screen === 'sheet-targets' ? null : 'maintain',
+          activity_level: screen === 'sheet-targets' ? null : 'moderate',
+        }}
+        weightUnit={fx.profile.weightUnit}
+        latestWeightKg={screen === 'sheet-targets' ? 80 : nutrition.latestWeightKg}
+        fitbitConnected={false}
+        onSave={asyncNoop}
+        onLogWeight={asyncNoop}
       />
 
       <LiftProgressSheet

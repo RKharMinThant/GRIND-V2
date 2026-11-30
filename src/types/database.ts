@@ -17,7 +17,68 @@ export type Profile = {
   /** Used for GRIND Age (migration 019) */
   birth_date?: string | null
   sex?: 'male' | 'female' | null
+  /** Nutrition targets inputs (migration 024) */
+  height_cm?: number | null
+  nutrition_goal?: NutritionGoal | null
+  /** kg per week, 0–1 */
+  goal_rate_kg?: number | null
+  activity_level?: ActivityLevel | null
+  /** Protein grams per kg of body weight, 1.0–3.0 */
+  protein_per_kg?: number | null
+  target_mode?: 'auto' | 'custom' | null
+  custom_kcal?: number | null
+  custom_protein_g?: number | null
+  custom_carbs_g?: number | null
+  custom_fat_g?: number | null
+  burn_bonus_enabled?: boolean | null
   created_at: string
+}
+
+export type NutritionGoal = 'lose' | 'maintain' | 'gain'
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active'
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
+export type MealSource = 'photo' | 'quick' | 'agent'
+
+export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner', 'snack'] as const satisfies readonly MealSlot[]
+
+/** One food or drink in a meal (migration 024). Numbers are for the portion eaten. */
+export type MealItem = {
+  id: string
+  meal_id: string
+  user_id: string
+  name: string
+  grams: number | null
+  kcal: number
+  protein_g: number
+  carbs_g: number
+  fat_g: number
+  fiber_g: number | null
+  sort_order: number
+  created_at: string
+}
+
+export type MealItemInput = {
+  name: string
+  grams?: number | null
+  kcal: number
+  protein_g?: number
+  carbs_g?: number
+  fat_g?: number
+  fiber_g?: number | null
+}
+
+export type Meal = {
+  id: string
+  user_id: string
+  /** Local calendar date, YYYY-MM-DD */
+  eaten_on: string
+  slot: MealSlot
+  source: MealSource
+  note: string | null
+  photo_path: string | null
+  created_at: string
+  updated_at: string
+  items: MealItem[]
 }
 
 export type Log = {

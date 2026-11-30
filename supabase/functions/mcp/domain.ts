@@ -402,6 +402,26 @@ export function sanitizeSearch(q: string): string {
   return q.replace(/[^\p{L}\p{N} '-]/gu, ' ').replace(/\s+/g, ' ').trim()
 }
 
+// ---------------------------------------------------------------- nutrition (meals)
+
+/** Minutes after local midnight in a time zone. Throws on an unknown zone. */
+export function localMinutesOfDay(now: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(now)
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
+  return (get('hour') % 24) * 60 + get('minute')
+}
+
+/** Meals can't be far in the future; one day of slack covers a phone ahead of the zone we resolved. */
+export function mealDateError(date: string, today: string): string | null {
+  const max = addDays(today, 1)
+  return date < '2000-01-01' || date > max ? `Date must be between 2000-01-01 and ${max}.` : null
+}
+
+/** Inclusive number of days from `from` to `to`, both YYYY-MM-DD. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000) + 1
+
 // ---------------------------------------------------------------- photos (add_log_photo)
 
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024

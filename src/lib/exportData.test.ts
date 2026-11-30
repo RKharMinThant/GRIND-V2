@@ -48,3 +48,19 @@ describe('logsToCsv', () => {
     expect(logsToCsv([]).trim().split('\n')).toHaveLength(1)
   })
 })
+
+describe('buildExportJson meals', () => {
+  it('includes meals with their items, oldest first, and the count', async () => {
+    const { buildExportJson } = await import('./exportData')
+    const meal = (id: string, eaten_on: string) =>
+      ({ id, eaten_on, created_at: eaten_on, items: [{ name: 'Egg', kcal: 70 }] }) as never
+    const out = JSON.parse(buildExportJson([], [], [meal('b', '2026-11-30'), meal('a', '2026-11-29')]))
+    expect(out.counts.meals).toBe(2)
+    expect(out.meals.map((m: { id: string }) => m.id)).toEqual(['a', 'b'])
+    expect(out.meals[0].items).toHaveLength(1)
+  })
+  it('defaults to no meals', async () => {
+    const { buildExportJson } = await import('./exportData')
+    expect(JSON.parse(buildExportJson([], [])).meals).toEqual([])
+  })
+})

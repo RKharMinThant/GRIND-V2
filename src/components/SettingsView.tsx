@@ -2,17 +2,21 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { toLocalDateString } from '../lib/dates'
 import { relativeSync } from '../health/logic'
 import { useAgentGrants, type AgentGrant } from '../hooks/useAgentGrants'
+import { GEMINI_KEY_FORMAT_MESSAGE, looksLikeGeminiKey, useGeminiKey, type GeminiKeyStatus } from '../hooks/useGeminiKey'
 import type { PushState } from '../hooks/usePush'
 import type { HealthState } from '../health/useHealth'
+import { SCAN_MESSAGES } from '../lib/mealScan'
 import { buildExportJson, downloadText, exportFilename, logsToCsv } from '../lib/exportData'
+import { fetchAllMeals } from '../lib/meals'
+import type { NutritionPatch } from '../lib/nutritionUi'
 import type { NotificationPrefs } from '../lib/push'
 import type { DistanceUnit, WeekStart, WeightUnit } from '../lib/units'
-import type { Log, TrackedLift } from '../types/database'
+import type { Log, Meal, TrackedLift } from '../types/database'
 import { NotificationsCard } from './NotificationsCard'
 import { ThemeSegment } from './ThemeControls'
 import type { ThemePreference } from '../lib/theme'
 
-export type ProfilePatch = {
+export type ProfilePatch = NutritionPatch & {
   display_name?: string
   weekly_goal?: number
   daily_step_goal?: number
@@ -48,6 +52,15 @@ type Props = {
   agentGrants?: AgentGrant[]
   onSignOut: () => void
   onBack: () => void
+  /** Signed-in user, for the meal export. Omitted in the design preview. */
+  userId?: string
+  /** One line for the Food targets row, e.g. "160 g protein · 2,400 kcal" */
+  foodTargetsSummary?: string
+  onOpenTargets?: () => void
+  /** Scroll to the Meal photo scanning group when opened (from the log meal sheet) */
+  focusGemini?: boolean
+  /** Design preview only: skips the key status fetch. Must be a stable reference. */
+  geminiKeyOverride?: GeminiKeyStatus
 }
 
 const APP_VERSION = __APP_VERSION__
@@ -145,6 +158,172 @@ function ConnectedAgents({ override }: { override?: AgentGrant[] }) {
   )
 }
 
+
+function keyUpdatedLabel(iso: string | null): string | null {
+  if (!iso) return null
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return null
+  return `Updated ${d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
+}
+
+/** The user's own Gemini API key for meal photo scans. Write-only: it is never shown again. */
+function GeminiKeyGroup({ override, focus }: { override?: GeminiKeyStatus; focus?: boolean }) {
+  const { status, loading, error: statusError, save, remove, refresh } = useGeminiKey(override)
+  const [draft, setDraft] = useState('')
+  const [show, setShow] = useState(false)
+  const [replacing, setReplacing] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null)
+  const sectionRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (focus) sectionRef.current?.scrollIntoView({ block: 'start' })
+  }, [focus])
+
+  const hasKey = Boolean(status?.has_key)
+  const editing = !hasKey || replacing
+
+  async function submit() {
+    const key = draft.trim()
+    if (!key || busy) return
+    if (!looksLikeGeminiKey(key)) {
+      setResult({ ok: false, message: GEMINI_KEY_FORMAT_MESSAGE })
+      return
+    }
+    setBusy(true)
+    setResult(null)
+    const outcome = await save(key)
+    // The key must not outlive the request in state
+    setDraft('')
+    setShow(false)
+    setBusy(false)
+    if (!outcome.saved) {
+      setResult({ ok: false, message: outcome.error ?? "Couldn't save the key. Try again." })
+      return
+    }
+    setReplacing(false)
+    setResult(
+      outcome.error
+        ? {
+            ok: false,
+            message:
+              outcome.error === SCAN_MESSAGES.bad_key
+                ? 'Key saved, but Gemini rejected it. Check you copied the whole key.'
+                : `Key saved, but ${outcome.error.charAt(0).toLowerCase()}${outcome.error.slice(1)}`,
+          }
+        : { ok: true, message: 'Key saved and working' },
+    )
+  }
+
+  async function onRemove() {
+    if (!window.confirm('Remove your Gemini key? Photo scanning will stop until you add one again.')) return
+    setBusy(true)
+    setResult(null)
+    const err = await remove()
+    setBusy(false)
+    setReplacing(false)
+    if (err) setResult({ ok: false, message: err })
+  }
+
+  return (
+    <section className="set-group" aria-label="Meal photo scanning" ref={sectionRef} id="meal-photo-scanning">
+      <h2 className="set-group-title">Meal photo scanning</h2>
+      <p className="set-footer set-gemini-intro">
+        Photo scans use your own Google Gemini API key, which is free to create.{' '}
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+          Get a key
+        </a>
+      </p>
+      <div className="list-group">
+        {loading && !status ? (
+          <div className="list-row set-skeleton-row" aria-busy="true" aria-label="Loading key status">
+            <span className="set-skeleton" />
+          </div>
+        ) : !status ? (
+          <div className="list-row set-row-error" role="alert">
+            <span className="list-row-label">{statusError ? "Couldn't load your key status" : 'Key status unavailable'}</span>
+            <button type="button" className="set-inline-btn" onClick={() => void refresh()}>
+              Retry
+            </button>
+          </div>
+        ) : editing ? (
+          <>
+            <label className="list-row set-field" htmlFor="setGeminiKey">
+              <span className="list-row-label">API key</span>
+              <input
+                id="setGeminiKey"
+                className={`set-input${show ? '' : ' set-input--secret'}`}
+                type="text"
+                data-1p-ignore
+                data-lpignore="true"
+                data-bwignore
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={120}
+                placeholder="Paste your key"
+                disabled={busy}
+              />
+              <button
+                type="button"
+                className="set-inline-btn"
+                onClick={() => setShow((v) => !v)}
+                aria-label={show ? 'Hide key' : 'Show key'}
+                aria-pressed={show}
+              >
+                {show ? 'Hide' : 'Show'}
+              </button>
+            </label>
+            <button type="button" className="list-row set-action" onClick={() => void submit()} disabled={busy || !draft.trim()}>
+              {busy ? 'Checking…' : 'Save and check key'}
+            </button>
+            {replacing && (
+              <button
+                type="button"
+                className="list-row set-action"
+                disabled={busy}
+                onClick={() => {
+                  setReplacing(false)
+                  setDraft('')
+                  setShow(false)
+                }}
+              >
+                Cancel
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <div className="list-row">
+              <span className="list-row-label">Key ending in …{status?.last4 ?? ''}</span>
+              <span className="list-row-value">{keyUpdatedLabel(status?.updated_at ?? null)}</span>
+            </div>
+            <button type="button" className="list-row set-action" onClick={() => setReplacing(true)} disabled={busy}>
+              Replace
+            </button>
+            <button type="button" className="list-row set-action set-action--danger" onClick={() => void onRemove()} disabled={busy}>
+              {busy ? 'Removing…' : 'Remove'}
+            </button>
+          </>
+        )}
+      </div>
+      {result && (
+        <p className={result.ok ? 'set-footer set-ok' : 'set-error'} role={result.ok ? 'status' : 'alert'}>
+          {result.message}
+        </p>
+      )}
+      <p className="set-footer">
+        On Google&apos;s free tier, Google may use photos you scan to improve its products, and people may review them, so
+        don&apos;t include faces or personal details. In the EU, UK or Switzerland you need a paid (billing-enabled) key.
+        GRIND stores your key encrypted and never shows it again.
+      </p>
+    </section>
+  )
+}
+
 /** iOS group: footnote header above an inset grouped list, optional footnote below. */
 function Group({
   title,
@@ -224,6 +403,11 @@ export function SettingsView({
   agentGrants,
   onSignOut,
   onBack,
+  userId,
+  foodTargetsSummary,
+  onOpenTargets,
+  focusGemini,
+  geminiKeyOverride,
 }: Props) {
   const [name, setName] = useState(displayName)
   const [goal, setGoal] = useState(String(weeklyGoal))
@@ -253,6 +437,30 @@ export function SettingsView({
       setError(e instanceof Error ? e.message : 'Could not save')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const [exporting, setExporting] = useState(false)
+  const [exportNote, setExportNote] = useState<string | null>(null)
+  async function exportJson() {
+    setExporting(true)
+    setError(null)
+    setExportNote(null)
+    try {
+      let meals: Meal[] = []
+      if (userId) {
+        try {
+          meals = await fetchAllMeals(userId)
+        } catch {
+          // Sessions and lifts are still worth exporting
+          setExportNote("Your meals couldn't be included this time. The file has your sessions and lifts. Try again to include them.")
+        }
+      }
+      downloadText(exportFilename('json'), buildExportJson(logs, lifts, meals), 'application/json')
+    } catch (e) {
+      setError(e instanceof Error ? `Could not export: ${e.message}` : 'Could not export your data')
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -358,6 +566,21 @@ export function SettingsView({
       >
         {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
       </button>
+
+      {onOpenTargets && (
+        <Group
+          title="Food targets"
+          label="Food targets"
+          footer="A starting estimate from your height, weight, goal and activity. Sex and birth date are the ones above."
+        >
+          <button type="button" className="list-row list-row--nav" onClick={onOpenTargets}>
+            <span className="list-row-label">Calories and protein</span>
+            <span className="list-row-value">{foodTargetsSummary ?? 'Set up'}</span>
+          </button>
+        </Group>
+      )}
+
+      <GeminiKeyGroup override={geminiKeyOverride} focus={focusGemini} />
 
       <Group title="Appearance" label="Appearance">
         <div className="list-row set-row-control">
@@ -473,12 +696,16 @@ export function SettingsView({
         <button
           type="button"
           className="list-row set-action"
-          onClick={() =>
-            downloadText(exportFilename('json'), buildExportJson(logs, lifts), 'application/json')
-          }
+          onClick={() => void exportJson()}
+          disabled={exporting}
         >
-          Export JSON
+          {exporting ? 'Preparing…' : 'Export JSON'}
         </button>
+        {exportNote && (
+          <div className="list-row set-row-error" role="status">
+            <span className="list-row-label">{exportNote}</span>
+          </div>
+        )}
         <button
           type="button"
           className="list-row set-action"

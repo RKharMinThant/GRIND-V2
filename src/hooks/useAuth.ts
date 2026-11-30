@@ -11,6 +11,7 @@ import {
 } from '../lib/units'
 import { clearHealthCache } from '../health/cache'
 import type { NotificationPrefs } from '../lib/push'
+import type { NutritionPatch } from '../lib/nutritionUi'
 import type { Profile } from '../types/database'
 
 const DEFAULT_WEEKLY_GOAL = 4
@@ -25,6 +26,17 @@ const OPTIONAL_PROFILE_COLUMNS = [
   'notification_prefs',
   'birth_date',
   'sex',
+  'height_cm',
+  'nutrition_goal',
+  'goal_rate_kg',
+  'activity_level',
+  'protein_per_kg',
+  'target_mode',
+  'custom_kcal',
+  'custom_protein_g',
+  'custom_carbs_g',
+  'custom_fat_g',
+  'burn_bonus_enabled',
 ] as const
 
 /** Which migration adds each optional column, so the UI can say what to run. */
@@ -36,6 +48,17 @@ const COLUMN_MIGRATION: Record<string, string> = {
   notification_prefs: '017_push_notifications.sql',
   birth_date: '019_grind_age.sql',
   sex: '019_grind_age.sql',
+  height_cm: '024_nutrition.sql',
+  nutrition_goal: '024_nutrition.sql',
+  goal_rate_kg: '024_nutrition.sql',
+  activity_level: '024_nutrition.sql',
+  protein_per_kg: '024_nutrition.sql',
+  target_mode: '024_nutrition.sql',
+  custom_kcal: '024_nutrition.sql',
+  custom_protein_g: '024_nutrition.sql',
+  custom_carbs_g: '024_nutrition.sql',
+  custom_fat_g: '024_nutrition.sql',
+  burn_bonus_enabled: '024_nutrition.sql',
 }
 
 /**
@@ -213,7 +236,7 @@ export function useAuth() {
       notification_prefs?: NotificationPrefs
       birth_date?: string | null
       sex?: 'male' | 'female'
-    }) => {
+    } & NutritionPatch) => {
       if (!user) throw new Error('Not signed in')
 
       // Columns from newer migrations are dropped and retried, so the app keeps
@@ -227,8 +250,12 @@ export function useAuth() {
         .single()
 
       while (error) {
+        // Only a missing column is retried without it. A failed check constraint (or anything
+        // else) must reach the caller, or a rejected value would look like it was saved.
+        const code = (error as { code?: string }).code
+        if (code !== 'PGRST204' && code !== '42703') break
         const missing = OPTIONAL_PROFILE_COLUMNS.find(
-          (col) => col in body && new RegExp(col, 'i').test(error!.message),
+          (col) => col in body && new RegExp(`\\b${col}\\b`, 'i').test(error!.message),
         )
         if (!missing) break
         delete body[missing]
