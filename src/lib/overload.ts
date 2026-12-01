@@ -1,5 +1,6 @@
 import type { LiftSet, TrackedLift } from '../types/database'
 import { parseSetsDetail } from '../types/database'
+import { toLocalDateString } from './dates'
 
 export type OverloadStatus = 'up' | 'same' | 'down' | 'new'
 
@@ -226,4 +227,20 @@ export function compareSetsDetail(
     prev_weight: previous[0]?.weight ?? 0,
   } as TrackedLift
   return compareTrackedLift(lift)
+}
+
+/**
+ * Keeps the last row (by recorded_at) per lift per local day. A lift saved twice in a day writes two
+ * snapshots of the same working sets, so summing every row would count that day's volume twice.
+ */
+export function latestPerLiftDay(history: LiftHistoryPoint[]): LiftHistoryPoint[] {
+  const latest = new Map<string, LiftHistoryPoint>()
+  for (const p of history) {
+    const at = new Date(p.recorded_at)
+    if (Number.isNaN(at.getTime())) continue
+    const key = `${p.lift_id}|${toLocalDateString(at)}`
+    const cur = latest.get(key)
+    if (!cur || p.recorded_at >= cur.recorded_at) latest.set(key, p)
+  }
+  return [...latest.values()]
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { toLocalDateString } from '../lib/dates'
 import { createId } from '../lib/id'
 import { volumeOf, type LiftHistoryPoint } from '../lib/overload'
 import { newPrKinds, type PrKind } from '../lib/strength'
@@ -249,7 +250,18 @@ export function useTrackedLifts(userId: string | undefined) {
   )
 
   const updateLift = useCallback(
-    async (id: string, input: TrackedLiftInput): Promise<PrKind[]> => {
+    async (
+      id: string,
+      input: TrackedLiftInput,
+      /** A finished live session always records a history point, even when it repeats last time's sets */
+      opts?: {
+        session?: boolean
+        /** When the sets were actually lifted (back-dated logs). Defaults to now. */
+        recordedAt?: string
+        /** Skip the PR lookup (callers that ignore the result) */
+        skipPrs?: boolean
+      },
+    ): Promise<PrKind[]> => {
       if (!userId) throw new Error('Not signed in')
       const existing = lifts.find((l) => l.id === id)
       if (!existing) throw new Error('Lift not found')
@@ -273,6 +285,13 @@ export function useTrackedLifts(userId: string | undefined) {
 
       const metricsChanged =
         !setsEqual(sets_detail, prevDetail) || nextUnit !== existing.unit
+
+      // A back-dated session older than the lift's current numbers: history only, the board keeps the newer sets
+      if (opts?.recordedAt && toLocalDateString(new Date(opts.recordedAt)) < toLocalDateString(new Date(existing.updated_at))) {
+        const previousHistory = opts.skipPrs ? [] : await fetchHistory(id, 1000)
+        await recordHistory(id, sets_detail, nextUnit, opts.recordedAt)
+        return opts.skipPrs ? [] : newPrKinds(previousHistory, sets_detail, nextUnit)
+      }
 
       const patch: Record<string, unknown> = {
         muscle_group: nextMuscle,
@@ -320,11 +339,10 @@ export function useTrackedLifts(userId: string | undefined) {
       if (err) throw err
       const updated = normalize(data as TrackedLift)
       let prKinds: PrKind[] = []
-      if (metricsChanged) {
+      if (metricsChanged || opts?.session) {
         // Read history before the new snapshot lands so the update is compared to what came before
-        const previousHistory = await fetchHistory(id, 1000)
-        prKinds = newPrKinds(previousHistory, sets_detail, nextUnit)
-        await recordHistory(id, sets_detail, nextUnit, String(patch.updated_at))
+        if (!opts?.skipPrs) prKinds = newPrKinds(await fetchHistory(id, 1000), sets_detail, nextUnit)
+        await recordHistory(id, sets_detail, nextUnit, opts?.recordedAt ?? String(patch.updated_at))
       }
       setLifts((prev) => prev.map((l) => (l.id === id ? updated : l)))
       return prKinds

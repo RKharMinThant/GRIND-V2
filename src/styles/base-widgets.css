@@ -1,38 +1,34 @@
-/* ── Theme switcher (Settings → Appearance) — iOS segmented look ───────────── */
+/* ── Theme switcher (Settings → Appearance) — segmented ───────────────────── */
 .theme-seg {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
   padding: 2px;
-  background: var(--fill);
-  border-radius: 9px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   margin-bottom: 12px;
 }
 
 .theme-seg button {
   min-height: 28px;
   padding: 4px 6px;
-  border-radius: 7px;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  letter-spacing: var(--ls-subhead);
-  color: var(--text);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
 }
 
 .theme-seg button.active {
-  background: var(--surface-3);
-  color: var(--text);
-}
-
-[data-theme='light'] .theme-seg button.active {
-  background: #ffffff;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.12),
-    0 3px 1px rgba(0, 0, 0, 0.04);
+  background: var(--accent-dim);
+  color: var(--accent-ink);
 }
 
 .theme-icon-btn {
@@ -88,27 +84,29 @@
   flex-shrink: 0;
   min-height: 32px;
   padding: 4px 14px;
-  border-radius: 999px;
-  border: none;
-  background: var(--fill);
-  color: var(--text);
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 600;
-  letter-spacing: var(--ls-footnote);
-  text-transform: none;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
 .filter-chip.active {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--accent-dim);
+  border-color: transparent;
+  color: var(--accent-ink);
 }
 
 .search-input {
   width: 100%;
   min-height: 44px;
-  background: var(--fill);
-  border: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 12px;
@@ -122,29 +120,28 @@
 }
 
 .search-input:focus {
-  outline: 2px solid var(--accent-ink);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: 0;
 }
 
-/* ── Toast — floating capsule, drops in from the top ───────────────────────── */
+/* ── Toast — outlined readout, drops in from the top ───────────────────────── */
 .toast {
   position: fixed;
   top: calc(var(--safe-top) + 8px);
   left: 50%;
   z-index: 200;
   max-width: min(90vw, 360px);
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: var(--material-bar);
-  -webkit-backdrop-filter: var(--material-filter);
-  backdrop-filter: var(--material-filter);
-  border: 1px solid var(--border);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
   color: var(--text);
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  letter-spacing: var(--ls-subhead);
+  font-family: var(--font-num);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-align: center;
   opacity: 0;
   transform: translate(-50%, -16px);
@@ -160,7 +157,8 @@
 }
 
 .toast.error {
-  color: var(--danger);
+  color: var(--danger-ink);
+  border-color: var(--danger);
 }
 
 /* ── Spinner / boot ────────────────────────────────────────────────────────── */
@@ -175,8 +173,8 @@
 .spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid var(--fill);
-  border-top-color: var(--accent-ink);
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -292,7 +290,7 @@
   animation: fade-up var(--dur-ui) var(--ease-out) both;
 }
 
-.boot-screen .logo {
+.boot-screen .brand-logo {
   animation: fade-up var(--dur-ui) var(--ease-out) both;
 }
 
@@ -300,11 +298,9 @@
   animation: spin 0.7s linear infinite, fade-in 300ms var(--ease-out) both;
 }
 
-/* ── Rings (Apple Activity style) ──────────────────────────────────────────────
-   <Ring> draws a conic-gradient arc through a donut mask: darker at 12 o'clock,
-   full colour at the head, round caps (two dots), track = the ring colour at low
-   opacity. Progress past 100% keeps the full ring and lets the head cap overlap
-   the tail with a faint shadow, as Apple does. */
+/* ── Rings (machined gauge) ────────────────────────────────────────────────────
+   <Ring> draws a flat conic arc through a donut mask: square (butt) ends, a
+   --border track, and a stroke ~70% of the --ring-w the component passes in. */
 @property --ring-p {
   syntax: '<number>';
   inherits: true;
@@ -319,17 +315,12 @@
 
 .ring {
   --ring-color: var(--ring-accent);
-  --ring-start: color-mix(in srgb, var(--ring-color) 68%, #000);
-  --ring-track-alpha: 18%;
   --ring-size: 96px;
   --ring-w: 12px;
+  --ring-t: calc(var(--ring-w) * 0.7);
   position: relative;
   flex: none;
   animation: ring-sweep 700ms var(--ease-out) both;
-}
-
-[data-theme='light'] .ring {
-  --ring-track-alpha: 14%;
 }
 
 .ring[data-tone='accent'] {
@@ -361,53 +352,31 @@
   border-radius: 50%;
   -webkit-mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - var(--ring-w) - 0.5px),
-    #000 calc(100% - var(--ring-w) + 0.5px)
+    transparent calc(100% - var(--ring-t) - 0.5px),
+    #000 calc(100% - var(--ring-t) + 0.5px)
   );
   mask: radial-gradient(
     farthest-side,
-    transparent calc(100% - var(--ring-w) - 0.5px),
-    #000 calc(100% - var(--ring-w) + 0.5px)
+    transparent calc(100% - var(--ring-t) - 0.5px),
+    #000 calc(100% - var(--ring-t) + 0.5px)
   );
 }
 
 .ring-track {
-  background: color-mix(in srgb, var(--ring-color) var(--ring-track-alpha), transparent);
+  background: var(--border);
 }
 
 .ring-arc {
   background: conic-gradient(
     from 0deg,
-    var(--ring-start) 0deg,
     var(--ring-color) calc(var(--ring-p) * 360deg),
     transparent calc(var(--ring-p) * 360deg)
   );
 }
 
-/* Round caps: a dot at 12 o'clock (tail) and one at the head */
-.ring-dot {
-  position: absolute;
-  top: 0;
-  left: calc(50% - var(--ring-w) / 2);
-  width: var(--ring-w);
-  height: var(--ring-w);
-  border-radius: 50%;
-  transform-origin: 50% calc(var(--ring-size) / 2);
-}
-
-.ring-dot--start {
-  background: var(--ring-start);
-}
-
-.ring-dot--end {
-  background: var(--ring-color);
-  transform: rotate(calc(var(--ring-end) * 360deg));
-  box-shadow: 1.5px 0 3px rgba(0, 0, 0, 0.3);
-}
-
 .ring-center {
   position: absolute;
-  inset: var(--ring-w);
+  inset: var(--ring-t);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -425,32 +394,13 @@
 
 .ring-sub {
   margin-top: 2px;
-  font-size: max(0.625rem, calc(var(--ring-size) * 0.12));
+  font-family: var(--font-num);
+  font-size: max(0.625rem, calc(var(--ring-size) * 0.1));
   line-height: 1.2;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
   white-space: nowrap;
-}
-
-/* Glow variant (<Ring glow>): a blurred copy of the arc sits behind the sharp one.
-   The wrapper carries the blur because filter runs before mask on a single element. */
-.ring--glow {
-  --ring-start: color-mix(in srgb, var(--ring-color) 70%, #000);
-}
-[data-theme='light'] .ring--glow {
-  --ring-start: color-mix(in srgb, var(--ring-color) 70%, #fff);
-}
-
-.ring-glow {
-  position: absolute;
-  inset: 0;
-  filter: blur(calc(var(--ring-w) * 1.1));
-  opacity: var(--glow-strength);
-  pointer-events: none;
-}
-
-/* Display face: Bebas sits tall and tight, so it reads lighter than the rounded face */
-.ring-label.t-display {
-  padding-top: 0.04em;
 }
 
 @keyframes ring-sweep {
@@ -520,8 +470,6 @@
   .btn:active,
   .btn-icon:active,
   .dock-slot:active,
-  .dock-log:active,
-  .user-chip:active,
   .filter-chip:active,
   .segmented button:active,
   button.card:active,
@@ -581,13 +529,14 @@
   align-items: center;
   gap: 8px;
   background: var(--surface-2);
-  border: none;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 2px 12px 2px 4px;
 }
 
 .duration-pick:focus-within {
-  outline: 2px solid var(--accent-ink);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: 0;
 }
 
@@ -600,7 +549,7 @@
   color: var(--text);
   font-family: var(--font-num);
   font-size: var(--fs-title3);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   padding: 10px 8px;
   outline: none;
@@ -612,9 +561,11 @@
 }
 
 .duration-unit {
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
   font-weight: 400;
-  letter-spacing: 0;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
   flex-shrink: 0;
 }

@@ -624,7 +624,7 @@ export function FoodPage({
   return (
     <div className="page food-page">
       <header className="food-head">
-        <h1 className="page-title food-title">Food</h1>
+        <h1 className="page-title food-title">Fuel</h1>
 
         <nav className="food-date" aria-label="Choose day">
           <button type="button" className="btn-icon" onClick={() => onDateChange(addDays(date, -1))} aria-label="Previous day">

@@ -18,9 +18,9 @@
 }
 
 .oauth-logo {
+  display: flex;
+  justify-content: center;
   margin-bottom: 28px;
-  text-align: center;
-  font-size: 1.4rem;
 }
 
 .oauth-agent {
@@ -34,17 +34,18 @@
 .oauth-agent-logo {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   object-fit: cover;
   background: var(--surface-2);
 }
 
 .oauth-title {
   margin: 0;
-  font-size: var(--fs-title2);
-  line-height: var(--lh-title2);
+  font-family: var(--font-display);
+  font-size: var(--fs-title1);
+  line-height: var(--lh-title1);
   font-weight: 700;
-  letter-spacing: var(--ls-title2);
+  letter-spacing: -0.01em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -55,7 +56,8 @@
 
 .oauth-site {
   margin: -4px 0 0;
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-size: 12px;
   color: var(--muted);
   overflow-wrap: anywhere;
 }
@@ -96,7 +98,6 @@
 
 .oauth-eyebrow {
   margin: 0 0 8px;
-  padding: 0 16px;
 }
 
 .oauth-perms {
@@ -125,24 +126,9 @@
 
 .oauth-note {
   margin: 8px 0 0;
-  padding: 0 16px;
   font-size: var(--fs-footnote);
   line-height: var(--lh-footnote);
-  letter-spacing: var(--ls-footnote);
   color: var(--muted);
-}
-
-.oauth-redirect {
-  margin: 20px 0 0;
-  text-align: center;
-  font-size: var(--fs-footnote);
-  color: var(--muted);
-  overflow-wrap: anywhere;
-}
-
-.oauth-redirect strong {
-  color: var(--text);
-  font-weight: 600;
 }
 
 .oauth-error {
@@ -155,7 +141,7 @@
   text-align: center;
   font-size: var(--fs-footnote);
   line-height: var(--lh-footnote);
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .oauth-actions {

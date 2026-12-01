@@ -544,7 +544,7 @@ export function TargetsSheet({ open, onClose, profile, weightUnit, latestWeightK
               <p className="set-switch-desc">
                 {fitbitConnected
                   ? "On days your burn is well above your usual, GRIND adds half the extra to that day's calories."
-                  : 'Needs Fitbit. Connect it in Settings to use this.'}
+                  : 'Needs Fitbit. Connect it in Me to use this.'}
               </p>
             </div>
             <button

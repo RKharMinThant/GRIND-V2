@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { daysInMonth, friendlyDate, monthTitle, toLocalDateString } from '../lib/dates'
 import { isRestLog, type Log } from '../types/database'
 
-const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const DOW = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
 const DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 type Props = {
@@ -92,6 +92,10 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selec
     )
   }
 
+  for (let i = 0; cells.length % 7 !== 0; i++) {
+    cells.push(<div key={`t-${i}`} className="cal-cell filler" />)
+  }
+
   const selectedLogs = selected ? byDate.get(selected) ?? [] : []
 
   return (
@@ -108,7 +112,7 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selec
               <path d="m15 5-7 7 7 7" />
             </svg>
           </button>
-          <div className="cal-month t-title2">{monthTitle(year, month)}</div>
+          <div className="cal-month">{monthTitle(year, month)}</div>
           <button type="button" className="btn btn-icon" onClick={() => changeMonth(1)} aria-label="Next month">
             <svg viewBox="0 0 24 24" aria-hidden>
               <path d="m9 5 7 7-7 7" />
@@ -117,7 +121,7 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selec
         </div>
         <div className="cal-grid">
           {DOW.map((d, i) => (
-            <div key={i} className="cal-dow t-caption" aria-label={DOW_NAMES[i]}>
+            <div key={i} className="cal-dow" aria-label={DOW_NAMES[i]}>
               {d}
             </div>
           ))}
@@ -126,10 +130,10 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selec
 
         {selected && (
           <div className="cal-day-panel">
-            <h3 className="t-headline">{friendlyDate(selected)}</h3>
+            <h3 className="cal-day-title">{friendlyDate(selected)}</h3>
             {selectedLogs.length === 0 ? (
               <div className="cal-day-empty">
-                <p className="t-subhead">No session on this day.</p>
+                <p>No session on this day.</p>
                 <button type="button" className="btn btn-primary btn-full" onClick={() => onCreateForDate(selected)}>
                   Log this day
                 </button>
@@ -144,8 +148,8 @@ export function CalendarView({ logs, onOpenLog, onCreateForDate, embedded, selec
                     onClick={() => onOpenLog(log.id)}
                   >
                     <span className="cal-day-item-main">
-                      <span className="cal-day-item-title t-body">{log.workout}</span>
-                      <span className="cal-day-item-meta t-footnote">
+                      <span className="cal-day-item-title">{log.workout}</span>
+                      <span className="cal-day-item-meta">
                         {[log.duration, log.workout_type].filter(Boolean).join(' · ') || 'Open detail'}
                       </span>
                     </span>

@@ -1,28 +1,30 @@
-import { useCallback, useEffect, useState } from 'react'
-import { AdminPanel } from './components/AdminPanel'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatedPage } from './components/AnimatedPage'
 import { AuthScreen } from './components/AuthScreen'
 import { BodyView } from './components/BodyView'
 import { Dashboard } from './components/Dashboard'
 import { FoodPage } from './components/FoodPage'
 import { LiftEditorSheet } from './components/LiftEditorSheet'
-import { LiftProgressSheet } from './components/LiftProgressSheet'
+import { DetailPage } from './components/DetailPage'
 import { LogDetail } from './components/LogDetail'
 import { LogFormSheet } from './components/LogFormSheet'
-import { ShareCardSheet, type ShareTarget } from './components/ShareCardSheet'
+import { StartChooserSheet } from './components/session/StartChooserSheet'
+import type { ShareTarget } from './components/ShareCardSheet'
 import { LogMealSheet } from './components/LogMealSheet'
 import { OAuthConsentRoute } from './components/OAuthConsent'
-import { HistoryPage } from './components/HistoryPage'
-import { ProgressView } from './components/ProgressView'
+import { TrainPage, type TrainSegment } from './components/TrainPage'
 import { GrindAgePage } from './components/GrindAgePage'
 import { RestDaySheet } from './components/RestDaySheet'
 import { SettingsView, type ProfilePatch } from './components/SettingsView'
-import { Shell, type Tab } from './components/Shell'
+import { Shell, TAB_TITLES, type Tab } from './components/Shell'
 import { TargetsSheet } from './components/TargetsSheet'
 import { Toast } from './components/Toast'
 import type { HealthWorkout } from './health/types'
 import { useHealth } from './health/useHealth'
+import { useDetailNav } from './hooks/useDetailNav'
 import { useGrindAge } from './hooks/useGrindAge'
+import { useMetrics } from './hooks/useMetrics'
+import { useRecentLiftHistory } from './hooks/useRecentLiftHistory'
 import { useMeals, type AddMealInput } from './hooks/useMeals'
 import { useNutritionTargets } from './hooks/useNutritionTargets'
 import { useToday } from './hooks/useToday'
@@ -31,14 +33,58 @@ import { useAuth } from './hooks/useAuth'
 import { useLogs } from './hooks/useLogs'
 import { useTheme } from './hooks/useTheme'
 import { useTrackedLifts } from './hooks/useTrackedLifts'
+import { useLiveSession } from './hooks/useLiveSession'
+import { useTemplates } from './hooks/useTemplates'
 import { friendlyDateShort, toLocalDateString } from './lib/dates'
 import { weekWindow } from './lib/foodWeek'
 import { fetchMeals } from './lib/meals'
+import type { Metric, RangeId } from './lib/metrics'
 import type { LiftHistoryPoint } from './lib/overload'
 import { supabase } from './lib/supabase'
+import { addLiftToDraft, createDraft, finishDraft, isStale, type LiftSave } from './lib/session'
+import { pickNextTemplate } from './lib/templates'
+import { nextWorkout } from './lib/verdict'
 import { restDeepLinkDate } from './lib/push'
 import { formatPrToast, type PrKind } from './lib/strength'
-import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type MealSlot, type TrackedLift } from './types/database'
+import { isRestLog, REST_WORKOUT, type Log, type LogInsert, type MealSlot, type TrackedLift, type WorkoutTemplate } from './types/database'
+import { Logo } from './components/brand/Logo'
+
+// Heavy, non-initial routes and sheets load on demand (and are warmed up when the browser is idle)
+const importAdminPanel = () => import('./components/AdminPanel')
+const importLiftPage = () => import('./components/LiftPage')
+const importMetricPage = () => import('./components/MetricPage')
+const importQuickLog = () => import('./components/QuickLogSheet')
+const importSessionHost = () => import('./components/session/SessionHost')
+const importTemplates = () => import('./components/TemplatesSheet')
+const importTrendsPage = () => import('./components/TrendsPage')
+const importShareCard = () => import('./components/ShareCardSheet')
+const AdminPanel = lazy(() => importAdminPanel().then((m) => ({ default: m.AdminPanel })))
+const LiftPage = lazy(() => importLiftPage().then((m) => ({ default: m.LiftPage })))
+const MetricPage = lazy(() => importMetricPage().then((m) => ({ default: m.MetricPage })))
+const QuickLogSheet = lazy(() => importQuickLog().then((m) => ({ default: m.QuickLogSheet })))
+const SessionHost = lazy(() => importSessionHost().then((m) => ({ default: m.SessionHost })))
+const TemplatesSheet = lazy(() => importTemplates().then((m) => ({ default: m.TemplatesSheet })))
+const TrendsPage = lazy(() => importTrendsPage().then((m) => ({ default: m.TrendsPage })))
+const ShareCardSheet = lazy(() => importShareCard().then((m) => ({ default: m.ShareCardSheet })))
+
+/** Holds a page's place while its chunk loads, so the shell does not jump */
+function PageFallback() {
+  return (
+    <div className="page" style={{ display: 'grid', placeItems: 'center', minHeight: '50vh' }} role="status" aria-label="Loading">
+      <div className="spinner" />
+    </div>
+  )
+}
+
+/** True from the first time `flag` is true: lazy sheets mount on first open and stay mounted for their exit animation */
+function useEverTrue(flag: boolean): boolean {
+  const [ever, setEver] = useState(flag)
+  if (flag && !ever) setEver(true)
+  return ever || flag
+}
+
+/** Tab order for the page transition direction */
+const TAB_ORDER: Record<Tab, number> = { home: 0, train: 1, food: 2, trends: 3, settings: 4 }
 
 type LiftSheetState =
   | { mode: 'add'; group?: string }
@@ -102,22 +148,62 @@ export default function App() {
   // Web Push registration for this device (no-op until the user enables it)
   const push = usePush(Boolean(user))
 
+  // Workout templates (degrade to history-derived ones until migration 026 is applied) and the live session
+  const templates = useTemplates(user?.id, logs, lifts)
+  const live = useLiveSession(user?.id)
+  const nextRotation = useMemo(() => nextWorkout(logs), [logs])
+  const nextTemplate = useMemo(() => pickNextTemplate(templates.templates, nextRotation), [templates.templates, nextRotation])
+
   const [tab, setTab] = useState<Tab>('home')
+
+  // Warm the heavy chunks once the first screen is up, so opening them later does not wait on the network
+  useEffect(() => {
+    if (!user) return
+    const warm = () => {
+      void importTrendsPage()
+      void importQuickLog()
+      void importSessionHost()
+      void importTemplates()
+      void importMetricPage()
+      void importLiftPage()
+    }
+    const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback
+    if (ric) {
+      const id = ric(warm, { timeout: 4000 })
+      return () => (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(id)
+    }
+    const t = window.setTimeout(warm, 2500)
+    return () => window.clearTimeout(t)
+  }, [user])
+  /** The five-step form, kept for editing an existing log */
   const [formOpen, setFormOpen] = useState(false)
+  const [chooserOpen, setChooserOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(false)
+  const [templatesOpen, setTemplatesOpen] = useState(false)
+  const [sessionOpen, setSessionOpen] = useState(false)
   const [formDate, setFormDate] = useState<string | undefined>()
   const [editing, setEditing] = useState<Log | null>(null)
   const [attachWorkout, setAttachWorkout] = useState<HealthWorkout | null>(null)
   const [detailId, setDetailId] = useState<string | null>(null)
   const [liftSheet, setLiftSheet] = useState<LiftSheetState>(null)
-  const [progressLift, setProgressLift] = useState<TrackedLift | null>(null)
   const [toast, setToast] = useState<{
     msg: string
     variant: 'ok' | 'error'
     action?: { label: string; onClick: () => void }
   } | null>(null)
   const [shareCard, setShareCard] = useState<ShareTarget | null>(null)
+  const quickMounted = useEverTrue(quickOpen)
+  const templatesMounted = useEverTrue(templatesOpen)
+  const shareMounted = useEverTrue(shareCard != null)
   const [adminPanelOpen, setAdminPanelOpen] = useState(false)
-  const [settingsFrom, setSettingsFrom] = useState<Tab>('home')
+  /** Where Settings' Back button returns to. Null when Settings was reached through its tab (no Back). */
+  const [settingsFrom, setSettingsFrom] = useState<Tab | null>(null)
+  /** Selected segments for Train and Trends, kept for the session so each tab reopens where it was left */
+  const [trainSegment, setTrainSegment] = useState<TrainSegment>('log')
+  /** One time range for every Trends chart, kept for the session */
+  const [trendsRange, setTrendsRange] = useState<RangeId>('3m')
+  /** A deep link that opens a detail page once the account (and so Fitbit) is known */
+  const [deepDetail, setDeepDetail] = useState<'body' | 'grind-age' | null>(null)
   /** Scroll Settings to the Gemini key group on open (from the log meal sheet) */
   const [focusGemini, setFocusGemini] = useState(false)
   /** The day the Food tab is showing */
@@ -130,8 +216,6 @@ export default function App() {
   /** Slot the meal sheet starts on when opened from a slot's "+" */
   const [mealSlot, setMealSlot] = useState<MealSlot | undefined>()
   const [targetsOpen, setTargetsOpen] = useState(false)
-  /** Tab the GRIND Age page was opened from. Kept apart from settingsFrom so Settings → Back lands on the page. */
-  const [grindAgeFrom, setGrindAgeFrom] = useState<Tab>('home')
   /** Workout id from a notification deep link, held until health data arrives */
   const [pendingWorkoutId, setPendingWorkoutId] = useState<string | null>(null)
   /** Day to log from a "Rest day?" notification (/app?rest=YYYY-MM-DD) */
@@ -145,6 +229,27 @@ export default function App() {
   const foodMeals = useMeals(user?.id, foodRange.from, foodRange.to, tab === 'food')
   const viewDate = tab === 'food' ? foodDate : today
   const activeMeals = tab === 'food' ? foodMeals : homeMeals
+
+  // Detail pages (metric, lift, Fitbit, GRIND Age) replace the tab's content and own a history entry
+  const nav = useDetailNav(tab)
+  const metricsOn = useRef(false)
+  if (tab === 'trends' || nav.detail?.kind === 'metric' || nav.detail?.kind === 'lift') metricsOn.current = true
+  // Today's verdict reads its own small history window, so it never depends on Trends having been opened
+  const recentHistory = useRecentLiftHistory(user?.id, 35, lifts)
+  const metrics = useMetrics({
+    userId: user?.id,
+    range: trendsRange,
+    logs,
+    lifts,
+    health,
+    targets: nutrition.targets,
+    weeklyGoal,
+    dailyStepGoal,
+    weekStart,
+    weightUnit,
+    enabled: metricsOn.current,
+  })
+  const todayHistory = metrics.liftHistory.length ? metrics.liftHistory : recentHistory
 
   // The Food page may have changed today's meals; re-read when Home comes back
   const refreshHomeMeals = homeMeals.refresh
@@ -192,20 +297,63 @@ export default function App() {
   useEffect(() => {
     const url = new URL(window.location.href)
     if (url.searchParams.get('settings') !== '1') return
-    setSettingsFrom('home')
+    setSettingsFrom(null)
     setTab('settings')
     url.searchParams.delete('settings')
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
   }, [])
 
-  // Opened from the weekly report notification (/app?tab=progress)
+  // Opened from a link that names a tab (/app?tab=train|food|trends|today). The weekly report
+  // notification sends ?tab=progress; the pre-merge names (history, calendar, body, grind-age) still land well.
   useEffect(() => {
     const url = new URL(window.location.href)
-    if (url.searchParams.get('tab') !== 'progress') return
-    setTab('progress')
+    const name = url.searchParams.get('tab')
+    if (!name) return
+    switch (name) {
+      case 'today':
+      case 'home':
+        setTab('home')
+        break
+      case 'train':
+      case 'history':
+        setTrainSegment('log')
+        setTab('train')
+        break
+      case 'calendar':
+        setTrainSegment('calendar')
+        setTab('train')
+        break
+      case 'food':
+      case 'fuel':
+        setTab('food')
+        break
+      case 'trends':
+      case 'progress':
+        setTab('trends')
+        break
+      case 'body':
+        setDeepDetail('body')
+        break
+      case 'grind-age':
+        setDeepDetail('grind-age')
+        break
+      default:
+        return
+    }
     url.searchParams.delete('tab')
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
   }, [])
+
+  // ?tab=body opens the Fitbit page for Fitbit accounts and Trends for everyone else; ?tab=grind-age
+  // opens GRIND Age. Neither pushes history: there is nothing inside the app to go back to.
+  const openNavDetail = nav.open
+  useEffect(() => {
+    if (!deepDetail || authLoading) return
+    setDeepDetail(null)
+    setTab('trends')
+    if (deepDetail === 'body' && !health.enabled) return
+    openNavDetail({ kind: deepDetail }, 'trends', { push: false })
+  }, [deepDetail, authLoading, health.enabled, openNavDetail])
 
   // Returning from Google's consent screen (/app?health=connected|error)
   useEffect(() => {
@@ -256,11 +404,12 @@ export default function App() {
     if (error) throw error
     await nutrition.refreshWeight()
     void grindAge.refresh()
+    void metrics.refresh()
   }
 
   function openGeminiSettings() {
     setMealSheetOpen(false)
-    setSettingsFrom(tab === 'settings' ? 'home' : tab)
+    setSettingsFrom(tab === 'settings' ? null : tab)
     setFocusGemini(true)
     setTab('settings')
   }
@@ -284,11 +433,66 @@ export default function App() {
     ? `${nutrition.targets.protein_g} g protein · ${nutrition.targets.kcal.toLocaleString()} kcal`
     : 'Not set up'
 
-  function openNew(date?: string) {
+  /** New logs open the one-screen quick log. The five-step form is only for editing. */
+  function openQuick(date?: string) {
     setEditing(null)
     setAttachWorkout(null)
     setFormDate(date)
-    setFormOpen(true)
+    setQuickOpen(true)
+  }
+
+  async function saveQuick(data: LogInsert, photoFile: File | null) {
+    await createLog(data, photoFile)
+    showToast('Session logged')
+  }
+
+  /** Lift edits made on the quick log. The log is saved already, so failures are reported, not thrown. */
+  async function saveQuickLifts(saves: LiftSave[], logDate: string) {
+    // Local noon of the log date, so a back-dated log lands on its own day in the lift history
+    const recordedAt = logDate === toLocalDateString() ? undefined : new Date(`${logDate}T12:00:00`).toISOString()
+    const results = await Promise.allSettled(saves.map((s) => updateLift(s.liftId, s.input, { session: true, recordedAt, skipPrs: true })))
+    const failed = saves.filter((_, i) => results[i].status === 'rejected').map((s) => s.name)
+    if (failed.length) showToast(`Session logged. Could not update ${failed.join(', ')}`, 'error')
+    void metrics.refresh()
+  }
+
+  function openLogChooser() {
+    setChooserOpen(true)
+  }
+
+  /** Start a live workout. A workout already in progress is resumed, never overwritten. */
+  function startLive(template: WorkoutTemplate | null) {
+    setChooserOpen(false)
+    setTemplatesOpen(false)
+    if (live.draft) {
+      setSessionOpen(true)
+      return
+    }
+    live.start(createDraft({ now: Date.now(), date: toLocalDateString(), template, lifts }))
+    if (template) templates.markUsed(template.id)
+    setSessionOpen(true)
+  }
+
+  /** Today's primary action: the next-up template, or the quick log when there is none. */
+  function startNextOrQuick() {
+    if (live.draft || nextTemplate) startLive(nextTemplate)
+    else openQuick()
+  }
+
+  /** LiftPage "Log session": a single-lift workout, or the lift added to the one in progress. */
+  function startSingleLift(lift: TrackedLift) {
+    if (live.draft) {
+      live.update((d) => addLiftToDraft(d, lift, undefined, Date.now()))
+    } else {
+      live.start(createDraft({ now: Date.now(), date: toLocalDateString(), template: null, lifts: [lift], name: lift.exercise_name }))
+    }
+    setSessionOpen(true)
+  }
+
+  /** Resume from Today. A draft left over from an earlier day goes straight to its finish screen. */
+  function resumeSession() {
+    if (live.draft && isStale(live.draft, Date.now())) live.update((d) => finishDraft(d, Date.now()))
+    setSessionOpen(true)
   }
 
   async function logRestDay(date?: string) {
@@ -322,7 +526,7 @@ export default function App() {
     setEditing(null)
     setFormDate(undefined)
     setAttachWorkout(workout)
-    setFormOpen(true)
+    setQuickOpen(true)
   }, [])
 
   // A workout notification arrives before the Fitbit data is loaded, so hold the id
@@ -347,21 +551,92 @@ export default function App() {
     setDetailId(id)
   }
 
-  function openDay(date: string) {
-    const dayLogs = logs.filter((l) => l.log_date === date)
-    if (dayLogs.length === 1) openDetail(dayLogs[0].id)
-    else if (dayLogs.length > 1) {
-      setTab('history')
-      openDetail(dayLogs[0].id)
+  /** Trends card tapped: lifts and GRIND Age have their own pages, everything else the metric page */
+  function openMetric(metric: Metric) {
+    if (metric.id.startsWith('strength.e1rm.')) nav.open({ kind: 'lift', liftId: metric.id.slice('strength.e1rm.'.length) })
+    else if (metric.id === 'health.grind-age') nav.open({ kind: 'grind-age' })
+    else nav.open({ kind: 'metric', id: metric.id })
+  }
+
+  function renderDetail(d: NonNullable<typeof nav.detail>) {
+    const backLabel = TAB_TITLES[nav.from ?? tab]
+    switch (d.kind) {
+      case 'metric':
+        return (
+          <MetricPage
+            metric={metrics.byId(d.id)}
+            loading={metrics.loading}
+            error={metrics.error}
+            onRetry={() => void metrics.refresh()}
+            range={trendsRange}
+            onRange={setTrendsRange}
+            today={today}
+            meals={metrics.meals}
+            logs={logs}
+            weightUnit={weightUnit}
+            weekStart={weekStart}
+            backLabel={backLabel}
+            onBack={nav.close}
+            onOpenLog={openDetail}
+            onLogWeight={logWeight}
+          />
+        )
+      case 'lift': {
+        const lift = lifts.find((l) => l.id === d.liftId)
+        return (
+          <LiftPage
+            lift={lift}
+            history={metrics.liftHistory}
+            loading={liftsLoading || metrics.loading}
+            error={metrics.error}
+            onRetry={() => void metrics.refresh()}
+            range={trendsRange}
+            onRange={setTrendsRange}
+            today={today}
+            weekStart={weekStart}
+            weightUnit={weightUnit}
+            backLabel={backLabel}
+            onBack={nav.close}
+            onLogSession={startSingleLift}
+            onEdit={(l) => setLiftSheet({ mode: 'edit', lift: l })}
+            onShare={(l, history, targetId) => setShareCard({ kind: 'pr', liftName: l.exercise_name, history, targetId, unit: l.unit })}
+          />
+        )
+      }
+      case 'body':
+        return (
+          <DetailPage title="Fitbit details" backLabel={backLabel} onBack={nav.close}>
+            <BodyView health={health} stepGoal={dailyStepGoal} distanceUnit={distanceUnit} />
+          </DetailPage>
+        )
+      case 'grind-age':
+        return (
+          <DetailPage title="GRIND Age" backLabel={backLabel} onBack={nav.close}>
+            <GrindAgePage
+              grindAge={{
+                ...grindAge,
+                // A weight logged on this page also moves the food targets
+                refresh: async () => {
+                  void nutrition.refreshWeight()
+                  return grindAge.refresh()
+                },
+              }}
+              connected={health.isConnected}
+              onShare={(data) => setShareCard({ kind: 'age', data })}
+              onOpenSettings={() => {
+                setSettingsFrom(nav.from ?? tab)
+                setTab('settings')
+              }}
+            />
+          </DetailPage>
+        )
     }
   }
 
   if (authLoading) {
     return (
       <div className="boot-screen">
-        <div className="logo" style={{ fontSize: '1.4rem' }}>
-          GRIND<span>.</span>
-        </div>
+        <Logo height={26} />
         <div className="spinner" />
       </div>
     )
@@ -396,26 +671,30 @@ export default function App() {
         themePreference={preference}
         resolvedTheme={resolved}
         onThemeCycle={toggleLightDark}
-        onTab={setTab}
-        onNewLog={() => openNew()}
+        onTab={(t) => {
+          setSettingsFrom(null)
+          setTab(t)
+        }}
+        onNewLog={openLogChooser}
         onLogMeal={() => openLogMeal()}
         onOpenSettings={() => {
-          setSettingsFrom(tab === 'settings' ? 'home' : tab)
+          setSettingsFrom(null)
           setTab('settings')
         }}
         isAdmin={isAdmin}
         onAdminPanel={() => setAdminPanelOpen(true)}
-        showBody={health.enabled}
       >
         {logsLoading && logs.length === 0 ? (
           <div className="page" style={{ display: 'grid', placeItems: 'center', minHeight: '50vh' }}>
             <div className="spinner" />
           </div>
         ) : (
+          <>
+            {/* The tab stays mounted (hidden) under a detail page so its state and scroll come back intact */}
+            <div hidden={nav.detail != null} className={nav.returned ? 'detail-return' : undefined}>
           <AnimatedPage
-            // History and Calendar are one page, so switching between them doesn't transition
-            pageKey={tab === 'calendar' ? 'history' : tab}
-            tabIndex={tab === 'home' ? 0 : tab === 'food' ? 1 : tab === 'progress' ? 2 : 3}
+            pageKey={tab}
+            tabIndex={TAB_ORDER[tab]}
           >
             {tab === 'home' && (
               <Dashboard
@@ -425,24 +704,28 @@ export default function App() {
                 displayName={displayName}
                 weeklyGoal={weeklyGoal}
                 onOpenLog={openDetail}
-                onLogToday={() => openNew()}
-                onLogDate={(date) => openNew(date)}
-                onOpenDay={openDay}
-                onViewAll={() => setTab('history')}
+                onLogToday={openLogChooser}
+                onStartWorkout={startNextOrQuick}
+                resume={
+                  live.draft && !sessionOpen
+                    ? { draft: live.draft, onResume: resumeSession, onDiscard: live.discard }
+                    : null
+                }
+                onViewAll={() => {
+                  setTrainSegment('log')
+                  setTab('train')
+                }}
                 onRestDay={logRestDay}
                 health={health}
                 onLogWorkout={openFromWorkout}
                 weekStart={weekStart}
                 distanceUnit={distanceUnit}
                 stepGoal={dailyStepGoal}
-                onOpenBody={() => setTab('body')}
+                onOpenBody={() => nav.open({ kind: 'body' })}
                 grindAge={grindAge}
-                onOpenGrindAge={() => {
-                  setGrindAgeFrom('home')
-                  setTab('grind-age')
-                }}
+                onOpenGrindAge={() => nav.open({ kind: 'grind-age' })}
                 onOpenSettings={() => {
-                  setSettingsFrom('home')
+                  setSettingsFrom(null)
                   setTab('settings')
                 }}
                 nutrition={nutrition}
@@ -451,37 +734,49 @@ export default function App() {
                 foodError={homeMeals.error}
                 onRetryFood={() => void homeMeals.refresh()}
                 onOpenFood={openFood}
-                onLogMeal={() => openLogMeal()}
                 onSetupTargets={() => setTargetsOpen(true)}
+                weightUnit={weightUnit}
+                onOpenWeight={() => nav.open({ kind: 'metric', id: 'body.weight' })}
+                liftHistory={todayHistory}
+                nextWorkoutName={nextTemplate?.name ?? null}
               />
             )}
-            {(tab === 'history' || tab === 'calendar') && (
-              <HistoryPage
-                view={tab === 'calendar' ? 'month' : 'list'}
-                onView={(v) => setTab(v === 'month' ? 'calendar' : 'history')}
+            {tab === 'train' && (
+              <TrainPage
+                segment={trainSegment}
+                onSegment={setTrainSegment}
                 logs={logs}
                 photoUrls={photoUrls}
                 onOpenLog={openDetail}
-                onCreateForDate={(date) => openNew(date)}
-              />
-            )}
-            {tab === 'progress' && (
-              <ProgressView
-                logs={logs}
-                weeklyGoal={weeklyGoal}
-                weekStart={weekStart}
+                onCreateForDate={(date) => openQuick(date)}
+                onNewLog={openLogChooser}
+                onOpenTemplates={() => setTemplatesOpen(true)}
                 byMuscle={byMuscle}
                 liftsLoading={liftsLoading}
                 onOpenAdd={(group) => setLiftSheet({ mode: 'add', group })}
-                fetchAllHistory={fetchAllHistory}
-                onOpenLift={(lift) => setProgressLift(lift)}
-                health={health}
-                weightUnit={weightUnit}
-                onShareWeek={() => setShareCard({ kind: 'week', date: toLocalDateString() })}
+                onOpenLift={(lift) => nav.open({ kind: 'lift', liftId: lift.id })}
               />
             )}
-            {tab === 'body' && (
-              <BodyView health={health} stepGoal={dailyStepGoal} distanceUnit={distanceUnit} />
+            {tab === 'trends' && (
+              <Suspense fallback={<PageFallback />}>
+              <TrendsPage
+                data={metrics}
+                range={trendsRange}
+                onRange={setTrendsRange}
+                showHealth={health.enabled}
+                health={health}
+                lifts={lifts}
+                weightUnit={weightUnit}
+                onOpenMetric={openMetric}
+                onOpenLift={(liftId) => nav.open({ kind: 'lift', liftId })}
+                onAllLifts={() => {
+                  setTrainSegment('lifts')
+                  setTab('train')
+                }}
+                onOpenFitbit={() => nav.open({ kind: 'body' })}
+                onShareWeek={() => setShareCard({ kind: 'week', date: toLocalDateString() })}
+              />
+              </Suspense>
             )}
             {tab === 'settings' && (
               <SettingsView
@@ -509,29 +804,14 @@ export default function App() {
                 isAdmin={isAdmin}
                 onAdminPanel={() => setAdminPanelOpen(true)}
                 onSignOut={() => void signOut()}
-                onBack={() => {
-                  setFocusGemini(false)
-                  setTab(settingsFrom)
-                }}
-              />
-            )}
-            {tab === 'grind-age' && (
-              <GrindAgePage
-                grindAge={{
-                  ...grindAge,
-                  // A weight logged on this page also moves the food targets
-                  refresh: async () => {
-                    void nutrition.refreshWeight()
-                    return grindAge.refresh()
-                  },
-                }}
-                connected={health.isConnected}
-                onShare={(data) => setShareCard({ kind: 'age', data })}
-                onBack={() => setTab(grindAgeFrom)}
-                onOpenSettings={() => {
-                  setSettingsFrom('grind-age')
-                  setTab('settings')
-                }}
+                onBack={
+                  settingsFrom
+                    ? () => {
+                        setFocusGemini(false)
+                        setTab(settingsFrom)
+                      }
+                    : undefined
+                }
               />
             )}
             {tab === 'food' && (
@@ -552,6 +832,9 @@ export default function App() {
               />
             )}
           </AnimatedPage>
+            </div>
+            {nav.detail && <Suspense fallback={<PageFallback />}>{renderDetail(nav.detail)}</Suspense>}
+          </>
         )}
       </Shell>
 
@@ -583,6 +866,88 @@ export default function App() {
         attachWorkout={attachWorkout}
       />
 
+      {quickMounted && (
+        <Suspense fallback={null}>
+        <QuickLogSheet
+          open={quickOpen}
+          defaultDate={formDate}
+          logs={logs}
+          templates={templates.templates}
+          lifts={lifts}
+          onClose={() => {
+            setQuickOpen(false)
+            setFormDate(undefined)
+            setAttachWorkout(null)
+          }}
+          onSave={saveQuick}
+          onSaveLifts={saveQuickLifts}
+          healthWorkouts={health.isConnected ? health.workouts : undefined}
+          healthSource={health.source}
+          attachWorkout={attachWorkout}
+        />
+        </Suspense>
+      )}
+
+      <StartChooserSheet
+        open={chooserOpen}
+        nextName={nextTemplate?.name ?? null}
+        nextLiftCount={nextTemplate?.items.length ?? 0}
+        resuming={live.draft != null}
+        hasTemplates={templates.templates.length > 0}
+        onLive={() => startLive(nextTemplate)}
+        onQuick={() => {
+          setChooserOpen(false)
+          openQuick()
+        }}
+        onTemplates={() => {
+          setChooserOpen(false)
+          setTemplatesOpen(true)
+        }}
+        onClose={() => setChooserOpen(false)}
+      />
+
+      {templatesMounted && (
+        <Suspense fallback={null}>
+        <TemplatesSheet
+          open={templatesOpen}
+          templates={templates.templates}
+          lifts={lifts}
+          userId={user.id}
+          memoryOnly={templates.memoryOnly}
+          onStart={startLive}
+          onSave={templates.saveTemplate}
+          onDelete={templates.deleteTemplate}
+          onClose={() => setTemplatesOpen(false)}
+        />
+        </Suspense>
+      )}
+
+      {sessionOpen && (
+        <Suspense fallback={null}>
+        <SessionHost
+          draft={live.draft}
+          lifts={lifts}
+          liftsLoading={liftsLoading}
+          weightUnit={weightUnit}
+          fetchHistory={(id) => fetchHistory(id, 1000)}
+          onUpdate={live.update}
+          onMinimize={() => setSessionOpen(false)}
+          onDiscard={() => {
+            live.discard()
+            setSessionOpen(false)
+          }}
+          onSaveLog={(data, id) => createLog(data, null, { id })}
+          onSaveLift={(id, input) => updateLift(id, input, { session: true, skipPrs: true })}
+          onSaved={() => {
+            live.discard()
+            void metrics.refresh()
+          }}
+          onShare={(log) => setShareCard({ kind: 'workout', log })}
+          onDone={() => setSessionOpen(false)}
+        />
+        </Suspense>
+      )}
+
       <LogMealSheet
         open={mealSheetOpen}
         defaultDate={viewDate}
@@ -606,24 +971,6 @@ export default function App() {
         onLogWeight={logWeight}
       />
 
-      <LiftProgressSheet
-        lift={progressLift}
-        fetchHistory={fetchHistory}
-        onClose={() => setProgressLift(null)}
-        onEdit={(lift) => {
-          setProgressLift(null)
-          setLiftSheet({ mode: 'edit', lift })
-        }}
-        onDelete={async (lift) => {
-          await removeLift(lift.id)
-          showToast('Lift removed')
-          setProgressLift(null)
-        }}
-        onShare={(lift, history, targetId) =>
-          setShareCard({ kind: 'pr', liftName: lift.exercise_name, history, targetId, unit: lift.unit })
-        }
-      />
-
       <LiftEditorSheet
         open={liftSheet != null}
         mode={liftSheet?.mode ?? 'add'}
@@ -634,6 +981,7 @@ export default function App() {
         onSave={async (input) => {
           if (liftSheet?.mode === 'edit') {
             const prKinds = await updateLift(liftSheet.lift.id, input)
+            void metrics.refresh()
             const prToast = formatPrToast(
               input.exercise_name.trim(),
               prKinds,
@@ -660,10 +1008,9 @@ export default function App() {
                 : undefined,
             )
             setLiftSheet(null)
-            // Keep progress sheet in sync if reopened
-            setProgressLift(null)
           } else {
             await addLift(input)
+            void metrics.refresh()
             showToast('Lift added')
             setLiftSheet(null)
           }
@@ -674,7 +1021,8 @@ export default function App() {
                 await removeLift(liftSheet.lift.id)
                 showToast('Lift removed')
                 setLiftSheet(null)
-                setProgressLift(null)
+                // The lift is gone, so its page has nothing left to show
+                if (nav.detail?.kind === 'lift') nav.close()
               }
             : undefined
         }
@@ -697,17 +1045,21 @@ export default function App() {
         }}
       />
 
-      <ShareCardSheet
-        target={shareCard}
-        onClose={() => setShareCard(null)}
-        weightUnit={weightUnit}
-        weekStart={weekStart}
-        weeklyGoal={weeklyGoal}
-        streak={stats.current}
-        logs={logs}
-        fetchAllHistory={fetchAllHistory}
-        fetchWeekMeals={fetchWeekMeals}
-      />
+      {shareMounted && (
+        <Suspense fallback={null}>
+        <ShareCardSheet
+          target={shareCard}
+          onClose={() => setShareCard(null)}
+          weightUnit={weightUnit}
+          weekStart={weekStart}
+          weeklyGoal={weeklyGoal}
+          streak={stats.current}
+          logs={logs}
+          fetchAllHistory={fetchAllHistory}
+          fetchWeekMeals={fetchWeekMeals}
+        />
+        </Suspense>
+      )}
 
       <Toast
         message={toast?.msg ?? null}
@@ -718,7 +1070,9 @@ export default function App() {
 
       {/* Admin Panel — only for rkharmthant@gmail.com */}
       {isAdmin && adminPanelOpen && (
-        <AdminPanel onClose={() => setAdminPanelOpen(false)} />
+        <Suspense fallback={null}>
+          <AdminPanel onClose={() => setAdminPanelOpen(false)} />
+        </Suspense>
       )}
     </>
   )

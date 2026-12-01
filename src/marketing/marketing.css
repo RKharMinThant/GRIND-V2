@@ -177,20 +177,10 @@ body:has(.marketing) {
 }
 
 .mkt-logo {
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  font-size: 1.05rem;
-  color: var(--accent-ink, var(--accent));
+  display: inline-flex;
+  line-height: 0;
   text-decoration: none;
   flex-shrink: 0;
-}
-
-.mkt-logo span {
-  color: var(--text);
-}
-
-.mkt-logo--sm {
-  font-size: 0.95rem;
 }
 
 .mkt-nav-links {

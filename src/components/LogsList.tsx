@@ -63,7 +63,7 @@ export function LogsList({ logs, photoUrls, onOpenLog, dateFilter, onClearDate }
 
       {dateFilter && (
         <div className="date-filter">
-          <span className="t-subhead">Showing {friendlyDate(dateFilter)}</span>
+          <span className="date-filter-label">Showing {friendlyDate(dateFilter)}</span>
           <button type="button" className="date-filter-clear" onClick={onClearDate}>
             Show all
           </button>

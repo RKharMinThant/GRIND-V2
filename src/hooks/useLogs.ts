@@ -121,10 +121,11 @@ export function useLogs(userId: string | undefined) {
   )
 
   const createLog = useCallback(
-    async (input: LogInsert, photoFile?: File | null) => {
+    async (input: LogInsert, photoFile?: File | null, opts?: { id?: string }) => {
       if (!userId) throw new Error('Not signed in')
 
-      const id = createId()
+      // A caller-supplied id makes a retried save idempotent
+      const id = opts?.id ?? createId()
       let photo_path: string | null = input.photo_path ?? null
 
       if (photoFile) {
@@ -162,6 +163,16 @@ export function useLogs(userId: string | undefined) {
         const retry = await supabase.from('logs').insert(row).select().single()
         data = retry.data
         err = retry.error
+      }
+
+      // The same id already landed (an earlier attempt succeeded but the app never heard back): reuse that row
+      if (err && opts?.id && err.code === '23505' && !healthDuplicateError(err)) {
+        const existing = await supabase.from('logs').select().eq('id', id).eq('user_id', userId).maybeSingle()
+        if (existing.data) {
+          const found = normalizeLog(existing.data as Log)
+          setLogs((prev) => (prev.some((l) => l.id === id) ? prev : [found, ...prev]))
+          return found
+        }
       }
 
       if (err) {

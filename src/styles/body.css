@@ -1,8 +1,23 @@
-/* ── Body tab ──────────────────────────────────────────────────────────────────
-   Large Title + sync line, then Activity / Heart / Sleep / Night vitals, each a
-   Title3 section header above a card. */
+/* ── Body (a Trends segment) ───────────────────────────────────────────────────
+   A slim sync row, then Activity / Heart / Sleep / Night vitals, each a mono
+   section header above a panel. Trends owns the title and the segmented control. */
+.body-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.body-head + .body-section .section-header {
+  margin-top: 12px;
+}
+
 .body-synced {
-  margin-top: 2px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -16,8 +31,11 @@
 }
 
 .body-section-note {
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -44,10 +62,9 @@
 .body-skeleton span {
   display: block;
   height: 14px;
-  border-radius: 6px;
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--surface-3) 50%, var(--surface-2) 75%);
-  background-size: 200% 100%;
-  animation: body-shimmer 1.4s linear infinite;
+  border-radius: var(--radius-xs);
+  background: var(--surface-2);
+  animation: body-pulse 1.4s var(--ease-out) infinite;
 }
 
 .body-skeleton span:first-child {
@@ -59,9 +76,8 @@
   width: 60%;
 }
 
-@keyframes body-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+@keyframes body-pulse {
+  50% { opacity: 0.5; }
 }
 
 /* Label above value, 12px inside */
@@ -87,17 +103,19 @@
 }
 
 .body-stat-value {
-  font-size: var(--fs-title3);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
   white-space: nowrap;
 }
 
 .body-stat-value small,
 .body-tile-value small {
   margin-left: 3px;
-  font-family: var(--font);
-  font-size: var(--fs-footnote);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -106,11 +124,11 @@
   margin-top: 16px;
 }
 
-.body-page .page-header .btn-sm {
+.body-head .btn-sm {
   position: relative;
 }
 
-.body-page .page-header .btn-sm::after {
+.body-head .btn-sm::after {
   content: '';
   position: absolute;
   inset: -5px -4px;
@@ -122,13 +140,16 @@
 
 .body-block-title {
   margin-bottom: 8px;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--text);
 }
 
 .body-block-title span {
-  font-weight: 400;
   color: var(--muted);
 }
 
@@ -152,8 +173,10 @@
 }
 
 .body-tile-value {
-  font-size: var(--fs-title1);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .body-tile .sparkline {
@@ -181,7 +204,7 @@
 .sleep-night-bar {
   width: 100%;
   min-height: 3px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--c-sleep) 38%, transparent);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
@@ -206,15 +229,16 @@
 }
 
 .vitals-note {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
 /* Not connected */
 .body-connect {
   text-align: center;
-  padding: 28px 22px;
+  padding: 28px 16px;
 }
 
 .body-connect h2 {
@@ -234,7 +258,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: var(--accent-dim);
 }
 
@@ -244,8 +268,8 @@
   fill: none;
   stroke: var(--accent-ink);
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
 .body-foot {
@@ -268,7 +292,7 @@
     align-items: start;
   }
 
-  .body-page > .page-header,
+  .body-page > .body-head,
   .body-page > .body-section:first-of-type,
   .body-page > .body-connect,
   .body-page > .body-loading,

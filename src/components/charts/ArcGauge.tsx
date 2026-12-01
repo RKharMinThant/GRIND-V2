@@ -12,9 +12,9 @@ type Props = {
   sweep?: number
   /** px width */
   size?: number
-  /** Stroke px, default size * 0.07 */
+  /** Stroke px, default size * 0.05 */
   thickness?: number
-  /** Fill + glow colour */
+  /** Fill colour */
   tone?: RingTone
   /** Faint coloured track segments under the fill (e.g. younger = accent, older = danger) */
   bands?: Band[]
@@ -67,7 +67,7 @@ function arcPath(cx: number, cy: number, r: number, from: number, to: number): s
   return `M${r1(x0)} ${r1(y0)}A${r} ${r} 0 ${Math.abs(delta) > 180 ? 1 : 0} ${delta >= 0 ? 1 : 0} ${r1(x1)} ${r1(y1)}`
 }
 
-/** Open-ended dial: a fill from `fillFrom` to `value` over a banded track, with a knob and optional marker. */
+/** Open-ended dial: a fill from `fillFrom` to `value` over a banded track, with an optional marker. */
 export function ArcGauge({
   value,
   min,
@@ -90,8 +90,6 @@ export function ArcGauge({
 }: Props) {
   const uid = useId().replace(/:/g, '')
   const gradId = `ag-grad-${uid}`
-  const glowId = `ag-glow-${uid}`
-  const knobGlowId = `ag-kglow-${uid}`
 
   const lo = finite(Math.min(min, max), 0)
   const hi = finite(Math.max(min, max), lo + 1)
@@ -127,9 +125,8 @@ export function ArcGauge({
   // Geometry
   const sw = clamp(finite(sweep, 240), 60, 340)
   const half = sw / 2
-  const t = thickness ?? size * 0.07
-  const knobR = t * 0.55
-  const pad = Math.max(t / 2, knobR + 1.5) + 4
+  const t = thickness ?? size * 0.05
+  const pad = t / 2 + 4
   const markerRoom = marker ? 20 : 0 // top room for the marker caption
   const r = (size - 2 * pad) / 2
   const cx = size / 2
@@ -145,7 +142,6 @@ export function ArcGauge({
   const fillVisible = Math.abs(aHead - a0) > 0.05
   const [gx0, gy0] = polar(cx, cy, r, a0)
   const [gx1, gy1] = polar(cx, cy, r, aHead)
-  const [kx, ky] = polar(cx, cy, r, aHead)
 
   // Marker tick and caption
   let markerEl: ReactNode = null
@@ -173,7 +169,7 @@ export function ArcGauge({
           x2={tx1}
           y2={ty1}
           strokeWidth={2}
-          strokeLinecap="round"
+          strokeLinecap="butt"
         />
         <text
           className="arc-gauge__marker-label"
@@ -212,7 +208,7 @@ export function ArcGauge({
         aria-hidden
         focusable="false"
         fill="none"
-        strokeLinecap="round"
+        strokeLinecap="butt"
       >
         <defs>
           <linearGradient
@@ -226,12 +222,6 @@ export function ArcGauge({
             <stop className="arc-gauge__stop-a" offset="0" />
             <stop className="arc-gauge__stop-b" offset="1" />
           </linearGradient>
-          <filter id={glowId} filterUnits="userSpaceOnUse" x={-pad * 2} y={-pad * 2} width={size + pad * 4} height={height + pad * 4}>
-            <feGaussianBlur stdDeviation={t * 0.9} />
-          </filter>
-          <filter id={knobGlowId} filterUnits="userSpaceOnUse" x={-pad * 2} y={-pad * 2} width={size + pad * 4} height={height + pad * 4}>
-            <feGaussianBlur stdDeviation={t * 0.45} />
-          </filter>
         </defs>
 
         <path className="arc-gauge__track" d={arcPath(cx, cy, r, -half, half)} strokeWidth={t} />
@@ -253,21 +243,10 @@ export function ArcGauge({
         })}
 
         {fillVisible && (
-          <>
-            <path
-              className="arc-gauge__glow"
-              d={arcPath(cx, cy, r, a0, aHead)}
-              strokeWidth={t}
-              filter={`url(#${glowId})`}
-            />
-            <path d={arcPath(cx, cy, r, a0, aHead)} strokeWidth={t} stroke={`url(#${gradId})`} />
-          </>
+          <path d={arcPath(cx, cy, r, a0, aHead)} strokeWidth={t} stroke={`url(#${gradId})`} />
         )}
 
         {markerEl}
-
-        <circle className="arc-gauge__knob-glow" cx={kx} cy={ky} r={knobR} filter={`url(#${knobGlowId})`} />
-        <circle className="arc-gauge__knob" cx={kx} cy={ky} r={knobR} />
 
         {endLabels && (
           <>

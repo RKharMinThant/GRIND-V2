@@ -10,6 +10,7 @@ import {
 import type { ThemePreference } from '../lib/theme'
 import { isSupabaseConfigured } from '../lib/supabase'
 import { ThemeIconButton } from './ThemeControls'
+import { Logo } from './brand/Logo'
 
 type SignUpResult = { needsEmailConfirmation: boolean; email: string }
 
@@ -131,7 +132,7 @@ export function AuthScreen({
       <aside className="auth-brand">
         <div className="auth-brand-top">
           <div className="auth-brand-mark">
-            GRIND<span>.</span>
+            <Logo height={34} />
           </div>
           <p className="auth-brand-kicker">{BRAND_KICKER}</p>
         </div>
@@ -200,7 +201,7 @@ export function AuthScreen({
 
           <div className="auth-card">
             <div className="auth-logo-mobile">
-              GRIND<span>.</span>
+              <Logo height={28} />
             </div>
             <div className="auth-card-head">
               <h1 className="auth-card-title">{mode === 'login' ? 'Welcome back' : 'Create account'}</h1>

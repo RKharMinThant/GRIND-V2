@@ -56,29 +56,25 @@
 /* ── Admin panel sheet ────────────────────────────────────────────────────── */
 .admin-panel {
   background: var(--bg-elevated);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   width: 100%;
   max-width: 680px;
   max-height: 94dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: var(--sheet-shadow);
+  border: 1px solid var(--border);
+  border-bottom: none;
   animation: slide-up 300ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 @media (min-width: 680px) {
   .admin-panel {
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
     max-height: 88dvh;
-    box-shadow: var(--sheet-shadow);
+    border-bottom: 1px solid var(--border);
     animation: admin-scale-in 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
-}
-
-/* Light theme: grouped background so white surfaces read as cards */
-[data-theme='light'] .admin-panel {
-  background: var(--bg);
 }
 
 /* Inputs sit on --surface so they stay visible against the grouped background */
@@ -123,10 +119,11 @@
 }
 
 .admin-panel-title {
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
-  font-weight: var(--fw-headline);
-  letter-spacing: var(--ls-headline);
+  font-family: var(--font-display);
+  font-size: var(--fs-title3);
+  line-height: var(--lh-title3);
+  font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--text);
   flex: 1;
   margin: 0;
@@ -135,7 +132,7 @@
 .admin-close-btn {
   width: 28px;
   height: 28px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--fill);
   border: none;
   color: var(--muted);
@@ -173,9 +170,12 @@
   align-items: center;
   gap: 6px;
   padding: 10px 14px 11px;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
   border-bottom: 2px solid transparent;
   cursor: pointer;
@@ -203,9 +203,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 20px;
-  font-size: var(--fs-caption);
-  font-weight: 700;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
   background: var(--accent);
   color: var(--accent-text);
   letter-spacing: 0;
@@ -231,7 +232,7 @@
 
 .admin-stat-card {
   background: var(--surface);
-  border: none;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 10px 12px;
   display: flex;
@@ -247,7 +248,6 @@
   display: block;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
   margin-bottom: 2px;
   flex-shrink: 0;
 }
@@ -256,18 +256,21 @@
 .admin-stat-dot--accepted { background: var(--ring-accent); }
 
 .admin-stat-value {
-  font-family: var(--font-num);
+  font-family: var(--font-display);
   font-size: var(--fs-title1);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   color: var(--text);
   line-height: 1;
 }
 
 .admin-stat-label {
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -286,9 +289,12 @@
   align-items: center;
   gap: 7px;
   padding: 0;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 400;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 8px;
 }
@@ -300,9 +306,10 @@
   min-width: 18px;
   height: 16px;
   padding: 0 5px;
-  border-radius: 20px;
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
   background: var(--fill);
   color: var(--muted);
   letter-spacing: 0;
@@ -357,12 +364,15 @@
 
 .admin-chip {
   padding: 5px 12px;
-  border-radius: 20px;
-  font-size: var(--fs-footnote);
-  font-weight: 600;
-  border: none;
-  background: var(--fill);
-  color: var(--text);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
   cursor: pointer;
   transition: background 120ms var(--ease), color 120ms var(--ease), border-color 120ms var(--ease), transform 100ms var(--ease);
   white-space: nowrap;
@@ -370,7 +380,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .admin-chip:hover {
-    background: color-mix(in srgb, var(--fill) 70%, var(--text) 8%);
+    background: var(--ghost-hover-bg);
   }
 }
 
@@ -379,11 +389,10 @@
 }
 
 .admin-chip--active {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--accent-dim);
+  color: var(--accent-ink);
   border-color: transparent;
 }
-
 
 .admin-generate-btn {
   display: inline-flex;
@@ -401,21 +410,18 @@
 .admin-btn-spinner {
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border: 2px solid color-mix(in srgb, var(--accent-text) 35%, transparent);
+  border-top-color: var(--accent-text);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
 }
 
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
 /* ── Invite table (desktop) ───────────────────────────────────────────────── */
 .admin-table-wrap {
   overflow-x: auto;
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 
@@ -428,8 +434,11 @@
 .invite-table th {
   padding: 8px 12px;
   text-align: left;
-  font-size: var(--fs-caption);
-  font-weight: 400;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
   border-bottom: 1px solid var(--separator);
   white-space: nowrap;
@@ -449,15 +458,15 @@
   .invite-table tr:hover td { background: var(--fill); }
 }
 
-.invite-td-code    { font-family: 'Courier New', monospace; font-size: 0.78rem; }
+.invite-td-code    { font-family: var(--font-num); font-size: 0.78rem; }
 .invite-td-uses,
 .invite-td-date,
-.invite-td-expiry  { color: var(--muted); white-space: nowrap; }
+.invite-td-expiry  { color: var(--muted); white-space: nowrap; font-family: var(--font-num); font-size: 0.78rem; }
 .invite-td-actions { white-space: nowrap; display: flex; gap: 6px; align-items: center; }
 .invite-td-note    { color: var(--muted); font-size: 0.78rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .invite-code-chip {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-num);
   font-size: 0.75rem;
   background: var(--fill);
   border-radius: var(--radius-xs);
@@ -479,9 +488,12 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  border-radius: 20px;
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   white-space: nowrap;
   border: none;
 }
@@ -490,7 +502,7 @@
 .invite-badge--accepted,
 .invite-badge--active   { background: var(--accent-dim); color: var(--accent-ink); }
 .invite-badge--expired  { background: var(--fill); color: var(--muted); }
-.invite-badge--revoked  { background: var(--danger-dim); color: var(--danger); }
+.invite-badge--revoked  { background: var(--danger-dim); color: var(--danger-ink); }
 
 /* ── Invite action buttons ────────────────────────────────────────────────── */
 .invite-action-btn {
@@ -501,8 +513,8 @@
   border-radius: var(--radius-xs);
   font-size: var(--fs-footnote);
   font-weight: 600;
-  border: none;
-  background: var(--fill);
+  background: transparent;
+  border: 1px solid var(--border);
   color: var(--text);
   cursor: pointer;
   transition: background 120ms var(--ease), border-color 120ms var(--ease), transform 100ms var(--ease);
@@ -511,19 +523,19 @@
 
 @media (hover: hover) and (pointer: fine) {
   .invite-action-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--fill) 70%, var(--text) 8%);
+    background: var(--ghost-hover-bg);
   }
 }
 
 .invite-action-btn:active:not(:disabled) { transform: scale(0.95); }
 .invite-action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .invite-action-btn--copied  { color: var(--accent-ink) !important; background: var(--accent-dim) !important; }
-.invite-action-btn--revoke  { background: var(--danger-dim); color: var(--danger); }
+.invite-action-btn--revoke  { background: var(--danger-dim); color: var(--danger-ink); border-color: transparent; }
 
 @media (hover: hover) and (pointer: fine) {
   .invite-action-btn--revoke:hover:not(:disabled) {
     background: var(--danger);
-    color: #fff;
+    color: var(--accent-text);
   }
 }
 
@@ -538,8 +550,8 @@
 
 .invite-card {
   background: var(--surface);
-  border: none;
-  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: 13px 13px 11px;
   display: flex;
   flex-direction: column;
@@ -600,7 +612,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .invite-copy-btn:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--accent-dim) 70%, var(--accent-ink) 14%);
+    background: color-mix(in srgb, var(--accent) 24%, transparent);
   }
 }
 
@@ -624,7 +636,7 @@
 .admin-user-avatar {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: var(--accent);
   color: var(--accent-text);
   font-size: var(--fs-subhead);
@@ -638,7 +650,7 @@
 .admin-user-avatar--sm {
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   font-size: var(--fs-caption);
 }
 

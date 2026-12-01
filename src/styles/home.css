@@ -1,9 +1,22 @@
-/* ── Home ──────────────────────────────────────────────────────────────────────
-   Apple Fitness "Summary": Large Title greeting, then Title3 section headers sitting
-   above flat cards. No gradients, glows or dashed borders. */
+/* ── Today ─────────────────────────────────────────────────────────────────────
+   Phosphor: date eyebrow and greeting on their own, the Log workout button as a
+   full-width row under them on phones and inline to the right on desktop. Mono
+   section headers over outlined panels. */
 
 .home-greeting {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
   margin: 0;
+}
+
+.home-greeting-text {
+  min-width: 0;
+}
+
+.home-log-btn {
+  width: 100%;
 }
 
 .home-date {
@@ -94,8 +107,10 @@
 }
 
 .home-stat-unit {
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -115,8 +130,11 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -128,7 +146,7 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 50%; /* a dot */
   background: var(--muted-2);
 }
 
@@ -166,9 +184,12 @@
 }
 
 .week-day-label {
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -177,15 +198,17 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm);
   background: var(--fill);
   color: var(--text);
-  font-size: var(--fs-subhead);
+  font-family: var(--font-num);
+  font-size: var(--fs-footnote);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .week-day.logged .n {
-  background: var(--ring-accent);
+  background: var(--accent);
   color: var(--accent-text);
 }
 
@@ -194,9 +217,8 @@
 }
 
 .week-day.today .n {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 3.5px var(--muted);
+  outline: 1px solid var(--muted);
+  outline-offset: 2px;
 }
 
 /* ── Totals ────────────────────────────────────────────────────────────────── */
@@ -223,8 +245,11 @@
 }
 
 .metric .num {
-  font-size: var(--fs-title1);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: var(--text);
 }
 
@@ -260,17 +285,21 @@
 .heatmap-cell {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--fill);
 }
 
-.heatmap-cell.l1 {
-  background: rgba(200, 241, 53, 0.3);
+/* Lime steps for training data (light-theme weights live in screen-home.css and tokens.css) */
+.heatmap-cell.l1,
+.heatmap-legend .swatch.l1 {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
 }
-.heatmap-cell.l2 {
-  background: rgba(200, 241, 53, 0.62);
+.heatmap-cell.l2,
+.heatmap-legend .swatch.l2 {
+  background: color-mix(in srgb, var(--accent) 62%, transparent);
 }
-.heatmap-cell.l3 {
+.heatmap-cell.l3,
+.heatmap-legend .swatch.l3 {
   background: var(--accent);
 }
 
@@ -278,15 +307,18 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .heatmap-legend .swatch {
   width: 12px;
   height: 12px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--fill);
 }
 
@@ -298,108 +330,12 @@
   margin-right: 4px;
 }
 
-.heatmap-legend .swatch.l1 {
-  background: rgba(200, 241, 53, 0.3);
-}
-.heatmap-legend .swatch.l2 {
-  background: rgba(200, 241, 53, 0.62);
-}
-.heatmap-legend .swatch.l3 {
-  background: var(--accent);
-}
-
-/* ── Desktop Summary ───────────────────────────────────────────────────────────
-   Three columns grouped by what you scan together: Training (week, totals,
-   activity), Body and fuel (food, steps, readiness, GRIND Age), Journal (a
-   detected workout, recent sessions). Two columns below 1360px, with the
-   journal spanning the row underneath. Phones render one stream (Dashboard.tsx). */
+/* Desktop header: date and greeting only; the layout below it lives in today.css */
 @media (min-width: 1024px) {
   .home-greeting {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
     margin-bottom: 8px;
-  }
-
-  .home-cols {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 32px;
-    align-items: start;
-  }
-
-  .home-col {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    min-width: 0;
-  }
-
-  .home-col--journal {
-    grid-column: 1 / -1;
-    margin-top: 24px;
-  }
-
-  .home-cell {
-    min-width: 0;
-  }
-
-  .home-cell:empty {
-    display: none;
-  }
-
-  /* The column gap carries the rhythm, so the first header sits flush */
-  .home-cell .section-header:first-child {
-    margin-top: 0;
-  }
-
-  /* Journal rows become separate cards when the column is wide */
-  .home-cols .home-col--journal .logs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    background: none;
-    box-shadow: none;
-    overflow: visible;
-  }
-
-  .home-col--journal .log-card {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
-  }
-
-  .home-col--journal .log-card::after {
-    display: none;
-  }
-
-  .home-col--journal .empty {
-    max-width: 480px;
-  }
-}
-
-@media (min-width: 1360px) {
-  .home-cols {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home-col--journal {
-    grid-column: auto;
-    margin-top: 0;
-  }
-
-  /* Back to one joined list inside the narrow column */
-  .home-cols .home-col--journal .logs-grid {
-    display: block;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-  }
-
-  .home-col--journal .log-card {
-    background: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .home-col--journal .log-card::after {
-    display: block;
   }
 }

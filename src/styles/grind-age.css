@@ -1,7 +1,6 @@
-/* ── GRIND Age: Home teaser + full page ────────────────────────────────────────
+/* ── GRIND Age: Today teaser + Trends segment ──────────────────────────────────
    The hero cards use the instrument layer (instrument.css); everything below the
-   hero is the calm grouped-list language. Page rules use the ga- prefix, chart
-   rules age-trend__. */
+   hero is grouped lists. Page rules use the ga- prefix, chart rules age-trend__. */
 
 /* ── Home teaser ───────────────────────────────────────────────────────────── */
 .grind-age-card {
@@ -40,7 +39,7 @@
   display: block;
   height: 14px;
   width: 55%;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: var(--fill);
   animation: grind-age-pulse 1.4s var(--ease-out) infinite;
 }
@@ -78,8 +77,8 @@
   margin-top: 3px;
   fill: none;
   stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
 .ga-arrow--older {
@@ -105,17 +104,15 @@
   left: 16px;
   bottom: 6px;
   color: var(--muted);
-  font-size: var(--fs-caption);
-}
-
-/* ── Page header ───────────────────────────────────────────────────────────── */
-.ga-eyebrow {
-  margin: 4px 0 2px;
+  font-family: var(--font-num);
+  font-size: 10.5px;
 }
 
 /* A failed refresh keeps the last reading on screen; say so quietly */
 .ga-stale {
-  margin: -12px 0 12px;
+  margin: 0 0 12px;
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -157,7 +154,7 @@
 .ga-skel__line {
   width: 60%;
   height: 14px;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
 }
 
 .ga-skel__line--short {
@@ -166,7 +163,7 @@
 
 /* ── Hero ──────────────────────────────────────────────────────────────────── */
 .ga-hero {
-  padding-bottom: 20px;
+  padding-bottom: 16px;
 }
 
 .ga-hero-gauge {
@@ -185,7 +182,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -222,10 +219,11 @@
 
 .ga-pace-title {
   margin: 0 0 16px;
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
-  font-weight: 600;
-  letter-spacing: var(--ls-headline);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .ga-dots {
@@ -237,14 +235,13 @@
   flex: 1 1 0;
   max-width: 20px;
   aspect-ratio: 1;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border-radius: 2px;
+  background: var(--fill);
 }
 
-/* Filled = a weekly reading banked: lime, with the same glow as the dials */
+/* Filled = a weekly reading banked */
 .ga-dot[data-filled='true'] {
   background: var(--tone);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--tone) calc(var(--glow-strength) * 100%), transparent);
 }
 
 .ga-pace-sub {
@@ -271,46 +268,28 @@
 }
 
 .age-trend__ref {
-  stroke: var(--muted-2);
-  stroke-width: 1.5;
+  stroke: var(--separator);
+  stroke-width: 1;
   stroke-dasharray: 4 4;
 }
 
 .age-trend__ref-label,
 .age-trend__x {
   fill: var(--muted);
-  font-family: var(--font);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
 .age-trend__line {
   stroke: var(--tone);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+  stroke-width: 2;
+  stroke-linecap: butt;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   animation: age-trend-draw 900ms var(--ease-out) both;
-}
-
-.age-trend__stop-a {
-  stop-color: var(--tone);
-  stop-opacity: 0.2;
-}
-
-.age-trend__stop-b {
-  stop-color: var(--tone);
-  stop-opacity: 0;
-}
-
-.age-trend__area {
-  animation: age-trend-fade 700ms var(--ease-out) 200ms both;
-}
-
-.age-trend__dot-glow {
-  fill: var(--tone);
-  opacity: var(--glow-strength);
 }
 
 .age-trend__dot {
@@ -320,15 +299,14 @@
 }
 
 .age-trend__dot,
-.age-trend__dot-glow,
 .age-trend__value {
   animation: age-trend-fade 400ms var(--ease-out) 650ms both;
 }
 
 .age-trend__value {
   fill: var(--tone-ink);
-  font-size: 20px;
-  letter-spacing: 0.02em;
+  font-size: 22px;
+  letter-spacing: -0.01em;
 }
 
 /* pathLength is 1, so the dash offset is a 0–1 progress */
@@ -355,10 +333,12 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 0 8px;
-  padding: 0 16px;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  letter-spacing: var(--ls-footnote);
+  padding: 0 2px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
 .ga-group-title {
@@ -367,7 +347,8 @@
   gap: 8px;
   margin: 0;
   font: inherit;
-  font-weight: 600;
+  letter-spacing: inherit;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -376,7 +357,6 @@
   content: '';
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   background: var(--tone);
 }
 
@@ -387,11 +367,11 @@
 }
 
 .ga-group-net {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ga-years {
-  font-size: var(--fs-headline);
+  font-size: var(--fs-callout);
 }
 
 :is(.ga-group-net, .ga-years)[data-dir='young'] {
@@ -435,12 +415,15 @@
 
 .ga-tag {
   padding: 0 8px;
-  font-size: var(--fs-caption);
+  font-family: var(--font-num);
+  font-size: 10.5px;
   line-height: 1.5;
   font-weight: 500;
 }
 
 .ga-factor-value {
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -455,9 +438,8 @@
   position: relative;
   flex: 0 0 100%;
   height: 6px;
-  border-radius: 3px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
+  background: var(--fill);
 }
 
 .ga-bar::before {
@@ -531,19 +513,17 @@
   .ga-skel__line,
   .ga-bar__fill,
   .age-trend__line,
-  .age-trend__area,
   .age-trend__dot,
-  .age-trend__dot-glow,
   .age-trend__value {
     animation: none;
   }
 }
 
-/* ── Desktop: the gauge and trend stay in view while the drivers scroll ────── */
+/* ── Desktop: hero and trend on the left, drivers on the right ────────────── */
 @media (min-width: 1024px) {
   .ga-layout {
     display: grid;
-    grid-template-columns: 360px minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 32px;
     align-items: start;
   }
@@ -552,28 +532,7 @@
     min-width: 0;
   }
 
-  .ga-col--hero {
-    position: sticky;
-    top: 24px;
-    max-height: calc(100dvh - 48px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* room for the focus ring inside the scroll box */
-    padding: 3px;
-    margin: -3px;
-  }
-
-  .ga-col .section-header:first-child {
+  .ga-col > .section-header:first-child {
     margin-top: 0;
-  }
-
-  .ga-col--drivers {
-    max-width: 720px;
-  }
-}
-
-@media (min-width: 1360px) {
-  .ga-layout {
-    grid-template-columns: 440px minmax(0, 1fr);
   }
 }

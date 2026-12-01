@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { Logo } from './brand/Logo'
 
 /** What the consent card needs. Everything here comes from the OAuth client, so it is untrusted text. */
 export type ConsentDetails = {
@@ -72,8 +73,8 @@ function go(url: string) {
 
 function Wordmark() {
   return (
-    <div className="logo oauth-logo">
-      GRIND<span>.</span>
+    <div className="oauth-logo">
+      <Logo height={30} />
     </div>
   )
 }
@@ -152,7 +153,7 @@ export function OAuthConsent({ email, details, onApprove, onDeny, onSignOut }: P
         </ul>
         <p className="oauth-note">
           It acts as you inside GRIND. It can’t view, replace or remove your workout photos, or see your password. You can
-          disconnect it any time in Settings → Connected agents.
+          disconnect it any time in GRIND under Me → Connected agents.
         </p>
 
         {!known && (
@@ -274,8 +275,8 @@ export function OAuthConsentRoute({ email, onSignOut }: { email: string; onSignO
   if (load.state === 'loading') {
     return (
       <div className="boot-screen" role="status" aria-label="Loading">
-        <div className="logo" style={{ fontSize: '1.4rem' }}>
-          GRIND<span>.</span>
+        <div className="oauth-logo">
+          <Logo height={30} />
         </div>
         <div className="spinner" />
       </div>

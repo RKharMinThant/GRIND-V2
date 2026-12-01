@@ -52,7 +52,8 @@ type Props = {
   /** Design preview only: skips the grants fetch. Must be a stable reference. */
   agentGrants?: AgentGrant[]
   onSignOut: () => void
-  onBack: () => void
+  /** Omit when Settings is a tab: no back button */
+  onBack?: () => void
   /** Signed-in user, for the meal export. Omitted in the design preview. */
   userId?: string
   /** One line for the Food targets row, e.g. "160 g protein · 2,400 kcal" */
@@ -299,8 +300,15 @@ function GeminiKeyGroup({ override, focus }: { override?: GeminiKeyStatus; focus
         ) : (
           <>
             <div className="list-row">
-              <span className="list-row-label">Key ending in …{status?.last4 ?? ''}</span>
-              <span className="list-row-value">{keyUpdatedLabel(status?.updated_at ?? null)}</span>
+              <span className="list-row-label">
+                Key ending in …{status?.last4 ?? ''}
+                {keyUpdatedLabel(status?.updated_at ?? null) && (
+                  <span className="set-row-note">{keyUpdatedLabel(status?.updated_at ?? null)}</span>
+                )}
+              </span>
+              <span className="set-chip" data-status="connected">
+                Active
+              </span>
             </div>
             <button type="button" className="list-row set-action" onClick={() => setReplacing(true)} disabled={busy}>
               Replace
@@ -330,7 +338,7 @@ type NavSection = { id: string; label: string }
 /** Desktop section list: every group stays in one scrolling column, this scrolls to and tracks them. */
 function SettingsNav({ sections, active, onJump }: { sections: NavSection[]; active: string; onJump: (id: string) => void }) {
   return (
-    <nav className="set-nav" aria-label="Settings sections">
+    <nav className="set-nav" aria-label="Me sections">
       {sections.map((sec) => (
         <a
           key={sec.id}
@@ -558,18 +566,29 @@ export function SettingsView({
   return (
     <div className="page settings-page">
       <div className="set-head">
-        <button type="button" className="set-back" onClick={onBack} aria-label="Back">
-          <svg viewBox="0 0 12 20" aria-hidden>
-            <path d="M10 2 2 10l8 8" />
-          </svg>
-          Back
-        </button>
-        <h1 className="page-title">Settings</h1>
+        {onBack && (
+          <button type="button" className="set-back" onClick={onBack} aria-label="Back">
+            <svg viewBox="0 0 12 20" aria-hidden>
+              <path d="M10 2 2 10l8 8" />
+            </svg>
+            Back
+          </button>
+        )}
+        <h1 className="page-title">Me</h1>
       </div>
 
       {desktop && <SettingsNav sections={sections} active={activeId} onJump={jumpTo} />}
 
       <div className="set-main" ref={mainRef}>
+        <div className="set-profile">
+          <span className="set-avatar" aria-hidden>
+            {(name.trim() || email || 'G').charAt(0).toUpperCase()}
+          </span>
+          <div className="set-profile-text">
+            <span className="set-profile-name">{name.trim() || 'Athlete'}</span>
+            <span className="set-profile-email">{email}</span>
+          </div>
+        </div>
         <Group
           title="Profile"
           label="Profile"
@@ -724,13 +743,15 @@ export function SettingsView({
             }
           >
             <div className="list-row">
-              <span className="list-row-label set-status">
-                <span className="set-dot" data-status={status} aria-hidden />
-                {status === 'connected' ? 'Connected' : status === 'expired' ? 'Connection expired' : 'Not connected'}
+              <span className="list-row-label">
+                Status
+                {status === 'connected' && (
+                  <span className="set-row-note">Synced {relativeSync(connection?.lastSyncedAt ?? null)}</span>
+                )}
               </span>
-              {status === 'connected' && (
-                <span className="list-row-value">Synced {relativeSync(connection?.lastSyncedAt ?? null)}</span>
-              )}
+              <span className="set-chip" data-status={status}>
+                {status === 'connected' ? 'Connected' : status === 'expired' ? 'Expired' : 'Not connected'}
+              </span>
             </div>
             {status === 'connected' ? (
               <>

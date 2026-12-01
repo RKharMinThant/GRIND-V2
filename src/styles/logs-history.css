@@ -1,20 +1,9 @@
-/* ── History screen ────────────────────────────────────────────────────────── */
+/* ── Train page (Log · Calendar · Lifts) — Phosphor ────────────────────────── */
 .history-page .page-header {
   margin-bottom: 12px;
 }
 
-/* List | Month switch under the title */
-.history-seg {
-  margin-bottom: 16px;
-}
-
-@media (min-width: 720px) {
-  .history-seg {
-    max-width: 280px;
-  }
-}
-
-/* iOS search field: fill, magnifier inset */
+/* Search field: magnifier inset */
 .search-field {
   position: relative;
   display: block;
@@ -30,15 +19,14 @@
   transform: translateY(-50%);
   fill: none;
   stroke: var(--muted);
-  stroke-width: 2.2;
-  stroke-linecap: round;
+  stroke-width: 2;
+  stroke-linecap: butt;
   pointer-events: none;
 }
 
 .search-field .search-input {
   margin-bottom: 0;
   padding-left: 36px;
-  border-radius: 10px;
 }
 
 .search-field .search-input::-webkit-search-cancel-button {
@@ -55,8 +43,8 @@
 }
 
 .history-page .filter-chip {
-  min-height: 36px;
-  padding: 4px 16px;
+  min-height: 32px;
+  padding: 4px 12px;
 }
 
 .month-group:first-of-type .section-header {
@@ -66,14 +54,15 @@
 .month-group .section-header h2 {
   font: inherit;
   letter-spacing: inherit;
+  text-transform: inherit;
   margin: 0;
 }
 
 .month-group-count {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: var(--ls-label);
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 
@@ -84,16 +73,155 @@
   gap: 12px;
   margin-bottom: 12px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--accent-dim);
   color: var(--accent-ink);
 }
 
+.date-filter-label {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
 .date-filter-clear {
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--accent-ink);
+}
+
+/* ── Lift board (Train → Lifts) ────────────────────────────────────────────────
+   Scoped to .train-page so these win over the older shared lift rules. */
+.train-page .progress-col--lifts {
+  min-width: 0;
+}
+
+.train-page .lifts-header {
+  margin-top: 8px;
+}
+
+.train-page .lifts-head-right {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.train-page .lifts-header .lifts-count {
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: var(--ls-label);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+/* Muscle-group headers: mono label left, Add link right */
+.train-page .section-header--group {
+  margin: 20px 0 8px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.train-page .muscle-group:first-of-type .section-header--group {
+  margin-top: 12px;
+}
+
+.train-page .section-header--group h3 {
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  margin: 0;
+}
+
+.train-page .muscle-group-add {
+  min-height: 28px;
+  padding: 0 0 0 12px;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.train-page .muscle-lift-row {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.train-page .muscle-lift-name {
+  font-size: var(--fs-callout);
+  font-weight: 500;
+  letter-spacing: var(--ls-callout);
+  color: var(--text);
+}
+
+.train-page .muscle-lift-nums {
+  font-family: var(--font-num);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.train-page .muscle-lift-updated {
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* Trend delta: small mono readout */
+.train-page .lift-trend {
+  gap: 3px;
+  font-family: var(--font-num);
+  color: var(--muted);
+}
+
+.train-page .lift-trend-arrow {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.train-page .lift-trend-label {
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.train-page .lift-trend.status-up {
+  color: var(--accent-ink);
+}
+
+.train-page .lift-trend.status-down {
+  color: var(--danger-ink);
+}
+
+.train-page .progress-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+.train-page .progress-empty-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 /* ── Desktop: month on the left, list on the right, no switch ──────────────── */
@@ -140,24 +268,37 @@
     margin-top: 24px;
   }
 
-  /* Entries as separate cards, two across when the column allows */
+  /* Entries as separate outlined panels, two across when the column allows */
   .history-main .list-group.logs-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 8px 12px;
     background: none;
-    box-shadow: none;
+    border: none;
     overflow: visible;
   }
 
   .history-main .log-card {
     background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
   }
 
   .history-main .log-card::after {
     display: none;
+  }
+
+  /* Lifts: each exercise as an outlined panel, as many as fit across */
+  .train-page .progress-col--lifts .list-group {
+    background: none;
+    border: none;
+    overflow: visible;
+  }
+
+  .train-page .progress-col--lifts .muscle-lift-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
   }
 }
 

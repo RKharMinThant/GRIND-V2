@@ -10,7 +10,8 @@ import type { NotificationPrefs } from '../lib/push'
 import { calcStreakStats } from '../lib/streaks'
 import type { DistanceUnit, WeekStart, WeightUnit } from '../lib/units'
 import { EMPTY_HEALTH_FIELDS } from '../health/types'
-import { MUSCLE_GROUPS, type LiftSet, type Log, type TrackedLift } from '../types/database'
+import { createDraft, finishDraft, toggleSet, updateSet, type SessionDraft } from '../lib/session'
+import { MUSCLE_GROUPS, type LiftSet, type Log, type TrackedLift, type WorkoutTemplate } from '../types/database'
 
 /** Marker so a production bundle can be grepped for leaked preview code. */
 export const __preview_fixture = true
@@ -54,7 +55,8 @@ export const pushState: PushState = {
 
 // ── Logs: ~10 weeks, 3 days on / 1 rest, evenings ─────────────────────────────
 
-const WEEKS = 10
+/** ~6 months of training so the Trends charts have a real shape */
+const WEEKS = 26
 const DAYS = WEEKS * 7
 
 type Session = {
@@ -155,7 +157,7 @@ export const logs: Log[] = buildLogs()
 export const stats = calcStreakStats(logs.map((l) => l.log_date))
 export const photoUrls: Record<string, string> = {}
 
-// ── Tracked lifts with ~10 weekly snapshots each ─────────────────────────────
+// ── Tracked lifts with ~26 weekly snapshots each ─────────────────────────────
 
 type LiftSpec = {
   group: (typeof MUSCLE_GROUPS)[number]
@@ -176,12 +178,13 @@ const LIFT_SPECS: LiftSpec[] = [
   { group: 'Biceps', name: 'EZ-Bar Curl', start: 30, step: 1.25, reps: [10, 9, 8] },
 ]
 
-const SNAPSHOTS = 10
+const SNAPSHOTS = 26
 
 function snapshotSets(spec: LiftSpec, i: number): LiftSet[] {
-  // Weight climbs most weeks with a plateau at week 5; reps dip a little right after a jump
-  const jumps = Math.max(0, i - (i > 5 ? 1 : 0))
-  const weight = Math.round((spec.start + spec.step * jumps) / 0.25) * 0.25
+  // Weight climbs most weeks with two plateaus; reps dip a little right after a jump. Half the nominal
+  // step per jump keeps six months of progress believable.
+  const jumps = Math.max(0, Math.floor(i * 0.5) - (i > 5 ? 1 : 0) - (i > 16 ? 1 : 0))
+  const weight = Math.round((spec.start + spec.step * 0.8 * jumps) / 0.25) * 0.25
   const dip = i > 0 && i !== 5 && i % 3 === 0 ? 1 : 0
   return spec.reps.map((reps) => ({ reps: Math.max(3, reps - dip), weight }))
 }
@@ -410,3 +413,145 @@ export const mealPhotoPlaceholder =
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#7a8a5a"/><circle cx="120" cy="120" r="78" fill="#e8e2cf"/><circle cx="96" cy="108" r="26" fill="#f2c94c"/><circle cx="150" cy="138" r="30" fill="#6b8f3c"/></svg>',
   )
+
+// ── Six months of data for the Trends screens (deterministic) ────────────────
+
+/** Small seeded generator so every load draws the same charts */
+function seeded(seed: number) {
+  let s = seed
+  return () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296
+}
+
+const HISTORY_DAYS = 180
+
+/** Meals for the 173 days before the Food fixtures' week: about one in eight days unlogged */
+function buildMetricMeals(): Meal[] {
+  const r = seeded(11)
+  const today = toLocalDateString()
+  const out: Meal[] = []
+  for (let k = 7; k <= HISTORY_DAYS; k++) {
+    if (r() < 0.12) continue
+    const date = addDays(today, -k)
+    // Weekends run heavier; everything wanders around the target
+    const dow = new Date(`${date}T12:00:00`).getDay()
+    const kcal = Math.round(foodTargets.kcal * (0.82 + r() * 0.34 + (dow === 0 || dow === 6 ? 0.1 : 0)))
+    const protein = Math.round(foodTargets.protein_g * (0.72 + r() * 0.4))
+    const slots: Meal['slot'][] = ['breakfast', 'lunch', 'dinner']
+    const shares = [0.27, 0.35, 0.38]
+    slots.forEach((slot, n) => {
+      const id = `mm-${k}-${n}`
+      const k1 = Math.round(kcal * shares[n])
+      out.push({
+        id,
+        user_id: PREVIEW_USER_ID,
+        eaten_on: date,
+        slot,
+        source: 'quick',
+        note: null,
+        photo_path: null,
+        created_at: `${date}T1${n}:00:00Z`,
+        updated_at: `${date}T1${n}:00:00Z`,
+        items: [
+          {
+            id: `${id}-i0`,
+            meal_id: id,
+            user_id: PREVIEW_USER_ID,
+            name: ['Oats and berries', 'Chicken rice bowl', 'Salmon and potatoes'][n],
+            grams: null,
+            kcal: k1,
+            protein_g: Math.round(protein * shares[n]),
+            carbs_g: Math.round((k1 * 0.45) / 4),
+            fat_g: Math.round((k1 * 0.3) / 9),
+            fiber_g: 5,
+            sort_order: 0,
+            created_at: `${date}T1${n}:00:00Z`,
+          },
+        ],
+      })
+    })
+  }
+  return out
+}
+
+/** Everything the Trends builders read for nutrition: today's meals, the last week, then the rest */
+export const metricMeals: Meal[] = [...foodMeals, ...foodPastMeals, ...buildMetricMeals()]
+
+/** Weigh-ins on most days, drifting down about 5 kg with day-to-day noise */
+export const weights: { measured_on: string; weight_kg: number; created_at: string }[] = (() => {
+  const r = seeded(5)
+  const today = toLocalDateString()
+  const out: { measured_on: string; weight_kg: number; created_at: string }[] = []
+  for (let k = HISTORY_DAYS; k >= 0; k--) {
+    if (r() < 0.28) continue
+    const kg = 84.2 - (HISTORY_DAYS - k) * 0.027 + (r() - 0.5) * 1.1
+    const date = addDays(today, -k)
+    out.push({ measured_on: date, weight_kg: Math.round(kg * 10) / 10, created_at: `${date}T07:30:00Z` })
+  }
+  return out
+})()
+
+/** Weekly GRIND Age rows, 26 weeks, easing down to the card's current value */
+export const grindAgeRows: { week_start: string; grind_age: number; chronological_age: number }[] = (() => {
+  const r = seeded(9)
+  return Array.from({ length: 26 }, (_, i) => ({
+    week_start: addDays(thisWeek, -(25 - i) * 7),
+    grind_age: Math.round((i === 25 ? 31.6 : 33 - i * 0.056 + (r() - 0.5) * 0.4) * 10) / 10,
+    chronological_age: 30,
+  }))
+})()
+
+// ── Templates and live session (preview screens: templates, session, session-summary, quicklog) ──
+
+const TEMPLATE_STAMP = new Date(`${addDays(toLocalDateString(), -30)}T10:00:00`).toISOString()
+
+function tpl(id: string, name: string, focus: string, items: [number, number, number][], lastUsedDaysAgo: number | null, position: number): WorkoutTemplate {
+  return {
+    id,
+    user_id: PREVIEW_USER_ID,
+    name,
+    workout_type: 'Strength',
+    focus_areas: focus,
+    items: items.map(([n, sets, reps]) => ({ lift_id: `demo-lift-${n}`, sets, reps })),
+    source: 'user',
+    position,
+    last_used_at: lastUsedDaysAgo == null ? null : new Date(`${addDays(toLocalDateString(), -lastUsedDaysAgo)}T19:00:00`).toISOString(),
+    created_at: TEMPLATE_STAMP,
+    updated_at: TEMPLATE_STAMP,
+  }
+}
+
+export const templates: WorkoutTemplate[] = [
+  tpl('tpl-push', 'Push day', 'Chest,Shoulders,Triceps', [[1, 4, 6], [2, 3, 10], [5, 3, 8]], 5, 0),
+  tpl('tpl-pull', 'Pull day', 'Back,Biceps', [[3, 4, 8], [4, 3, 10], [8, 3, 10]], 3, 1),
+  tpl('tpl-legs', 'Leg day', 'Legs', [[6, 4, 6], [7, 3, 8]], 8, 2),
+]
+
+/** Mid-session: 23 minutes in, three sets ticked, rest timer running from the last tick. */
+export function previewSession(now = Date.now()): SessionDraft {
+  let d = createDraft({ now: now - 23 * 60_000, date: toLocalDateString(), template: templates[0], lifts })
+  const tick = (liftIdx: number, setIdx: number, at: number) => {
+    d = toggleSet(d, d.lifts[liftIdx].key, d.lifts[liftIdx].sets[setIdx].id, at)
+  }
+  tick(0, 0, now - 9 * 60_000)
+  tick(0, 1, now - 5 * 60_000)
+  tick(1, 0, now - 38_000)
+  return { ...d, updatedAt: now - 38_000 }
+}
+
+/** Finished session with two PRs (bench and incline press beat the fixture history). */
+export function previewSummary(now = Date.now()): SessionDraft {
+  let d = createDraft({ now: now - 58 * 60_000, date: toLocalDateString(), template: templates[0], lifts })
+  const bump = (liftIdx: number, weight: string) => {
+    for (const s of d.lifts[liftIdx].sets) d = updateSet(d, d.lifts[liftIdx].key, s.id, { weight, reps: '8' }, now)
+  }
+  bump(0, '100')
+  bump(1, '36')
+  for (const [li, l] of d.lifts.entries()) {
+    for (const s of l.sets) {
+      // Leave the last set of the last lift unticked so the note shows
+      if (li === d.lifts.length - 1 && s.id === l.sets[l.sets.length - 1].id) continue
+      d = toggleSet(d, l.key, s.id, now - 60_000)
+    }
+  }
+  return finishDraft({ ...d, rest: null, notes: '' }, now)
+}

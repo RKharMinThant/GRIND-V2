@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useParams } from 'react-router-
 import { DocumentMeta } from './components/DocumentMeta'
 import { MarketingPage } from './marketing/MarketingPage'
 import './styles/global.css'
+import { Logo } from './components/brand/Logo'
 
 /** Lazy-load the journal so `/` LCP is not blocked by the app bundle. */
 const App = lazy(() => import('./App'))
@@ -14,9 +15,7 @@ const DesignPreview = import.meta.env.DEV ? lazy(() => import('./dev/DesignPrevi
 function AppFallback() {
   return (
     <div className="boot-screen" role="status" aria-label="Loading GRIND">
-      <div className="logo" style={{ fontSize: '1.4rem' }}>
-        GRIND<span>.</span>
-      </div>
+      <Logo height={26} />
       <div className="spinner" />
     </div>
   )

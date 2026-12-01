@@ -47,7 +47,7 @@ function setThemeAttributes(resolved: ResolvedTheme): void {
   const dark = resolved === 'dark'
   meta.setAttribute(
     'content',
-    marketing ? (dark ? '#07080A' : '#F3F5EC') : dark ? '#000000' : '#F2F2F7',
+    marketing ? (dark ? '#07080A' : '#F3F5EC') : dark ? '#0B0C0A' : '#F1F3EC',
   )
 }
 

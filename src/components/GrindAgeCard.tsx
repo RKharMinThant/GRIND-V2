@@ -65,7 +65,7 @@ export function GrindAgeCard({ grindAge, onOpen, onOpenSettings }: Props) {
           <div className="grind-age-line">
             <span>Add your birth date and sex to see your GRIND Age</span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenSettings}>
-              Open Settings
+              Open Me
             </button>
           </div>
         </div>

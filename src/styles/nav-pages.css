@@ -1,0 +1,37 @@
+/* ── Train / Trends pages (segmented hosts) and the Log workout buttons ─────── */
+
+.nav-seg {
+  margin-bottom: 16px;
+}
+
+@media (min-width: 720px) {
+  .nav-seg {
+    max-width: 360px;
+  }
+}
+
+.nav-log-btn {
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+/* ── Embedded detail content ───────────────────────────────────────────────────
+   Fitbit details and GRIND Age render as .trend-pane blocks inside a DetailPage: no gutters, no
+   titles of their own, the same mono section headers over outlined panels. */
+.trend-pane {
+  min-width: 0;
+}
+
+/* The first header under the page title sits flush */
+.trend-pane > .section-header:first-child,
+.ga-col:first-child > .section-header:first-child {
+  margin-top: 0;
+}
+
+@media (min-width: 1024px) {
+  
+  .ga-col > .section-header:first-child {
+    margin-top: 0;
+  }
+}

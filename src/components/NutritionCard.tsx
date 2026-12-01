@@ -86,7 +86,6 @@ export function NutritionSummary({ targets, totals, bonus }: { targets: Targets;
           <Ring
             size={120}
             tone="accent"
-            glow
             display
             progress={targets.protein_g > 0 ? totals.protein_g / targets.protein_g : 0}
             label={fmtInt(totals.protein_g)}

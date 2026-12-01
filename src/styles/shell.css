@@ -150,9 +150,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: var(--font-display);
   font-size: var(--fs-headline);
   line-height: var(--lh-headline);
-  font-weight: var(--fw-headline);
+  font-weight: 700;
   letter-spacing: var(--ls-headline);
   white-space: nowrap;
   overflow: hidden;
@@ -173,59 +174,9 @@
   position: relative;
 }
 
-/* Wordmark — the one place Bebas Neue lives (boot screen / auth) */
-.logo {
-  font-family: var(--font-brand);
-  font-size: 1.6rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  color: var(--accent-ink);
-  line-height: 1;
-}
-
-.logo span {
-  color: var(--text);
-}
-
-/* 34px circular avatar — opens Settings */
-.user-chip {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid transparent;
-  background: var(--fill);
-  color: var(--text);
-  flex: none;
-  transition-property: transform, border-color;
-  transition-duration: var(--dur-press), var(--dur-fast);
-  transition-timing-function: var(--ease-out);
-}
-
-.user-chip:active {
-  transform: scale(0.94);
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--fs-subhead);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
-/* ── Bottom tab bar (iOS) ──────────────────────────────────────────────────────
-   Anchored to the bottom edge, full width. 49px + safe area. Five slots; the
-   centre slot is the Log action. */
+/* ── Bottom tab bar ────────────────────────────────────────────────────────────
+   Anchored to the bottom edge, full width. Five equal slots:
+   Today · Train · Fuel · Trends · Me. */
 .dock-bar {
   position: fixed;
   left: 0;
@@ -235,9 +186,9 @@
   height: calc(var(--dock-h) + var(--safe-bottom));
   padding: 0 0 var(--safe-bottom);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
-  background: var(--material-bar);
+  background: var(--dock-bg);
   -webkit-backdrop-filter: var(--material-filter);
   backdrop-filter: var(--material-filter);
   border-top: 1px solid var(--border);
@@ -248,7 +199,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   padding: 4px 2px 2px;
   color: var(--muted);
@@ -258,13 +209,13 @@
 .dock-slot-icon {
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
 }
 
 .dock-slot-icon svg {
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.75;
@@ -273,10 +224,16 @@
 }
 
 .dock-slot-label {
-  font-size: var(--fs-caption2);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-num);
+  font-size: 10px;
   line-height: 1.2;
   font-weight: 500;
-  letter-spacing: 0.01em;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
 .dock-slot.active {
@@ -285,36 +242,6 @@
 
 .dock-slot.active .dock-slot-icon svg {
   stroke-width: 2.1;
-}
-
-/* Log: 46px lime circle, centred in the bar, no label */
-.dock-log-wrap {
-  display: grid;
-  place-items: center;
-}
-
-.dock-log {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-text);
-  display: grid;
-  place-items: center;
-}
-
-.dock-log-plus {
-  display: grid;
-  place-items: center;
-}
-
-.dock-log-plus svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 2.4;
-  stroke-linecap: round;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -327,124 +254,6 @@
 @media (min-width: 720px) {
   .dock-bar {
     padding-inline: calc((100% - 520px) / 2);
-  }
-}
-
-/* ── Log chooser ───────────────────────────────────────────────────────────────
-   Opens above the centre dock button; grows from the button (origin bottom centre). */
-.dock-log-wrap {
-  position: relative;
-}
-
-.dock-log-plus {
-  transition: transform var(--dur-ui) var(--ease-out);
-}
-
-.dock-log[data-open='true'] .dock-log-plus {
-  transform: rotate(45deg);
-}
-
-.log-chooser {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  width: min(264px, calc(100vw - 32px));
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
-  transform-origin: 50% 100%;
-  translate: -50% 0;
-  animation: log-chooser-in 200ms var(--ease-out) both;
-}
-
-@keyframes log-chooser-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.log-chooser-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 8px 10px;
-  border-radius: 12px;
-  color: var(--text);
-  text-align: left;
-  transition-property: transform, background-color;
-  transition-duration: var(--dur-press), var(--dur-fast);
-  transition-timing-function: var(--ease-out);
-}
-
-.log-chooser-item:active {
-  transform: scale(0.97);
-}
-
-.log-chooser-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--fill);
-  color: var(--accent-ink);
-}
-
-.log-chooser-icon svg,
-.sidebar-action svg,
-.sidebar-row-icon svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.log-chooser-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.log-chooser-title {
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  font-weight: 600;
-  letter-spacing: var(--ls-body);
-}
-
-.log-chooser-sub {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  color: var(--muted);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .log-chooser-item:hover {
-    background: var(--fill);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .log-chooser {
-    animation: fade-in var(--dur-fast) linear both;
-  }
-  .dock-log-plus {
-    transition: none;
   }
 }
 
@@ -484,9 +293,7 @@
     flex-direction: column;
     width: 248px;
     padding: 24px 12px 16px;
-    background: var(--material-bar);
-    -webkit-backdrop-filter: var(--material-filter);
-    backdrop-filter: var(--material-filter);
+    background: var(--bg-elevated);
     border-right: 1px solid var(--border);
     overflow-y: auto;
   }
@@ -500,6 +307,12 @@
 
 .sidebar-brand {
   padding: 0 12px 24px;
+  line-height: 0;
+}
+
+.brand-logo {
+  display: block;
+  flex: none;
 }
 
 .sidebar-actions {
@@ -516,20 +329,32 @@
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border-radius: 10px;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  letter-spacing: var(--ls-subhead);
+  border-radius: var(--radius);
   text-align: left;
   white-space: nowrap;
-  transition-property: transform, background-color, color;
-  transition-duration: var(--dur-press), var(--dur-fast), var(--dur-fast);
+  transition-property: transform, opacity;
+  transition-duration: var(--dur-press), var(--dur-fast);
   transition-timing-function: var(--ease-out);
 }
 
 .sidebar-action {
   justify-content: center;
+  font-family: var(--font-display);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+  letter-spacing: var(--ls-subhead);
+}
+
+.sidebar-action svg,
+.sidebar-row-icon svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sidebar-action--primary {
@@ -538,8 +363,9 @@
 }
 
 .sidebar-action--tonal {
-  background: var(--fill);
+  background: transparent;
   color: var(--text);
+  border: 1px solid var(--border-strong);
 }
 
 .sidebar-action:active,
@@ -555,7 +381,12 @@
 
 .sidebar-row {
   color: var(--muted);
+  font-family: var(--font-num);
+  font-size: 12px;
+  line-height: 1.2;
   font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
 .sidebar-row-icon {
@@ -567,11 +398,7 @@
 }
 
 .sidebar-row.active {
-  background: var(--fill);
-  color: var(--text);
-}
-
-.sidebar-row.active .sidebar-row-icon {
+  background: var(--accent-dim);
   color: var(--accent-ink);
 }
 
@@ -583,41 +410,16 @@
   padding-top: 16px;
 }
 
-.sidebar-avatar {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  background: var(--fill);
-  font-size: var(--fs-caption);
-}
-
-.sidebar-row.active .sidebar-avatar {
-  background: var(--surface-3);
-}
-
-.sidebar-user-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.sidebar-user-hint {
-  font-size: var(--fs-footnote);
-  font-weight: 400;
-  color: var(--muted);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .sidebar-row:hover:not(.active) {
     background: var(--ghost-hover-bg);
     color: var(--text);
   }
   .sidebar-action--primary:hover {
-    filter: brightness(1.06);
+    opacity: 0.9;
   }
   .sidebar-action--tonal:hover {
-    background: color-mix(in srgb, var(--fill) 70%, var(--text) 8%);
+    background: var(--ghost-hover-bg);
   }
 }
 
@@ -625,5 +427,13 @@
   .sidebar-action,
   .sidebar-row {
     transition: none;
+  }
+}
+
+/* Desktop: the sidebar carries Log workout, so the page-level copies hide */
+@media (min-width: 1024px) {
+  .home-log-btn,
+  .train-page .nav-log-btn {
+    display: none;
   }
 }

@@ -91,7 +91,6 @@ export function RecoveryCard({ recovery, readiness: score, error, onRetry }: Pro
               progress={view.score / 100}
               size={132}
               tone={ZONE_TONE[view.zone]}
-              glow
               display
               label={String(view.score)}
               sublabel="/100"

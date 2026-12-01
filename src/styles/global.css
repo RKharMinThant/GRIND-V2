@@ -31,3 +31,8 @@
 @import './screen-settings.css';
 @import './screen-sheets.css';
 @import './share.css';
+@import './nav-pages.css';
+@import './charts.css';
+@import './trends.css';
+@import './today.css';
+@import './session.css';

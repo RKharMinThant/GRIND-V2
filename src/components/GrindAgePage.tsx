@@ -33,7 +33,8 @@ type Props = {
   grindAge: GrindAgeState
   /** Fitbit is linked. When it isn't, the hook sits idle with no data, so say so instead of showing a skeleton. */
   connected: boolean
-  onBack: () => void
+  /** Omit when the page is embedded (Trends): no back button */
+  onBack?: () => void
   onOpenSettings: () => void
   onShare?: (data: GrindAgeOk) => void
 }
@@ -45,7 +46,9 @@ const BAR_FULL_YEARS = 1.5
 const yearsDir = (years: number | null) =>
   years == null || Math.abs(years) <= 0.05 ? 'flat' : years < 0 ? 'young' : 'old'
 
-function BackHeader({ onBack, children }: { onBack: () => void; children?: ReactNode }) {
+/** Pushed pages get a back button and their own title; inside Trends the segmented control already names the page. */
+function BackHeader({ onBack }: { onBack?: () => void }) {
+  if (!onBack) return null
   return (
     <div className="set-head ga-head">
       <button type="button" className="set-back" onClick={onBack} aria-label="Back">
@@ -54,7 +57,6 @@ function BackHeader({ onBack, children }: { onBack: () => void; children?: React
         </svg>
         Back
       </button>
-      {children}
       <h1 className="page-title">GRIND Age</h1>
     </div>
   )
@@ -65,9 +67,10 @@ export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings, onSh
   const { data, loading, error, refresh } = grindAge
 
   // A pushed page opens at the top, whatever the previous tab's scroll was
+  const pushed = Boolean(onBack)
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
+    if (pushed) window.scrollTo(0, 0)
+  }, [pushed])
 
   if (connected && data?.status === 'ok') {
     return <GrindAgeBody data={data} error={error} onBack={onBack} onRefresh={refresh} onShare={onShare} />
@@ -77,9 +80,9 @@ export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings, onSh
   if (!connected || data?.status === 'not_connected') {
     body = (
       <div className="card ga-state">
-        <p className="t-subhead">Connect Fitbit in Settings to see your GRIND Age.</p>
+        <p className="t-subhead">Connect Fitbit in Me to see your GRIND Age.</p>
         <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSettings}>
-          Open Settings
+          Open Me
         </button>
       </div>
     )
@@ -88,7 +91,7 @@ export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings, onSh
       <div className="card ga-state">
         <p className="t-subhead">Add your birth date and sex to see your GRIND Age.</p>
         <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSettings}>
-          Open Settings
+          Open Me
         </button>
       </div>
     )
@@ -112,7 +115,7 @@ export function GrindAgePage({ grindAge, connected, onBack, onOpenSettings, onSh
   }
 
   return (
-    <div className="page ga-page" aria-busy={connected && !data && !error}>
+    <div className={`${onBack ? 'page' : 'trend-pane'} ga-page`} aria-busy={connected && !data && !error}>
       <BackHeader onBack={onBack} />
       {body}
     </div>
@@ -128,7 +131,7 @@ function GrindAgeBody({
 }: {
   data: GrindAgeOk
   error: string | null
-  onBack: () => void
+  onBack?: () => void
   onRefresh: () => Promise<boolean>
   onShare?: (data: GrindAgeOk) => void
 }) {
@@ -145,10 +148,8 @@ function GrindAgeBody({
       : null
 
   return (
-    <div className="page ga-page">
-      <BackHeader onBack={onBack}>
-        <p className="t-eyebrow ga-eyebrow">Updated weekly · week of {friendlyDateShort(data.weekStart)}</p>
-      </BackHeader>
+    <div className={`${onBack ? 'page' : 'trend-pane'} ga-page`}>
+      <BackHeader onBack={onBack} />
       {error && (
         <p className="t-footnote ga-stale" role="status">
           Couldn’t update just now.
@@ -157,6 +158,10 @@ function GrindAgeBody({
 
       <div className="ga-layout">
         <div className="ga-col ga-col--hero">
+          <div className="section-header">
+            <h2>Reading</h2>
+            <span className="section-header-note">Week of {friendlyDateShort(data.weekStart)}</span>
+          </div>
           <Hero data={data} gap={gap} tone={tone} onShare={onShare} />
           <PaceCard pace={pace} history={history} weekStart={data.weekStart} />
 

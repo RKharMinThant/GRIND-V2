@@ -96,13 +96,19 @@ describe('liftingVolumeByDay', () => {
     const map = liftingVolumeByDay(
       [
         point('2026-06-14', [{ reps: 10, weight: 100 }]),
-        point('2026-06-14', [{ reps: 5, weight: 50 }]),
+        { ...point('2026-06-14', [{ reps: 5, weight: 50 }]), id: 'other', lift_id: 'l2' },
         point('2026-06-13', [{ reps: 1, weight: 10 }]),
       ],
       'kg',
     )
     expect(map.get('2026-06-14')).toBe(1250)
     expect(map.get('2026-06-13')).toBe(10)
+  })
+
+  it('counts a lift saved twice on one day once (the last snapshot)', () => {
+    const first = point('2026-06-14', [{ reps: 10, weight: 100 }])
+    const second = { ...first, id: 'again', recorded_at: new Date(new Date(first.recorded_at).getTime() + 3_600_000).toISOString() }
+    expect(liftingVolumeByDay([first, second], 'kg').get('2026-06-14')).toBe(1000)
   })
 
   it('converts each row to the preferred unit', () => {

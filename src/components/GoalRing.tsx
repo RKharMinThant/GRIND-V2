@@ -5,7 +5,7 @@ type Props = {
   goal: number
 }
 
-/** Weekly session goal on Home — a glowing accent dial. */
+/** Weekly session goal on Home — a flat lime gauge. */
 export function GoalRing({ current, goal }: Props) {
   const safeGoal = Math.max(1, goal)
 
@@ -14,7 +14,6 @@ export function GoalRing({ current, goal }: Props) {
       <Ring
         size={120}
         tone="accent"
-        glow
         display
         progress={current / safeGoal}
         label={`${current}/${safeGoal}`}

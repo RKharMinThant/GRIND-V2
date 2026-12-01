@@ -13,8 +13,8 @@ const fmtMinute = (m: number) =>
 /** Heart rate across the day (5-minute buckets). Drag or tap to inspect. */
 export function DayCurve({ points, ariaLabel }: Props) {
   const [hover, setHover] = useState<Point | null>(null)
-  const { line, area, min, max } = useMemo(() => {
-    if (points.length < 2) return { line: '', area: '', min: 0, max: 0 }
+  const { line, min, max } = useMemo(() => {
+    if (points.length < 2) return { line: '', min: 0, max: 0 }
     const lo = Math.min(...points.map((p) => p.bpm))
     const hi = Math.max(...points.map((p) => p.bpm))
     const span = hi - lo || 1
@@ -27,10 +27,7 @@ export function DayCurve({ points, ariaLabel }: Props) {
       d += `${p.minute - prev > 30 ? 'M' : 'L'}${X(p.minute).toFixed(2)},${Y(p.bpm).toFixed(2)}`
       prev = p.minute
     }
-    const first = points[0]
-    const lastP = points[points.length - 1]
-    const fill = `M${X(first.minute)},100 ` + points.map((p) => `L${X(p.minute).toFixed(2)},${Y(p.bpm).toFixed(2)}`).join('') + ` L${X(lastP.minute)},100 Z`
-    return { line: d, area: fill, min: lo, max: hi }
+    return { line: d, min: lo, max: hi }
   }, [points])
 
   if (points.length < 2) return <p className="chart-empty">No heart-rate data yet today.</p>
@@ -65,7 +62,6 @@ export function DayCurve({ points, ariaLabel }: Props) {
         onPointerLeave={() => setHover(null)}
       >
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <path d={area} className="day-curve-area" />
           <path d={line} className="day-curve-line" vectorEffect="non-scaling-stroke" />
         </svg>
         {hover && <span className="day-curve-cursor" style={{ left: `${(hover.minute / 1440) * 100}%` }} />}

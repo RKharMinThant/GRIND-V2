@@ -29,6 +29,7 @@ body {
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
   overflow-x: hidden;
   transition:
     background-color var(--dur-theme) var(--ease-out),
@@ -136,12 +137,12 @@ img {
   letter-spacing: var(--ls-caption);
 }
 
-/* Numbers: rounded, bold, tabular, never uppercase */
+/* Readouts: mono, tabular, never uppercase */
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.1;
   text-transform: none;
 }
@@ -167,22 +168,24 @@ img {
   font-variant-numeric: tabular-nums;
 }
 
-/* Labels are sentence case — secondary text in --muted */
+/* Labels: mono uppercase caption in --muted */
 .label {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
-/* Page titles: Large Title, left-aligned, sits 8px under the top bar (via .page padding) */
+/* Page titles: SF Pro Display, sentence case, left-aligned, sits 8px under the top bar */
 .page-title {
-  font-size: var(--fs-large-title);
-  line-height: var(--lh-large-title);
-  font-weight: var(--fw-large-title);
-  letter-spacing: var(--ls-large-title);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.022em;
   text-align: left;
 }
 
@@ -240,7 +243,6 @@ html.theme-animating .field textarea,
 html.theme-animating .search-input,
 html.theme-animating .btn-ghost,
 html.theme-animating .btn-icon,
-html.theme-animating .user-chip,
 html.theme-animating .theme-icon-btn,
 html.theme-animating .focus-btn,
 html.theme-animating .type-btn,
@@ -255,7 +257,6 @@ html.theme-animating .cal-cell {
     background var(--dur-theme) var(--ease-out),
     color var(--dur-theme) var(--ease-out),
     border-color var(--dur-theme) var(--ease-out),
-    box-shadow var(--dur-theme) var(--ease-out),
     fill var(--dur-theme) var(--ease-out),
     stroke var(--dur-theme) var(--ease-out) !important;
 }
@@ -277,7 +278,6 @@ html.theme-animating .cal-cell {
 .btn,
 .btn-icon,
 .dock-slot,
-.dock-log,
 .chip--button,
 .filter-chip,
 button.list-row,
@@ -287,16 +287,15 @@ a.card,
 button.health-card,
 button.settings-card,
 .segmented button {
-  transition-property: transform, background-color, border-color, color, opacity, box-shadow;
+  transition-property: transform, background-color, border-color, color, opacity;
   transition-duration: var(--dur-press), var(--dur-fast), var(--dur-fast), var(--dur-fast),
-    var(--dur-fast), var(--dur-fast);
+    var(--dur-fast);
   transition-timing-function: var(--ease-out);
 }
 
 .btn:active:not(:disabled),
 .btn-icon:active:not(:disabled),
 .dock-slot:active,
-.dock-log:active,
 .chip--button:active,
 .filter-chip:active,
 button.list-row:active,
@@ -317,12 +316,13 @@ button.settings-card:active,
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
-  font-weight: var(--fw-headline);
-  letter-spacing: var(--ls-headline);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   border-radius: var(--radius);
-  border: none;
+  border: 1px solid transparent;
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
@@ -339,18 +339,21 @@ button.settings-card:active,
 }
 
 .btn-ghost {
-  background: var(--fill);
+  background: transparent;
+  border-color: var(--border-strong);
   color: var(--text);
 }
 
 .btn-ice {
-  background: var(--ice-dim);
-  color: var(--ice);
+  background: transparent;
+  border-color: var(--ice);
+  color: var(--activity-ink);
 }
 
 .btn-danger {
-  background: var(--danger-dim);
-  color: var(--danger);
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -358,11 +361,10 @@ button.settings-card:active,
     filter: brightness(1.06);
   }
   .btn-ghost:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--fill) 70%, var(--text) 8%);
+    background: var(--ghost-hover-bg);
   }
   .btn-danger:hover:not(:disabled) {
-    background: var(--danger);
-    color: #fff;
+    background: var(--danger-dim);
   }
 }
 
@@ -370,10 +372,8 @@ button.settings-card:active,
   min-height: 34px;
   padding: 0 14px;
   border-radius: var(--radius-sm);
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  letter-spacing: var(--ls-subhead);
+  font-size: 0.9375rem;
+  line-height: 1.25;
 }
 
 .btn-lg {
@@ -392,7 +392,8 @@ button.settings-card:active,
   display: inline-grid;
   place-items: center;
   border-radius: var(--radius);
-  background: var(--fill);
+  background: transparent;
+  border: 1px solid var(--border);
   color: var(--muted);
 }
 
@@ -411,11 +412,12 @@ button.settings-card:active,
 }
 
 .field label {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
@@ -425,9 +427,9 @@ button.settings-card:active,
   width: 100%;
   min-height: 44px;
   background: var(--surface-2);
-  border: none;
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 11px 14px;
+  padding: 10px 14px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   outline: none;
@@ -440,10 +442,18 @@ button.settings-card:active,
   color: var(--muted-2);
 }
 
+.field input[type='number'],
+.field input[inputmode='decimal'],
+.field input[inputmode='numeric'] {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+
 .field input:focus,
 .field textarea:focus,
 .field select:focus {
-  outline: 2px solid var(--accent-ink);
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
   outline-offset: 0;
 }
 

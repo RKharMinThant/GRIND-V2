@@ -55,6 +55,14 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }:
   }
 
   const health = pickHealthFields(current)
+  // Headline numbers from the log itself; Fitbit detail follows below
+  const readouts: [string, string][] = isRestLog(current.workout)
+    ? []
+    : ([
+        current.duration ? ['Duration', current.duration] : null,
+        current.calories_kcal != null ? ['Energy', `${current.calories_kcal} kcal`] : null,
+        current.avg_hr != null ? ['Avg HR', `${current.avg_hr} bpm`] : null,
+      ].filter(Boolean) as [string, string][])
 
   return (
     <Sheet
@@ -80,13 +88,24 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }:
         </div>
       )}
       <div className="sheet-title-block">
-        <h2 id="log-detail-title" className="t-title2">
+        <h2 id="log-detail-title" className="sheet-hero-title">
           {current.workout}
         </h2>
-        <p className="t-subhead">
-          {[friendlyDate(current.log_date), current.duration, current.workout_type].filter(Boolean).join(' · ')}
+        <p className="detail-meta">
+          {[friendlyDate(current.log_date), readouts.length > 0 ? null : current.duration, current.workout_type].filter(Boolean).join(' · ')}
         </p>
       </div>
+
+      {readouts.length > 0 && (
+        <dl className="detail-readouts">
+          {readouts.map(([label, value]) => (
+            <div key={label} className="detail-readout">
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {focuses.length > 0 && (
         <div className="sheet-section">
@@ -100,7 +119,7 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }:
               ))}
             </div>
             {focusLabel && current.workout !== focusLabel && (
-              <p className="t-subhead detail-focus-note">{focusLabel}</p>
+              <p className="detail-focus-note">{focusLabel}</p>
             )}
           </div>
         </div>

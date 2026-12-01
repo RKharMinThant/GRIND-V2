@@ -77,7 +77,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   background: var(--accent-dim);
   color: var(--accent-ink);
 }
@@ -88,8 +88,8 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
 .detect-card-copy {
@@ -105,8 +105,9 @@
 
 .detect-card-facts {
   margin-top: 1px;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -126,7 +127,7 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: round;
+  stroke-linecap: square;
 }
 
 /* ── Readiness ─────────────────────────────────────────────────────────────── */
@@ -157,8 +158,8 @@
 /* Zone word is the headline: colour comes from the card's data-tone */
 .readiness-zone {
   color: var(--tone-ink);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 2rem;
+  line-height: 1;
 }
 
 .readiness-line {
@@ -211,9 +212,9 @@
 
 .rec-num small {
   margin-left: 4px;
-  font-family: var(--font);
-  font-size: var(--fs-footnote);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -221,8 +222,9 @@
 .rec-delta {
   display: block;
   margin-top: 4px;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.35;
   color: var(--muted);
 }
 
@@ -237,8 +239,7 @@
 .sleep-bar {
   display: flex;
   gap: 2px;
-  height: 8px;
-  border-radius: 999px;
+  height: 6px;
   overflow: hidden;
   margin-top: 10px;
 }
@@ -263,8 +264,9 @@
   display: flex;
   gap: 12px;
   margin-top: 8px;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
   color: var(--muted);
 }
 
@@ -273,7 +275,6 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   margin-right: 6px;
   vertical-align: 0;
 }
@@ -344,8 +345,7 @@
 .zone-bar {
   display: flex;
   gap: 2px;
-  height: 8px;
-  border-radius: 999px;
+  height: 6px;
   overflow: hidden;
 }
 
@@ -365,7 +365,8 @@
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-size: 10.5px;
   color: var(--muted);
 }
 
@@ -374,7 +375,6 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   margin-right: 6px;
 }
 
@@ -396,7 +396,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--accent-dim);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface-2);
 }
@@ -488,21 +488,24 @@
 }
 
 .chart-readout-value {
-  font-size: var(--fs-title1);
-  line-height: 1.1;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .chart-readout-value small {
   margin-left: 4px;
-  font-family: var(--font);
-  font-size: var(--fs-subhead);
-  font-weight: 400;
+  font-family: var(--font-num);
+  font-size: 11px;
+  font-weight: 500;
   letter-spacing: 0;
   color: var(--muted);
 }
 
 .chart-readout-meta {
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -524,7 +527,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1.5px dashed var(--muted-2);
+  border-top: 1px dashed var(--border-strong);
   pointer-events: none;
   z-index: 1;
 }
@@ -533,8 +536,9 @@
   position: absolute;
   right: 0;
   top: -17px;
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -550,16 +554,11 @@
 
 .step-bar-fill {
   width: 100%;
-  border-radius: 6px 6px 3px 3px;
   background: var(--activity-mid);
   transform-origin: bottom;
   animation: bar-grow 600ms var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 18ms);
   transition: opacity var(--dur-fast) var(--ease-out);
-}
-
-.step-bars-plot.dense .step-bar-fill {
-  border-radius: 3px 3px 1px 1px;
 }
 
 .step-bar.hit .step-bar-fill {
@@ -588,8 +587,9 @@
 .step-bars-axis span {
   flex: 1;
   text-align: center;
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -608,8 +608,8 @@
 .sparkline-line {
   fill: none;
   stroke: var(--tone, var(--accent-ink));
-  stroke-width: 2;
-  stroke-linecap: round;
+  stroke-width: 1.75;
+  stroke-linecap: butt;
   stroke-linejoin: round;
 }
 
@@ -620,7 +620,7 @@
   margin: -3.5px 0 0 -3.5px;
   border-radius: 50%;
   background: var(--tone, var(--accent-ink));
-  box-shadow: 0 0 0 3px var(--surface-2);
+  outline: 3px solid var(--surface-2);
 }
 
 /* Day curve */
@@ -629,7 +629,7 @@
   height: 110px;
   touch-action: pan-y;
   cursor: crosshair;
-  background-image: linear-gradient(to right, var(--separator) 0.5px, transparent 0.5px);
+  background-image: linear-gradient(to right, var(--separator) 1px, transparent 1px);
   background-size: 25% 100%;
 }
 
@@ -637,10 +637,6 @@
   width: 100%;
   height: 100%;
   display: block;
-}
-
-.day-curve-area {
-  fill: color-mix(in srgb, var(--c-heart) 14%, transparent);
 }
 
 .day-curve-line {
@@ -665,8 +661,9 @@
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  font-size: var(--fs-caption);
-  font-weight: 600;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -685,14 +682,17 @@
 }
 
 .hypnogram-lane-label {
-  font-size: var(--fs-caption);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
   color: var(--muted);
 }
 
 .hypnogram-track {
   position: relative;
   height: 16px;
-  border-radius: 4px;
+  border-radius: 2px;
   background: var(--surface-2);
 }
 
@@ -700,7 +700,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-radius: 4px;
+  border-radius: 2px;
   animation: chart-fade 500ms var(--ease-out) both;
 }
 
@@ -722,8 +722,7 @@
 .stacked-bar-track {
   display: flex;
   gap: 2px;
-  height: 10px;
-  border-radius: 999px;
+  height: 6px;
   overflow: hidden;
 }
 
@@ -737,8 +736,9 @@
   flex-wrap: wrap;
   gap: 4px 14px;
   margin-top: 8px;
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
   color: var(--muted);
 }
 
@@ -746,7 +746,6 @@
   display: inline-block;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   margin-right: 6px;
   vertical-align: 0;
   background: var(--tone);

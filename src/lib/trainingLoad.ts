@@ -2,7 +2,7 @@ import type { DailyActivity } from '../health/types'
 import { addDays, toLocalDateString } from './dates'
 import type { LiftHistoryPoint } from './overload'
 import { convertSets, type WeightUnit } from './strength'
-import { volumeOf } from './overload'
+import { latestPerLiftDay, volumeOf } from './overload'
 
 // The server's weekly report uses these same definitions — keep them in step.
 // "This week" = the 7 days ending today. Baseline = average weekly total over the 4 weeks before.
@@ -37,7 +37,7 @@ export const LOAD_STATUS_CHIP: Record<LoadStatus, string> = {
 /** Total lifting volume per local date, in `unit`. */
 export function liftingVolumeByDay(history: LiftHistoryPoint[], unit: WeightUnit): Map<string, number> {
   const byDay = new Map<string, number>()
-  for (const p of history) {
+  for (const p of latestPerLiftDay(history)) {
     const at = new Date(p.recorded_at)
     if (Number.isNaN(at.getTime())) continue
     const from: WeightUnit = p.unit === 'lb' ? 'lb' : 'kg'

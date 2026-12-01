@@ -52,21 +52,21 @@ export function LogCard({ log, photoUrl, onOpen, style, staggerMs }: Props) {
       onClick={() => onOpen(log.id)}
       style={frameStyle}
     >
+      <span className="log-card-date">{friendlyDateShort(log.log_date)}</span>
       {hasPhoto && (
         <span className="log-card-media">
           <img src={photoUrl} alt="" loading="lazy" />
         </span>
       )}
       <span className="log-card-body">
-        <span className="log-card-date t-subhead">{friendlyDateShort(log.log_date)}</span>
-        <span className="log-card-title t-headline">{rest ? 'Rest day' : log.workout}</span>
+        <span className="log-card-title">{rest ? 'Rest day' : log.workout}</span>
         {rest ? (
-          !hasPhoto && <span className="log-card-detail t-footnote">Recovery counts</span>
+          !hasPhoto && <span className="log-card-detail">Recovery counts</span>
         ) : (
           <>
-            {detail && <span className="log-card-detail t-footnote">{detail}</span>}
+            {detail && <span className="log-card-detail">{detail}</span>}
             {extras.length > 0 && (
-              <span className="log-card-extras t-footnote">{extras.join(' · ')}</span>
+              <span className="log-card-extras">{extras.join(' · ')}</span>
             )}
           </>
         )}
@@ -75,7 +75,7 @@ export function LogCard({ log, photoUrl, onOpen, style, staggerMs }: Props) {
         <span className="log-card-side">
           {log.duration && <span className="log-card-duration num">{log.duration}</span>}
           {log.calories_kcal != null && (
-            <span className="log-card-kcal t-footnote">
+            <span className="log-card-kcal">
               <span className="num">{log.calories_kcal}</span> kcal
             </span>
           )}

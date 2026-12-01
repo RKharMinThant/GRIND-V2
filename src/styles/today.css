@@ -1,0 +1,329 @@
+/* ── Today: verdict panel + data-card grid ─────────────────────────────────────
+   The verdict is the first thing under the greeting. Below it a grid of compact
+   cards (2 columns from 360px, 1 below, 4 from 1024px), then a detected workout
+   and the last few sessions. Panels are outlined, never shadowed. */
+
+.today-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.today-page .home-greeting {
+  margin: 0;
+}
+
+.today-page .section-header {
+  margin-top: 0;
+}
+
+/* ── Verdict ───────────────────────────────────────────────────────────────── */
+.verdict {
+  --verdict-ink: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--verdict-ink);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.verdict[data-kind='train-hard'] {
+  --verdict-ink: var(--accent-ink);
+}
+.verdict[data-kind='train'] {
+  --verdict-ink: var(--text);
+}
+.verdict[data-kind='go-easy'] {
+  --verdict-ink: var(--warn-ink);
+}
+.verdict[data-kind='rest'] {
+  --verdict-ink: var(--activity-ink);
+}
+.verdict[data-kind='done'] {
+  --verdict-ink: var(--good-ink);
+}
+
+.verdict-label {
+  margin: 0;
+  color: var(--muted);
+}
+
+.verdict-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--verdict-ink);
+  text-wrap: balance;
+}
+
+.verdict-reason {
+  margin: 0;
+  max-width: 52ch;
+  font-size: var(--fs-callout);
+  line-height: 1.4;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.verdict-factors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.verdict-chip {
+  --chip-ink: var(--muted);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 28px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-num);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.verdict-chip[data-tone='good'] {
+  --chip-ink: var(--good-ink);
+}
+.verdict-chip[data-tone='warn'] {
+  --chip-ink: var(--warn-ink);
+}
+.verdict-chip[data-tone='bad'] {
+  --chip-ink: var(--danger-ink);
+}
+
+.verdict-chip-label {
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  color: var(--muted);
+}
+
+.verdict-chip-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--chip-ink);
+}
+
+.verdict[data-kind] .verdict-chip[data-tone='neutral'] .verdict-chip-value {
+  color: var(--text);
+}
+
+.verdict-next {
+  margin: 4px 0 0;
+  font-family: var(--font-num);
+  font-size: 11px;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.verdict-actions .btn {
+  flex: 1 1 140px;
+}
+
+/* ── Card grid ─────────────────────────────────────────────────────────────── */
+.today-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 360px) {
+  .today-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.today-cell {
+  display: flex;
+  min-width: 0;
+}
+
+.today-cell > .dc {
+  flex: 1;
+}
+
+.tc {
+  min-height: 112px;
+  gap: 6px;
+}
+
+.tc[data-tone='good'] .dc-value {
+  color: var(--good-ink);
+}
+.tc[data-tone='warn'] .dc-value {
+  color: var(--warn-ink);
+}
+.tc[data-tone='accent'] .dc-value {
+  color: var(--accent-ink);
+}
+
+.tc .dc-value {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.tc-empty {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Seven week days, lit when a session is logged */
+.tc-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.tc-day {
+  height: 6px;
+  border-radius: 2px;
+  background: var(--fill);
+}
+
+.tc-day.on {
+  background: var(--accent);
+}
+
+.tc-day.today {
+  outline: 1px solid var(--muted);
+  outline-offset: 1px;
+}
+
+/* Thin gauge under a value (calories, steps) */
+.tc-bar {
+  display: block;
+  height: 4px;
+  margin-top: auto;
+  border-radius: 2px;
+  background: var(--fill);
+  overflow: hidden;
+}
+
+.tc-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.today-detected .detect-card {
+  margin: 0;
+}
+
+/* The facts line wraps instead of pushing the Log button off a narrow screen */
+.today-detected .detect-card-copy {
+  flex: 1 1 0;
+}
+
+.today-detected .detect-card-copy,
+.today-detected .detect-card-facts {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.today-recent .section-header {
+  margin-bottom: 8px;
+}
+
+/* ── Desktop: verdict full width, four-column grid ─────────────────────────── */
+@media (min-width: 1024px) {
+  .today-page {
+    gap: 24px;
+  }
+
+  .today-page .home-greeting {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .verdict {
+    padding: 24px 28px 24px 26px;
+    gap: 10px;
+  }
+
+  .verdict-title {
+    font-size: 56px;
+  }
+
+  .verdict-reason {
+    font-size: var(--fs-headline);
+  }
+
+  .verdict-actions {
+    width: auto;
+  }
+
+  .verdict-actions .btn {
+    flex: none;
+    min-width: 160px;
+  }
+
+  .today-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .tc {
+    min-height: 128px;
+    padding: 16px;
+  }
+
+  /* Recent sessions: separate cards, two across */
+  .today-recent .logs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    background: none;
+    border: 0;
+    overflow: visible;
+  }
+
+  .today-recent .log-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+
+  .today-recent .log-card::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc,
+  .tc-bar > span {
+    transition: none;
+  }
+  .tc:active {
+    transform: none;
+  }
+}

@@ -17,24 +17,19 @@ export function BodyView({ health, stepGoal, distanceUnit = DEFAULT_DISTANCE_UNI
   const status = health.connection?.status
 
   return (
-    <div className="page body-page">
-      <div className="page-header">
-        <div>
-          <div className="page-title">Body</div>
-          {status === 'connected' && (
-            <div className="body-synced t-footnote" aria-live="polite">
-              {health.source === 'demo' ? 'Demo data · ' : ''}
-              {/* The cards keep showing the last data while it refreshes, so say so here */}
-              {health.loading ? 'Updating…' : `Synced ${relativeSync(health.connection?.lastSyncedAt ?? null)}`}
-            </div>
-          )}
-        </div>
-        {status === 'connected' && (
+    <div className="trend-pane body-page">
+      {status === 'connected' && (
+        <div className="body-head">
+          <div className="body-synced" aria-live="polite">
+            {health.source === 'demo' ? 'Demo data · ' : ''}
+            {/* The cards keep showing the last data while it refreshes, so say so here */}
+            {health.loading ? 'Updating…' : `Synced ${relativeSync(health.connection?.lastSyncedAt ?? null)}`}
+          </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => void health.sync()} disabled={health.loading}>
             {health.loading ? 'Syncing…' : 'Sync'}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {!health.connection ? (
         <div className="body-loading">

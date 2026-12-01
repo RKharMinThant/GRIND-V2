@@ -6,6 +6,7 @@ import { MarketingNav } from './MarketingNav'
 import { PhoneHomeFrame, PhoneProgressFrame } from './ProductFrames'
 import { Reveal } from './Reveal'
 import './marketing.css'
+import { Logo } from '../components/brand/Logo'
 
 const PROOF = ['Streaks', 'Lifts', 'Proof', 'Recovery'] as const
 
@@ -196,7 +197,7 @@ export function MarketingPage() {
       <footer className="mkt-footer">
         <div className="mkt-footer-inner">
           <div className="mkt-logo mkt-logo--sm">
-            GRIND<span>.</span>
+            <Logo height={20} />
           </div>
           <p className="mkt-footer-credit">
             Developed by{' '}

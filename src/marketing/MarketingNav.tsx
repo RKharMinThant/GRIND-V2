@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ThemeIconButton } from '../components/ThemeControls'
 import type { ResolvedTheme, ThemePreference } from '../lib/theme'
 import { useScrollProgress } from './useScrollProgress'
+import { Logo } from '../components/brand/Logo'
 
 type Props = {
   resolved: ResolvedTheme
@@ -20,8 +21,8 @@ export function MarketingNav({ resolved, preference, onThemeCycle }: Props) {
         aria-hidden
       />
       <div className="mkt-nav-inner">
-        <a href="#top" className="mkt-logo">
-          GRIND<span>.</span>
+        <a href="#top" className="mkt-logo" aria-label="GRIND home">
+          <Logo height={22} title="" />
         </a>
         <nav className="mkt-nav-links" aria-label="Marketing">
           <a href="#features">Features</a>

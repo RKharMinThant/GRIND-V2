@@ -211,6 +211,29 @@ export type TrackedLiftInput = {
   unit?: 'kg' | 'lb'
 }
 
+/** One lift in a workout template: which tracked lift, and the sets x reps to aim for. */
+export type WorkoutTemplateItem = {
+  lift_id: string
+  sets: number
+  reps: number
+}
+
+/** A named group of tracked lifts. 'auto' templates are learned from history until the user saves them. */
+export type WorkoutTemplate = {
+  id: string
+  user_id: string
+  name: string
+  workout_type: string | null
+  /** Comma-separated focus areas, same format as Log.focus_areas */
+  focus_areas: string | null
+  items: WorkoutTemplateItem[]
+  source: 'user' | 'auto'
+  position: number
+  last_used_at: string | null
+  created_at: string
+  updated_at: string
+}
+
 /** Build a uniform set list from legacy scalars. */
 export function expandUniformSets(sets: number, reps: number, weight: number): LiftSet[] {
   const n = Math.max(0, Math.floor(sets))

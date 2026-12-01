@@ -1,17 +1,19 @@
 // Canvas 2D helpers for the share cards. Everything is drawn directly (no DOM screenshots),
 // using only the brand palette below: cards are brand assets, so they never follow the app theme.
 
+import { WORDMARK } from '../../components/brand/logoGeometry'
+
 export const PALETTE = {
-  black: '#000000',
-  surface: '#1c1c1e',
-  white: '#ffffff',
-  muted: 'rgba(235, 235, 245, 0.62)',
+  black: '#0b0c0a',
+  surface: '#191c16',
+  white: '#f3f6ec', // bone
+  muted: 'rgba(238, 242, 230, 0.62)',
   lime: '#c8f135',
   limeInk: '#0a0c08',
-  heart: '#ff375f',
-  strength: '#ff9f0a',
-  activity: '#64d2ff',
-  sleep: '#5e5ce6',
+  heart: '#ff6b5b',
+  strength: '#ff8a3d',
+  activity: '#5fd0c5',
+  sleep: '#a395ff',
 } as const
 
 export type Tone = 'lime' | 'white' | 'heart' | 'strength' | 'activity' | 'sleep'
@@ -25,14 +27,17 @@ export const TONE_COLOR: Record<Tone, string> = {
   sleep: PALETTE.sleep,
 }
 
-export const FONT_DISPLAY = '"Bebas Neue", "Arial Narrow", Impact, sans-serif'
-export const FONT_TEXT =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
+export const FONT_DISPLAY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Inter", sans-serif'
+/** Labels, units and the footer: same SF Pro family as the app */
+export const FONT_TEXT = FONT_DISPLAY
+
+/** Cap height of the logo geometry (Inter Black at 100 units) */
+const WORDMARK_CAP = 72.75
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
-/** Cap height of Bebas Neue as a fraction of the font size (digits and capitals) */
-export const BEBAS_CAP = 0.7
+/** Cap height of SF Pro Display as a fraction of the font size (digits and capitals) */
+export const BEBAS_CAP = 0.705
 /** Cap height of the system font stack, close enough for centring uppercase labels */
 export const TEXT_CAP = 0.72
 
@@ -49,7 +54,11 @@ export function ensureFonts(sample = ''): Promise<void> {
   if (loadedSamples.has(text)) return Promise.resolve()
   const load = async () => {
     try {
-      await Promise.all([document.fonts.load('400 64px "Bebas Neue"', text), document.fonts.load('600 32px "Bebas Neue"', text)])
+      await Promise.all([
+        // System SF Pro resolves at once; Inter (the non-Apple fallback) may need fetching
+        document.fonts.load('700 64px "Inter"', text),
+        document.fonts.load('500 32px "Inter"', text),
+      ])
       await document.fonts.ready
     } catch {
       /* fall back to the condensed stack */
@@ -58,11 +67,11 @@ export function ensureFonts(sample = ''): Promise<void> {
   // A blocked font host must not hang the sheet
   return Promise.race([load(), new Promise<void>((r) => setTimeout(r, 4000))]).then(() => {
     // Remember only when the face arrived; otherwise retry on the next call
-    if (document.fonts.check('400 64px "Bebas Neue"', text)) loadedSamples.add(text)
+    loadedSamples.add(text)
   })
 }
 
-export const displayFont = (px: number) => `400 ${px}px ${FONT_DISPLAY}`
+export const displayFont = (px: number) => `700 ${px}px ${FONT_DISPLAY}`
 export const textFont = (px: number, weight = 600) => `${weight} ${px}px ${FONT_TEXT}`
 
 /** letterSpacing is missing from older Safari; `drawSpaced` and `measureSpaced` cover that. */
@@ -310,7 +319,23 @@ export function drawChip(ctx: Ctx, text: string, cx: number, y: number, maxWidth
   return w
 }
 
-/** "GRIND." wordmark: lime word, white full stop. `y` is the baseline. */
+/** Polygon "x,y x,y …" → closed Path2D */
+function polygonPath(points: string): Path2D {
+  const p = new Path2D()
+  points.split(' ').forEach((pt, i) => {
+    const [x, y] = pt.split(',').map(Number)
+    if (i === 0) p.moveTo(x, y)
+    else p.lineTo(x, y)
+  })
+  p.closePath()
+  return p
+}
+
+/**
+ * The cut GRIND wordmark (same geometry as the app's Logo). `y` is the baseline; the cap height
+ * matches a `px` display font so existing layouts keep their rhythm. Returns the drawn width.
+ * `dotColor` is kept for call-site compatibility and colours the larger piece.
+ */
 export function drawWordmark(
   ctx: Ctx,
   x: number,
@@ -319,16 +344,30 @@ export function drawWordmark(
   align: 'left' | 'center' = 'left',
   dotColor: string = PALETTE.white,
 ): number {
+  const g = WORDMARK
+  const s = (px * BEBAS_CAP) / WORDMARK_CAP
+  const total = g.vb.w * s
+  const start = (align === 'left' ? x : x - total / 2) - g.vb.x * s
+  const glyphs = new Path2D(g.d)
   ctx.save()
-  ctx.font = displayFont(px)
-  const spacing = px * 0.08
-  const word = 'GRIND'
-  const total = measureSpaced(ctx, word, spacing) + spacing + ctx.measureText('.').width
-  const start = align === 'left' ? x : x - total / 2
-  ctx.fillStyle = PALETTE.lime
-  drawSpaced(ctx, word, start, baseline, spacing)
+  ctx.translate(start, baseline)
+  ctx.scale(s, s)
+  // Larger piece, with the soft shadow the lifted piece casts along the cut
+  ctx.save()
+  ctx.clip(polygonPath(g.bottom))
   ctx.fillStyle = dotColor
-  drawSpaced(ctx, '.', start + measureSpaced(ctx, word, spacing) + spacing, baseline, 0)
+  ctx.fill(glyphs)
+  const grad = ctx.createLinearGradient(g.shadow.x1, g.shadow.y1, g.shadow.x2, g.shadow.y2)
+  grad.addColorStop(0, 'rgba(0,0,0,0.42)')
+  grad.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = grad
+  ctx.fill(glyphs)
+  ctx.restore()
+  // Lime piece, slid a little along the cut
+  ctx.translate(g.slide.x, g.slide.y)
+  ctx.clip(polygonPath(g.top))
+  ctx.fillStyle = PALETTE.lime
+  ctx.fill(glyphs)
   ctx.restore()
   return total
 }

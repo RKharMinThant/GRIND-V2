@@ -1,19 +1,15 @@
-/* ── Progress screen ───────────────────────────────────────────────────────────
-   Apple Fitness: Large Title, Title3 section headers over cards / inset lists,
-   restrained colour (lime for brand, strength orange for lifting, activity blue
-   for cardio). Classes below the "Lift progress detail sheet" marker belong to
-   LiftProgressSheet, not this screen. */
-
-.progress-page .page-header {
-  margin-bottom: 0;
-}
+/* ── Progress (a Trends segment) ───────────────────────────────────────────────
+   Mono section headers over outlined panels; lime for training, strength orange
+   for lifting, activity teal for cardio. The Lifts rules (muscle-*, lift-trend,
+   progress-empty) style LiftBoard on Train; classes below the "Lift progress detail
+   sheet" marker belong to LiftProgressSheet. */
 
 /* Small tinted icon badge used on list rows */
 .icon-badge {
   flex: none;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   color: var(--muted);
@@ -36,65 +32,11 @@
 }
 
 .unit {
-  font-family: var(--font);
-  font-weight: 400;
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-weight: 500;
+  font-size: 11px;
   letter-spacing: 0;
   color: var(--muted);
-}
-
-/* Footnote under a group */
-.progress-note {
-  margin: 8px 16px 0;
-  color: var(--muted);
-}
-
-.progress-note--solo {
-  margin: 0 16px;
-}
-
-/* ── Last 4 weeks ──────────────────────────────────────────────────────────── */
-.week-bars {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.week-bar-col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.week-bar-count {
-  font-size: var(--fs-callout);
-  line-height: var(--lh-callout);
-  color: var(--text);
-}
-
-.week-bar-track {
-  width: 14px;
-  height: 88px;
-  border-radius: 7px;
-  background: var(--fill);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-
-.week-bar-fill {
-  width: 100%;
-  border-radius: 7px;
-  background: var(--ring-accent);
-  transition: height var(--dur-sheet) var(--ease-out);
-}
-
-.week-bar-label {
-  color: var(--muted);
-  text-align: center;
-  white-space: nowrap;
 }
 
 /* ── Training load ─────────────────────────────────────────────────────────── */
@@ -120,6 +62,8 @@
 }
 
 .load-vs {
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -132,15 +76,16 @@
 }
 
 .load-value {
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
+  font-size: var(--fs-callout);
+  line-height: var(--lh-callout);
   white-space: nowrap;
 }
 
 .load-row .load-chip {
   padding: 2px 8px;
-  font-size: var(--fs-caption);
-  line-height: var(--lh-caption);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  line-height: 1.3;
   background: var(--fill);
   color: var(--muted);
 }
@@ -176,6 +121,8 @@
 }
 
 .pr-kind {
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -188,20 +135,23 @@
 }
 
 .pr-value {
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
+  font-size: var(--fs-callout);
+  line-height: var(--lh-callout);
 }
 
 .pr-date {
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
 /* ── Lifts ─────────────────────────────────────────────────────────────────── */
 .lifts-header .lifts-count {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-  font-weight: 400;
-  letter-spacing: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -221,7 +171,7 @@
 .progress-empty-icon {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   display: grid;
   place-items: center;
   margin-bottom: 16px;
@@ -252,10 +202,6 @@
 
 .section-header--group {
   margin: 16px 0 8px;
-  font-size: var(--fs-headline);
-  line-height: var(--lh-headline);
-  font-weight: var(--fw-headline);
-  letter-spacing: var(--ls-headline);
 }
 
 .section-header--group h3 {
@@ -292,12 +238,16 @@
 }
 
 .muscle-lift-nums {
+  font-family: var(--font-num);
+  font-size: 11.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .muscle-lift-updated {
-  color: var(--muted);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  color: var(--muted-2);
 }
 
 .lift-trend {
@@ -314,8 +264,8 @@
 }
 
 .lift-trend-label {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
+  font-size: 11px;
+  line-height: 1.3;
 }
 
 .lift-trend.status-up {
@@ -327,18 +277,20 @@
 }
 
 .section-meta {
-  font-size: var(--fs-footnote);
+  font-family: var(--font-num);
+  font-size: 11px;
   color: var(--muted);
 }
 
 /* Lift progress detail sheet */
 .lift-progress-kicker {
   margin: 0 0 2px;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
 }
 
 .lift-delta-banner {
@@ -347,51 +299,45 @@
   gap: 12px;
   padding: 14px 16px;
   margin-bottom: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 
 .lift-delta-banner.status-up {
   background: var(--accent-dim);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
 .lift-delta-banner.status-down {
   background: var(--danger-dim);
-  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
 }
 
 .lift-delta-arrow {
   font-size: 1.6rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   width: 1.4rem;
   text-align: center;
 }
 
 .lift-delta-banner.status-up .lift-delta-arrow {
-  color: var(--accent-ink, var(--accent));
-}
-
-[data-theme='dark'] .lift-delta-banner.status-up .lift-delta-arrow {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .lift-delta-banner.status-down .lift-delta-arrow {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .lift-delta-label {
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 
 .lift-delta-sub {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--muted-2);
+  font-family: var(--font-num);
+  font-size: 11px;
+  color: var(--muted);
   margin-top: 2px;
 }
 
@@ -404,8 +350,7 @@
 
 .lift-compare-card {
   padding: 12px 12px 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--surface-2);
 }
 
@@ -414,11 +359,12 @@
 }
 
 .lift-compare-label {
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: var(--ls-label);
   text-transform: uppercase;
-  color: var(--muted-2);
+  color: var(--muted);
   margin-bottom: 6px;
 }
 
@@ -433,9 +379,9 @@
 
 .lift-compare-meta {
   margin-top: 6px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--muted-2);
+  font-family: var(--font-num);
+  font-size: 10.5px;
+  color: var(--muted);
 }
 
 .lift-chart-block {
@@ -449,8 +395,7 @@
   min-height: 120px;
   padding: 12px 8px 8px;
   margin-top: 8px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--surface-2);
   overflow-x: auto;
 }
@@ -476,78 +421,48 @@
   width: 70%;
   max-width: 22px;
   min-height: 4px;
-  border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(180deg, var(--accent), #9fc412);
+  background: var(--accent);
   transition: height 280ms var(--ease-out);
 }
 
 .lift-chart-vol {
   font-family: var(--font-num);
-  font-size: 0.65rem;
-  font-weight: 600;
+  font-size: 10.5px;
+  font-weight: 500;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .lift-chart-date {
-  font-size: 0.58rem;
-  font-weight: 600;
-  color: var(--muted-2);
+  font-family: var(--font-num);
+  font-size: 10px;
+  color: var(--muted);
   white-space: nowrap;
 }
 
+/* ── Lifts (LiftBoard on Train): each exercise is its own card on desktop ───── */
+.progress-col {
+  min-width: 0;
+}
 
-/* ── Desktop: weekly load on the left, the lifts as a card grid on the right ─ */
 @media (min-width: 1024px) {
-  .progress-page .page-header {
-    margin-bottom: 8px;
-  }
-
-  .progress-layout {
-    display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
-    gap: 0 32px;
-    align-items: start;
-  }
-
-  .progress-col {
-    min-width: 0;
-  }
-
-  .progress-col--load {
-    position: sticky;
-    top: 24px;
-    max-height: calc(100dvh - 48px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* room for the focus ring inside the scroll box */
-    padding: 3px;
-    margin: -3px;
-  }
-
-  .progress-col--load .section-header:first-child,
   .progress-col--lifts .section-header:first-child {
     margin-top: 16px;
   }
 
-  .week-bar-track {
-    height: 104px;
-  }
-
-  /* Each exercise is its own card; as many as fit across */
   .progress-col--lifts .list-group {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 8px 12px;
     background: none;
-    box-shadow: none;
+    border: 0;
     overflow: visible;
   }
 
   .progress-col--lifts .muscle-lift-row {
     background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
   }
 
   .progress-col--lifts .muscle-lift-row::after {
@@ -557,11 +472,5 @@
   .progress-col--lifts .progress-empty {
     align-items: flex-start;
     text-align: left;
-  }
-}
-
-@media (min-width: 1360px) {
-  .progress-layout {
-    grid-template-columns: 400px minmax(0, 1fr);
   }
 }

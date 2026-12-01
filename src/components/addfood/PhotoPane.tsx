@@ -226,11 +226,11 @@ export function PhotoPane({ visible, onAdd, onManual, onOpenSettings, onStatus, 
       {noKey ? (
         <div className="meal-pick-empty meal-nokey">
           <p className="t-headline">Add your Gemini key to scan photos</p>
-          <p className="t-subhead">Photo scans use your own free Google Gemini API key. It takes a minute to set up in Settings.</p>
+          <p className="t-subhead">Photo scans use your own free Google Gemini API key. It takes a minute to set up in Me.</p>
           <div className="meal-pick-actions">
             {onOpenSettings && (
               <button type="button" className="btn btn-primary" onClick={onOpenSettings}>
-                Open Settings
+                Open Me
               </button>
             )}
             <button type="button" className="btn btn-ghost" onClick={onManual}>
@@ -317,7 +317,7 @@ export function PhotoPane({ visible, onAdd, onManual, onOpenSettings, onStatus, 
               <p>{scanFail.message}</p>
               {scanFail.code && OFFER_SETTINGS.includes(scanFail.code) && onOpenSettings && (
                 <button type="button" className="btn btn-primary btn-sm" onClick={onOpenSettings}>
-                  Open Settings
+                  Open Me
                 </button>
               )}
               {scanFail.code && OFFER_BY_HAND.includes(scanFail.code) && (
