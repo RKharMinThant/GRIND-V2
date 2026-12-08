@@ -60,8 +60,7 @@
 
 .month-group-count {
   font-family: var(--font-num);
-  font-size: 11px;
-  letter-spacing: var(--ls-label);
+  font-size: var(--fs-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -111,8 +110,7 @@
 
 .train-page .lifts-header .lifts-count {
   font-family: var(--font-num);
-  font-size: 11px;
-  letter-spacing: var(--ls-label);
+  font-size: var(--fs-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -163,7 +161,7 @@
 
 .train-page .muscle-lift-nums {
   font-family: var(--font-num);
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -174,9 +172,8 @@
 
 .train-page .muscle-lift-updated {
   font-family: var(--font-num);
-  font-size: 10.5px;
+  font-size: var(--fs-footnote);
   line-height: 1.4;
-  letter-spacing: 0.02em;
   color: var(--muted);
 }
 
@@ -264,7 +261,7 @@
     margin-top: 24px;
   }
 
-  /* Entries as separate outlined panels, two across when the column allows */
+  /* Entries as separate panels, two across when the column allows */
   .history-main .list-group.logs-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -276,7 +273,6 @@
 
   .history-main .log-card {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
 
@@ -284,7 +280,7 @@
     display: none;
   }
 
-  /* Lifts: each exercise as an outlined panel, as many as fit across */
+  /* Lifts: each exercise as a panel, as many as fit across */
   .train-page .progress-col--lifts .list-group {
     background: none;
     border: none;
@@ -293,7 +289,6 @@
 
   .train-page .progress-col--lifts .muscle-lift-row {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
 }

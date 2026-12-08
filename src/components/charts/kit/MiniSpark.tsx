@@ -22,7 +22,7 @@ type Props = { values: (number | null)[]; bars?: boolean; muted?: boolean; heigh
 const W = 100
 const H = 32
 
-/** Tiny stretchy chart for cards: square-ended bars or a 2px line with a ringed end dot */
+/** Tiny stretchy chart for cards: rounded bars or a 2px line with an end dot */
 export function MiniSpark({ values, bars = false, muted = false, height = 36 }: Props) {
   const nums = values.filter((v): v is number => v != null)
   const lo = bars ? 0 : Math.min(...nums)
@@ -41,7 +41,7 @@ export function MiniSpark({ values, bars = false, muted = false, height = 36 }: 
     const bw = Math.max(1, slot - 1.5)
     body = values.map((v, i) =>
       v == null || v <= 0 ? null : (
-        <rect key={i} x={i * slot + (slot - bw) / 2} y={y(v)} width={bw} height={H - y(v)} className={i === last ? 'ms-bar ms-bar--last' : 'ms-bar'} />
+        <rect key={i} x={i * slot + (slot - bw) / 2} y={y(v)} width={bw} height={H - y(v)} rx={1.2} className={i === last ? 'ms-bar ms-bar--last' : 'ms-bar'} />
       ),
     )
   } else {

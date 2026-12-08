@@ -32,6 +32,7 @@ export function HeartSection({ health }: { health: HealthState }) {
   return (
     <SectionFrame
       title="Heart"
+      tone="heart"
       loading={loading}
       error={error}
       empty={empty}

@@ -4,9 +4,8 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 0;
   padding: 2px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--fill);
+  border-radius: var(--radius-sm);
   margin-bottom: 12px;
 }
 
@@ -26,16 +25,16 @@
 }
 
 .theme-seg button.active {
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  background: var(--seg-thumb);
+  color: var(--text);
+  font-weight: 600;
 }
 
 .theme-icon-btn {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-sm);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--fill);
   color: var(--muted);
   display: grid;
   place-items: center;
@@ -44,7 +43,6 @@
 
 .theme-icon-btn:hover {
   color: var(--text);
-  border-color: var(--border-strong);
 }
 
 .theme-icon-btn svg {
@@ -83,9 +81,8 @@
   flex-shrink: 0;
   min-height: 32px;
   padding: 4px 14px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
   color: var(--muted);
   font-family: var(--font);
   font-size: var(--fs-footnote);
@@ -96,15 +93,14 @@
 
 .filter-chip.active {
   background: var(--accent-dim);
-  border-color: transparent;
   color: var(--accent-ink);
 }
 
 .search-input {
   width: 100%;
   min-height: 44px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--fill);
+  border: none;
   border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin-bottom: 12px;
@@ -123,7 +119,7 @@
   outline-offset: 0;
 }
 
-/* ── Toast — outlined readout, drops in from the top ───────────────────────── */
+/* ── Toast — capsule material, drops in from the top ───────────────────────── */
 .toast {
   position: fixed;
   top: calc(var(--safe-top) + 8px);
@@ -131,15 +127,17 @@
   z-index: 200;
   max-width: min(90vw, 360px);
   padding: 10px 16px;
-  border-radius: var(--radius);
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--material-bar);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 0.5px var(--separator);
   color: var(--text);
-  font-family: var(--font-num);
-  font-size: 12px;
-  line-height: 1.35;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
   font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   text-align: center;
   opacity: 0;
   transform: translate(-50%, -16px);
@@ -156,7 +154,6 @@
 
 .toast.error {
   color: var(--danger-ink);
-  border-color: var(--danger);
 }
 
 /* ── Spinner / boot ────────────────────────────────────────────────────────── */
@@ -525,8 +522,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: var(--fill);
+  border: none;
   border-radius: var(--radius-sm);
   padding: 2px 12px 2px 4px;
 }

@@ -19,6 +19,7 @@ export function SleepSection({ health }: { health: HealthState }) {
   return (
     <SectionFrame
       title="Sleep"
+      tone="sleep"
       loading={loading}
       error={error}
       empty={!nights.length}

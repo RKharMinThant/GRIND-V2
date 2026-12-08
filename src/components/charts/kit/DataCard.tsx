@@ -2,6 +2,7 @@ import type { Metric } from '../../../lib/metrics/types'
 import { DeltaLine } from './DeltaLine'
 import { describeDelta } from './format'
 import { MiniSpark, sparkValues } from './MiniSpark'
+import { groupIconPath, metricTint } from './palette'
 
 type Props = {
   metric: Metric
@@ -31,9 +32,20 @@ function DataCardBase({ metric, onOpen, locale, className }: Props) {
       type="button"
       className={`dc${empty ? ' dc--empty' : ''}${className ? ` ${className}` : ''}`}
       aria-label={label}
+      style={metricTint(metric)}
       onClick={() => onOpen?.(metric)}
     >
-      <span className="dc-title">{metric.title}</span>
+      <span className="dc-head">
+        <span className="dc-title">
+          <svg viewBox="0 0 24 24" className="dc-icon" aria-hidden>
+            <path d={groupIconPath(metric.group)} />
+          </svg>
+          {metric.title}
+        </span>
+        <svg viewBox="0 0 8 14" className="dc-chev" aria-hidden>
+          <path d="M1 1l6 6-6 6" />
+        </svg>
+      </span>
       {empty ? (
         <>
           <span className="dc-value dc-value--empty">—</span>

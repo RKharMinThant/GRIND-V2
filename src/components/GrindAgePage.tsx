@@ -252,7 +252,7 @@ function Hero({
           tone={tone}
           label={result.grindAge.toFixed(1)}
           sublabel={gapSublabel(gap)}
-          eyebrow="GRIND AGE"
+          eyebrow="GRIND Age"
           countUp
           decimals={1}
           ariaLabel={`GRIND Age ${result.grindAge.toFixed(1)}. ${ageGapLabel(result)}.`}

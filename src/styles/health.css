@@ -88,8 +88,8 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .detect-card-copy {
@@ -105,8 +105,7 @@
 
 .detect-card-facts {
   margin-top: 1px;
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -395,9 +394,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 12px 16px;
+  border-radius: var(--radius-lg);
   background: var(--surface-2);
 }
 
@@ -413,12 +411,12 @@
   gap: 10px;
   padding: 10px 12px;
   text-align: left;
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--text);
-  font-size: 0.82rem;
-  transition: border-color 160ms var(--ease-out);
+  font-size: var(--fs-subhead);
+  transition: background-color 160ms var(--ease-out);
 }
 
 .fitbit-pick-row span {
@@ -429,8 +427,8 @@
 
 .fitbit-pick-row em {
   font-style: normal;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--fs-footnote);
+  font-weight: 600;
   color: var(--muted-2);
 }
 
@@ -439,7 +437,7 @@
 }
 
 .fitbit-pick-row:hover:not(:disabled) {
-  border-color: var(--accent);
+  background: var(--fill);
 }
 
 .fitbit-pick-row:disabled {
@@ -488,24 +486,24 @@
 }
 
 .chart-readout-value {
-  font-family: var(--font-display);
-  font-size: 2rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-title1);
   font-weight: 700;
   line-height: 1;
 }
 
 .chart-readout-value small {
   margin-left: 4px;
-  font-family: var(--font-num);
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
 }
 
 .chart-readout-meta {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   color: var(--muted);
 }
 
@@ -527,7 +525,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--border-strong);
+  border-top: 0.5px dashed var(--muted-2);
   pointer-events: none;
   z-index: 1;
 }
@@ -536,9 +534,9 @@
   position: absolute;
   right: 0;
   top: -17px;
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  font-weight: 500;
+  font-family: var(--font);
+  font-size: var(--fs-caption);
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -608,8 +606,8 @@
 .sparkline-line {
   fill: none;
   stroke: var(--tone, var(--accent-ink));
-  stroke-width: 1.75;
-  stroke-linecap: butt;
+  stroke-width: 2.25;
+  stroke-linecap: round;
   stroke-linejoin: round;
 }
 
@@ -629,8 +627,6 @@
   height: 110px;
   touch-action: pan-y;
   cursor: crosshair;
-  background-image: linear-gradient(to right, var(--separator) 1px, transparent 1px);
-  background-size: 25% 100%;
 }
 
 .day-curve-plot svg {
@@ -642,8 +638,9 @@
 .day-curve-line {
   fill: none;
   stroke: var(--c-heart);
-  stroke-width: 1.75;
+  stroke-width: 2.25;
   stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .day-curve-cursor {

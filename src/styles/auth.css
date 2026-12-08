@@ -21,7 +21,7 @@
   justify-content: space-between;
   gap: 32px;
   background: var(--bg-elevated);
-  border-right: 1px solid var(--border);
+  box-shadow: 0.5px 0 0 var(--separator);
   min-height: 100dvh;
 }
 
@@ -92,9 +92,9 @@
 }
 
 .auth-proof-chips li {
-  padding: 3px 9px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  background: var(--fill);
+  border-radius: var(--radius-pill);
   color: var(--muted);
   font-family: var(--font);
   font-size: var(--fs-footnote);
@@ -327,9 +327,8 @@
 /* Error / success notes (also used inside sheets) */
 .auth-error {
   background: var(--danger-dim);
-  border: 1px solid var(--danger);
   color: var(--danger-ink);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   padding: 10px 14px;
   font-size: var(--fs-footnote);
   line-height: var(--lh-footnote);
@@ -348,8 +347,8 @@
   width: 100%;
   margin: 0 auto 16px;
   padding: 10px 14px;
-  border: 1px solid var(--warn);
-  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+  border-radius: var(--radius);
   color: var(--warn-ink);
   font-size: var(--fs-footnote);
   line-height: var(--lh-footnote);
@@ -409,7 +408,6 @@
   margin: 0 0 20px;
   padding: 14px 16px 14px 36px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   color: var(--muted);
   font-size: var(--fs-subhead);

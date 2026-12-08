@@ -1,6 +1,6 @@
 /* ── Instrument layer ──────────────────────────────────────────────────────────
-   Phosphor hero pieces: a flat outlined panel, a condensed display numeral and
-   machined (butt-capped) arc gauges. No wash, grain or glow. Opt-in classes. */
+   Hero pieces: Activity-style rings (thick, round-capped, dim track of the same
+   hue), rounded display numerals and arc gauges. No wash, grain or glow. */
 
 /* ── Tone → --tone / --tone-ink ────────────────────────────────────────────────
    --tone fills; --tone-ink is for text. Scoped to the instrument
@@ -98,7 +98,8 @@
 }
 
 .arc-gauge__track {
-  stroke: var(--border);
+  stroke: color-mix(in srgb, var(--tone) 22%, transparent);
+  stroke-linecap: round;
 }
 
 
@@ -150,4 +151,48 @@
 
 .arc-gauge__sub {
   color: var(--muted);
+}
+
+/* ── Ring (<Ring>): Apple Activity style ───────────────────────────────────────
+   SVG circles: a dim track of the ring's own hue and a round-capped arc driven
+   by --ring-p (0..1) and --ring-end (0..2, a second lap overlaps the first). */
+.ring {
+  --ring-t: var(--ring-w);
+}
+
+.ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ring-track,
+.ring-arc {
+  position: static;
+  inset: auto;
+  -webkit-mask: none;
+  mask: none;
+  border-radius: 0;
+  fill: none;
+}
+
+.ring-track {
+  background: none;
+  stroke: color-mix(in srgb, var(--ring-color) 22%, transparent);
+}
+
+.ring-arc {
+  background: none;
+  stroke: var(--ring-color);
+  stroke-linecap: round;
+  stroke-dasharray: calc(var(--ring-p) * 100) 100;
+}
+
+/* Second lap: only the part past a full turn, drawn over the first */
+.ring-arc--lap {
+  stroke-dasharray: calc((var(--ring-end) - 1) * 100) 100;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.35));
 }

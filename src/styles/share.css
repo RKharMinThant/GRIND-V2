@@ -13,7 +13,6 @@
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--surface-2);
-  border: 1px solid var(--border);
 }
 
 .share-preview[data-sticker='true'] {
@@ -107,11 +106,11 @@
   min-height: 30px;
   padding: 0 14px;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-text);
-  font-family: var(--font-display);
-  font-size: 0.9375rem;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
   font-weight: 600;
 }
 

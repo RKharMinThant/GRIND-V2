@@ -1,6 +1,4 @@
-/* ── Calendar — Phosphor month grid ───────────────────────────────────────────
-   Mono weekday labels, hairline-separated cells, logged days in lime-dim with
-   an --accent-ink number, today outlined in --accent. */
+/* ── Calendar — iOS Calendar / Fitness style month grid ───────────────────── */
 .cal-card {
   padding: 12px;
 }
@@ -23,7 +21,7 @@
   font-size: var(--fs-title2);
   line-height: var(--lh-title2);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-title2);
 }
 
 .cal-nav .btn-icon {
@@ -37,45 +35,39 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
-  stroke-linecap: butt;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* Grid lines: the container shows --separator through 1px gaps */
+/* Plain day numbers like iOS Calendar: no grid lines */
 .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
-  background: var(--separator);
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  row-gap: 4px;
 }
 
 .cal-dow {
   padding: 6px 0;
   text-align: center;
-  background: var(--surface);
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0;
+  font-weight: 600;
   color: var(--muted);
 }
 
 .cal-cell {
   position: relative;
-  min-height: 46px;
+  min-height: 48px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 3px;
-  padding: 6px 0 0;
-  background: var(--surface);
+  gap: 2px;
+  padding: 4px 0 0;
+  background: none;
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius);
   color: var(--text);
 }
 
@@ -84,35 +76,37 @@
 }
 
 .cal-day {
-  display: block;
-  font-size: var(--fs-subhead);
-  line-height: 1.2;
-  font-weight: 500;
-  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: var(--fs-body);
+  line-height: 1;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 .cal-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
   background: transparent;
 }
 
-/* Logged day: lime-dim fill, ink number */
-.cal-cell--session {
-  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
-}
-
+/* Logged day: lime filled circle behind the number */
 .cal-cell--session .cal-day {
-  color: var(--accent-ink);
-  font-weight: 700;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
 }
 
 .cal-cell--session .cal-dot {
-  background: var(--accent-ink);
+  display: none;
 }
 
-/* Rest day: quiet number and a muted tick */
+/* Rest day: quiet number and a small gray dot */
 .cal-cell--rest .cal-day {
   color: var(--muted);
 }
@@ -121,25 +115,28 @@
   background: var(--muted-2);
 }
 
-.cal-cell.selected {
-  background: color-mix(in srgb, var(--text) 9%, var(--surface));
-}
-
-.cal-cell.selected.cal-cell--session {
-  background: color-mix(in srgb, var(--accent) 28%, var(--surface));
-}
-
-.cal-cell.selected .cal-day {
+/* Today: number in the tint colour */
+.cal-cell.today .cal-day {
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
-/* Today: outlined in lime (inset so the grid lines stay intact) */
-.cal-cell.today::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--accent);
-  pointer-events: none;
+.cal-cell.today.cal-cell--session .cal-day {
+  color: var(--accent-text);
+}
+
+.cal-cell.today.cal-cell--session .cal-day {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent);
+}
+
+.cal-cell.selected .cal-day {
+  background: var(--fill);
+  font-weight: 700;
+}
+
+.cal-cell.selected.cal-cell--session .cal-day {
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent-ink);
 }
 
 .cal-cell:focus-visible {
@@ -212,13 +209,12 @@
 }
 
 .cal-day-item-title {
-  font-size: var(--fs-callout);
-  font-weight: 500;
+  font-size: var(--fs-body);
+  font-weight: 400;
 }
 
 .cal-day-item-meta {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   line-height: 1.4;
   color: var(--muted);
 }

@@ -1,6 +1,6 @@
 /* ── Body (a Trends segment) ───────────────────────────────────────────────────
-   A slim sync row, then Activity / Heart / Sleep / Night vitals, each a mono
-   section header above a panel. Trends owns the title and the segmented control. */
+   A slim sync row, then Activity / Heart / Sleep / Night vitals, each a Health-style
+   category: coloured title above a borderless card. Trends owns the title and the segmented control. */
 .body-head {
   display: flex;
   align-items: center;
@@ -30,13 +30,32 @@
 }
 
 .body-section-note {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.3;
-  letter-spacing: 0.02em;
-  text-transform: none;
+  letter-spacing: 0;
   color: var(--muted);
 }
+
+/* Category colour: section title takes the metric ink, with a dot */
+.body-section[data-tone] .section-header h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tone-ink);
+}
+.body-section[data-tone] .section-header h2::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tone-ink);
+}
+.body-section[data-tone='activity'] { --tone-ink: var(--activity-ink); }
+.body-section[data-tone='heart'] { --tone-ink: var(--heart-ink); }
+.body-section[data-tone='sleep'] { --tone-ink: var(--sleep-ink); }
+.body-section[data-tone='vitals'] { --tone-ink: var(--accent-ink); }
 
 .body-section-error {
   display: flex;
@@ -102,8 +121,8 @@
 }
 
 .body-stat-value {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-title2);
   font-weight: 700;
   line-height: 1.05;
   white-space: nowrap;
@@ -112,9 +131,9 @@
 .body-stat-value small,
 .body-tile-value small {
   margin-left: 3px;
-  font-family: var(--font-num);
-  font-size: 11px;
-  font-weight: 500;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
 }
@@ -140,9 +159,9 @@
 .body-block-title {
   margin-bottom: 8px;
   font-family: var(--font);
-  font-size: var(--fs-footnote);
+  font-size: var(--fs-subhead);
   line-height: 1.3;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--text);
 }
@@ -171,8 +190,8 @@
 }
 
 .body-tile-value {
-  font-family: var(--font-display);
-  font-size: 2rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-title1);
   font-weight: 700;
   line-height: 1;
 }
@@ -202,7 +221,7 @@
 .sleep-night-bar {
   width: 100%;
   min-height: 3px;
-  border-radius: 2px;
+  border-radius: 3px 3px 0 0;
   background: color-mix(in srgb, var(--c-sleep) 38%, transparent);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
@@ -227,8 +246,7 @@
 }
 
 .vitals-note {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -256,7 +274,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--accent-dim);
 }
 
@@ -266,8 +284,8 @@
   fill: none;
   stroke: var(--accent-ink);
   stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .body-foot {

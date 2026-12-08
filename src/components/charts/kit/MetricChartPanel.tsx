@@ -1,7 +1,8 @@
 import type { Metric, RangeId } from '../../../lib/metrics/types'
 import { DeltaLine } from './DeltaLine'
-import { describeDelta } from './format'
+import { describeDelta, formatBucketDate } from './format'
 import { RangeControl } from './RangeControl'
+import { metricTint } from './palette'
 import { TimeChart } from './TimeChart'
 
 type Props = {
@@ -21,19 +22,22 @@ export function MetricChartPanel({ metric, range, onRange, ranges, height = 240,
   const d = metric.delta ? describeDelta(metric.delta, metric.unit, locale) : null
   const kind = metric.kind === 'line' ? 'line' : metric.kind === 'stacked-bar' ? 'stacked-bar' : 'bar'
   const hasData = metric.series.some((s) => s.points.some((p) => p.value != null))
+  const dates = metric.series.flatMap((s) => s.points.map((p) => p.date)).sort()
+  const span = dates.length ? `${formatBucketDate(dates[0], metric.bucket, locale)} – ${formatBucketDate(dates[dates.length - 1], metric.bucket, locale)}` : ''
   return (
-    <section className={`card mcp${className ? ` ${className}` : ''}`} aria-label={metric.title}>
+    <section className={`card mcp${className ? ` ${className}` : ''}`} aria-label={metric.title} style={metricTint(metric)}>
+      <RangeControl value={range} onChange={onRange} ranges={ranges} className="segmented--full" />
+
       <header className="mcp-head">
         <div className="mcp-title">{metric.title}</div>
         <div className="mcp-value">
           {metric.value ?? '—'}
           {metric.value != null && metric.unit && <span className="dc-unit">{metric.unit}</span>}
         </div>
+        {span && hasData && <div className="mcp-span">{span}</div>}
         {d && <DeltaLine d={d} />}
         {metric.caption && <div className="dc-caption">{metric.caption}</div>}
       </header>
-
-      <RangeControl value={range} onChange={onRange} ranges={ranges} className="segmented--full" />
 
       {hasData ? (
         <TimeChart
@@ -45,6 +49,7 @@ export function MetricChartPanel({ metric, range, onRange, ranges, height = 240,
           height={height}
           title={metric.title}
           locale={locale}
+          showRange={false}
         />
       ) : (
         <div className="tc-empty tc-empty--panel" style={{ height }}>

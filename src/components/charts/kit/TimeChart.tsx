@@ -23,6 +23,8 @@ export type TimeChartProps = {
   legend?: boolean
   /** Show the Table toggle (default true) */
   tableToggle?: boolean
+  /** Show the date range under the plot (default true; the metric page shows it in its header instead) */
+  showRange?: boolean
   /** Accessible name, e.g. the metric title */
   title?: string
   locale?: string
@@ -52,6 +54,7 @@ type Geo = {
   w: number
   h: number
   padL: number
+  padR: number
   padT: number
   plotW: number
   plotH: number
@@ -67,7 +70,6 @@ type Geo = {
 function buildGeo(m: Model, kind: TimeChartKind, bucket: Bucket, ref: Reference | undefined, w: number, h: number, locale?: string): Geo {
   const padT = 8
   const padB = 22
-  const padR = 10
   const n = m.days.length
   const numeric: number[] =
     kind === 'stacked-bar' ? m.totals.filter((_, i) => m.vals.some((v) => v[i] != null)) : m.vals.flat().filter((v): v is number => v != null)
@@ -75,7 +77,8 @@ function buildGeo(m: Model, kind: TimeChartKind, bucket: Bucket, ref: Reference 
   const { domain, ticks } = niceScale(lo, hi, 4)
   const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1
   const labels = ticks.map((t) => formatAxis(t, step, locale))
-  const padL = Math.max(...labels.map((l) => l.length), 2) * 6.3 + 12
+  const padL = 4
+  const padR = Math.max(...labels.map((l) => l.length), 2) * 6.6 + 10
   const plotW = Math.max(40, w - padL - padR)
   const plotH = Math.max(40, h - padT - padB)
   const y = (v: number) => padT + plotH - ((v - domain[0]) / (domain[1] - domain[0] || 1)) * plotH
@@ -102,6 +105,7 @@ function buildGeo(m: Model, kind: TimeChartKind, bucket: Bucket, ref: Reference 
     w,
     h,
     padL,
+    padR,
     padT,
     plotW,
     plotH,
@@ -116,6 +120,21 @@ function buildGeo(m: Model, kind: TimeChartKind, bucket: Bucket, ref: Reference 
 }
 
 type PlotProps = { m: Model; geo: Geo; kind: TimeChartKind; series: Series[]; reference?: Reference; markers: (Marker & { color: string })[] }
+
+/** Path for a bar with only the top corners rounded */
+function barPath(x: number, y: number, w: number, h: number, r: number): string {
+  if (r <= 0) return `M${x},${y}h${w}v${h}h${-w}z`
+  return `M${x},${y + h}V${y + r}a${r},${r} 0 0 1 ${r},${-r}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}V${y + h}z`
+}
+
+/** Index of the last series with a drawn segment in bucket i */
+function lastSeg(m: Model, series: Series[], i: number): number {
+  for (let si = series.length - 1; si >= 0; si--) {
+    const v = m.vals[si][i]
+    if (v != null && v > 0) return si
+  }
+  return -1
+}
 
 /** The rect(s) of one bucket's bar (one per series when stacked), shared by the plot and the scrub highlight */
 function barRects(m: Model, geo: Geo, kind: TimeChartKind, series: Series[], colors: string[], i: number): React.ReactNode[] {
@@ -134,7 +153,9 @@ function barRects(m: Model, geo: Geo, kind: TimeChartKind, series: Series[], col
     const trim = stacked && base > 0 && yBot - yTop > 3 ? 2 : 0
     const h = yBot - yTop - trim
     if (h <= 0) return
-    out.push(<rect key={`${i}-${s.id}`} x={geo.cx[i] - bw / 2} y={yTop} width={bw} height={h} fill={colors[si]} shapeRendering="crispEdges" />)
+    // Rounded top corners on the topmost segment only; stacked segments underneath stay square
+    const top = !stacked || si === lastSeg(m, series, i)
+    out.push(<path key={`${i}-${s.id}`} d={barPath(geo.cx[i] - bw / 2, yTop, bw, h, top ? Math.min(bw / 2, 4, h) : 0)} fill={colors[si]} />)
   })
   return out
 }
@@ -154,8 +175,14 @@ const Plot = memo(function Plot({ m, geo, kind, series, reference: ref, markers 
       const showAll = m.days.length <= 14
       content.push(
         <g key={s.id} className="tc-line" style={{ color: colors[si] }}>
+          {n === 1 &&
+            runs
+              .filter((r) => r.length > 1)
+              .map((r, i) => (
+                <path key={`a${i}`} d={`${runPaths([r])[0]}L${r[r.length - 1].x},${geo.padT + geo.plotH}L${r[0].x},${geo.padT + geo.plotH}Z`} fill="currentColor" fillOpacity={0.15} stroke="none" />
+              ))}
           {runPaths(runs).map((d, i) => (
-            <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" strokeLinecap="butt" />
+            <path key={i} d={d} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
           ))}
           {(showAll ? pts.filter((p): p is XY => p != null) : dots).map((p, i) => (
             <circle key={i} cx={p.x} cy={p.y} r={4} fill="currentColor" stroke="var(--surface)" strokeWidth={2} />
@@ -190,8 +217,8 @@ const Plot = memo(function Plot({ m, geo, kind, series, reference: ref, markers 
     <g>
       {geo.yTicks.map((t) => (
         <g key={t.v}>
-          <line x1={geo.padL} x2={right} y1={t.y} y2={t.y} className={t.v === 0 ? 'tc-base' : 'tc-grid'} />
-          <text x={geo.padL - 6} y={t.y} textAnchor="end" dominantBaseline="central" className="tc-tick">
+          <line x1={geo.padL} x2={right} y1={t.y} y2={t.y} className="tc-grid" />
+          <text x={right + 8} y={t.y} textAnchor="start" dominantBaseline="central" className="tc-tick">
             {t.label}
           </text>
         </g>
@@ -235,6 +262,7 @@ export function TimeChart({
   height = 220,
   legend,
   tableToggle = true,
+  showRange = true,
   title,
   locale,
   className,
@@ -429,7 +457,7 @@ export function TimeChart({
       <div className="sr-only" aria-live="polite" role="status">
         {liveText}
       </div>
-      {hasData && <div className="tc-range">{rangeText}</div>}
+      {hasData && showRange && <div className="tc-range">{rangeText}</div>}
 
       {tableToggle && showTable && <ChartTable id={`${uid}-table`} series={series} bucket={bucket} markers={markers} locale={locale} />}
     </div>

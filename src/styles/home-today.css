@@ -34,9 +34,9 @@
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.3;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--tone, var(--muted));
   white-space: nowrap;
 }
 
@@ -47,12 +47,12 @@
   fill: none;
   stroke: var(--tone, var(--muted));
   stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .today-tile-value {
-  font-family: var(--font-display);
+  font-family: var(--font-num);
   font-size: 1.5rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -64,8 +64,8 @@
 .today-tile-value small {
   margin-left: 2px;
   font-family: var(--font-num);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: var(--fs-subhead);
+  font-weight: 400;
   letter-spacing: 0;
   color: var(--muted);
 }

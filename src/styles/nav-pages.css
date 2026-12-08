@@ -18,7 +18,7 @@
 
 /* ── Embedded detail content ───────────────────────────────────────────────────
    Fitbit details and GRIND Age render as .trend-pane blocks inside a DetailPage: no gutters, no
-   titles of their own, the same mono section headers over outlined panels. */
+   titles of their own, Health-style section headers over borderless cards. */
 .trend-pane {
   min-width: 0;
 }
@@ -30,7 +30,6 @@
 }
 
 @media (min-width: 1024px) {
-  
   .ga-col > .section-header:first-child {
     margin-top: 0;
   }

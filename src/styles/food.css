@@ -8,8 +8,9 @@
 .nut-bar,
 .fm-bar {
   --bar: var(--muted);
-  height: 4px;
+  height: 6px;
   overflow: hidden;
+  border-radius: var(--radius-pill);
   background: var(--fill);
 }
 .nut-bar > span,
@@ -17,6 +18,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-pill);
   background: var(--bar);
 }
 .nut-bar > span {
@@ -28,6 +30,19 @@
 :is(.nut-bar, .fm-bar)[data-tone='kcal'],
 :is(.nut-bar, .fm-bar)[data-tone='protein'] {
   --bar: var(--accent);
+  --bar-ink: var(--accent-ink);
+}
+.fm-bar[data-tone='carbs'] {
+  --bar: var(--c-strength);
+  --bar-ink: var(--strength-ink);
+}
+.fm-bar[data-tone='fat'] {
+  --bar: var(--c-sleep);
+  --bar-ink: var(--sleep-ink, var(--c-sleep));
+}
+.fm-bar[data-tone='fiber'] {
+  --bar: var(--good);
+  --bar-ink: var(--good-ink);
 }
 .nut-bar[data-tone='over'] {
   --bar: var(--c-activity);
@@ -97,7 +112,7 @@
   color: var(--activity-ink);
 }
 .nut-bar--kcal {
-  height: 6px;
+  height: 8px;
 }
 .nut-macros {
   display: grid;
@@ -180,7 +195,6 @@
 }
 .food-date .btn-icon {
   flex: none;
-  border-color: transparent;
 }
 .food-date .btn-icon:disabled {
   opacity: 0.3;
@@ -193,9 +207,9 @@
   text-align: center;
 }
 .food-date-label > :first-child {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.2;
+  font-family: var(--font);
+  font-size: var(--fs-headline);
+  line-height: var(--lh-headline);
   font-weight: 600;
 }
 .food-date-sub {
@@ -268,11 +282,12 @@
   height: 100%;
 }
 .fh-ring circle {
-  stroke-width: 8;
-  stroke-linecap: butt;
+  stroke-width: 14;
+  stroke-linecap: round;
+  fill: none;
 }
 .fh-ring-track {
-  stroke: var(--border);
+  stroke: var(--fill);
 }
 .fh-ring-bonus {
   stroke: color-mix(in srgb, var(--ring-accent) 40%, transparent);
@@ -294,8 +309,9 @@
   text-align: center;
 }
 .fh-num {
-  font-size: 56px;
+  font-size: 48px;
   line-height: 1;
+  font-weight: 700;
   color: var(--accent-ink);
 }
 .fh-ring[data-over='true'] .fh-num {
@@ -313,8 +329,8 @@
 }
 .fh-of {
   margin-top: 6px;
-  max-width: 78%;
-  font-size: 10px;
+  max-width: 70%;
+  font-size: var(--fs-caption);
   line-height: 1.4;
   text-align: center;
   text-wrap: balance;
@@ -332,8 +348,8 @@
   gap: 8px;
   min-height: 32px;
   padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs-footnote);
@@ -344,8 +360,8 @@
 .fh-chip-swatch {
   width: 8px;
   height: 8px;
-  background: color-mix(in srgb, var(--ring-accent) 40%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--ring-accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ring-accent) 45%, transparent);
 }
 .fh-tip {
   max-width: 300px;
@@ -358,7 +374,7 @@
   width: min(100%, 220px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 8px solid var(--fill);
+  border: 14px solid var(--fill);
   animation: fh-pulse 1.4s var(--ease-in-out) infinite alternate;
 }
 @keyframes fh-pulse {
@@ -392,27 +408,31 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
   line-height: 1.3;
   color: var(--muted);
 }
+.fm-row:has(.fm-bar[data-tone='protein']) .fm-name { color: var(--accent-ink); }
+.fm-row:has(.fm-bar[data-tone='carbs']) .fm-name { color: var(--strength-ink); }
+.fm-row:has(.fm-bar[data-tone='fat']) .fm-name { color: var(--sleep-ink, var(--c-sleep)); }
+.fm-row:has(.fm-bar[data-tone='fiber']) .fm-name { color: var(--good-ink); }
 .fm-name {
-  font-weight: 500;
-  letter-spacing: 0;
+  font-weight: 600;
 }
 .fm-nums {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--fs-subhead);
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 .fm-over {
   color: var(--danger-ink);
 }
 .fm-row--heavy .fm-bar {
-  height: 6px;
+  height: 8px;
 }
 
 /* ── Week strip ────────────────────────────────────────────────────────────── */
@@ -427,19 +447,18 @@
 h2.af-panel-title {
   margin: 0;
   font-family: var(--font);
-  font-size: var(--fs-footnote);
+  font-size: var(--fs-headline);
   line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
 }
 h2.af-panel-title {
   margin-bottom: 14px;
 }
 .fw-sub {
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  color: var(--muted-2);
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  color: var(--muted);
 }
 .fw-strip {
   display: grid;
@@ -463,6 +482,7 @@ h2.af-panel-title {
   max-width: 28px;
   height: 80px;
   overflow: hidden;
+  border-radius: var(--radius-pill);
   background: var(--fill);
 }
 .fw-fill {
@@ -491,14 +511,13 @@ h2.af-panel-title {
   z-index: 1;
   height: 1px;
   background: var(--text);
-  opacity: 0.55;
+  opacity: 0.4;
 }
 .fw-dow {
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1;
   font-weight: 500;
-  letter-spacing: 0;
 }
 .fw-date {
   display: grid;
@@ -506,7 +525,7 @@ h2.af-panel-title {
   min-width: 26px;
   height: 22px;
   padding: 0 4px;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-pill);
   font-size: 12px;
   color: var(--text);
   transition-property: background-color, color;
@@ -520,6 +539,7 @@ h2.af-panel-title {
 .fw-today {
   width: 4px;
   height: 4px;
+  border-radius: 50%;
   background: transparent;
 }
 .fw-today[data-on='true'] {
@@ -537,6 +557,7 @@ h2.af-panel-title {
   align-items: center;
   gap: 10px;
   min-height: 44px;
+  padding-inline: 16px 0;
 }
 .food-slot-name {
   margin: 0;
@@ -544,14 +565,13 @@ h2.af-panel-title {
   font-size: var(--fs-title3);
   line-height: var(--lh-title3);
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 .food-slot-sum {
   flex: 1;
   min-width: 0;
   color: var(--muted);
   text-align: right;
-  font-size: 11px;
+  font-size: var(--fs-footnote);
 }
 .food-slot-head .food-slot-add {
   flex: none;
@@ -577,8 +597,8 @@ h2.af-panel-title {
   min-height: 48px;
   padding: 0 16px;
   border-radius: var(--radius-lg);
-  border: 1px dashed var(--border-strong);
-  color: var(--muted);
+  background: var(--surface);
+  color: var(--accent-ink);
   font-size: var(--fs-subhead);
   text-align: left;
   transition-property: transform, background-color, color;
@@ -590,8 +610,7 @@ h2.af-panel-title {
 }
 @media (hover: hover) and (pointer: fine) {
   .food-slot-empty:hover {
-    background: var(--ghost-hover-bg);
-    color: var(--text);
+    background: var(--surface-2);
   }
 }
 .food-meal + .food-meal {
@@ -634,7 +653,7 @@ h2.af-panel-title {
   overflow-wrap: anywhere;
 }
 .food-item-sub {
-  font-family: var(--font-num);
+  font-family: var(--font);
 }
 .food-item-nums {
   display: flex;
@@ -644,7 +663,8 @@ h2.af-panel-title {
   font-size: var(--fs-subhead);
 }
 .food-item-nums .t-footnote {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
 }
 .food-meal-total {
   background: transparent;
@@ -706,7 +726,6 @@ h2.af-panel-title {
   width: 44px;
   height: 44px;
   margin-top: 18px;
-  border-color: transparent;
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -733,8 +752,7 @@ h2.af-panel-title {
   color: var(--danger-ink);
 }
 .field input[aria-invalid='true'] {
-  outline: 1px solid var(--danger);
-  outline-offset: 0;
+  background: var(--danger-dim);
 }
 .meal-add-item {
   margin: 12px 0 0;
@@ -912,14 +930,19 @@ h2.af-panel-title {
 .af-searchbox svg {
   position: absolute;
   top: 50%;
-  left: 14px;
+  left: 10px;
   translate: 0 -50%;
   color: var(--muted);
   pointer-events: none;
 }
 .af-searchbox input,
 .sheet .af-searchbox input {
-  padding-left: 40px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px 0 34px;
+  border-radius: var(--radius);
+  background: var(--fill);
+  font-size: var(--fs-body);
 }
 .af-results {
   min-height: 284px;
@@ -957,17 +980,16 @@ h2.af-panel-title {
   color: var(--muted);
 }
 .af-hit-nums {
-  font-family: var(--font-num);
+  font-family: var(--font);
 }
 .af-badge {
   flex: none;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.4;
   font-weight: 500;
-  letter-spacing: 0;
   background: var(--accent-dim);
   color: var(--accent-ink);
 }
@@ -990,6 +1012,7 @@ h2.af-panel-title {
 .af-skel {
   display: block;
   height: 12px;
+  border-radius: var(--radius-xs);
   background: var(--fill);
   animation: fh-pulse 1.1s var(--ease-in-out) infinite alternate;
 }
@@ -1059,9 +1082,6 @@ h2.af-panel-title {
   width: 44px;
   height: 44px;
 }
-.af-pin {
-  border-color: transparent;
-}
 .af-pin[aria-pressed='true'] {
   color: var(--accent-ink);
 }
@@ -1090,8 +1110,8 @@ h2.af-panel-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   color: var(--muted);
   pointer-events: none;
 }
@@ -1115,7 +1135,6 @@ h2.af-panel-title {
 }
 .af-chip[aria-pressed='true'] {
   background: var(--accent-dim);
-  border-color: transparent;
   color: var(--accent-ink);
 }
 .af-preview {
@@ -1150,7 +1169,6 @@ h2.af-panel-title {
 .af-preview-macros dt {
   font-family: var(--font);
   font-size: var(--fs-footnote);
-  letter-spacing: 0;
   color: var(--muted);
 }
 .af-preview-macros dd {
@@ -1181,8 +1199,8 @@ h2.af-panel-title {
 .af-vf-corners {
   position: absolute;
   inset: 22% 10%;
-  border: 2px solid var(--accent);
-  border-radius: var(--radius-sm);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-lg);
   pointer-events: none;
 }
 .af-vf-line {
@@ -1191,6 +1209,7 @@ h2.af-panel-title {
   right: 12%;
   top: 28%;
   height: 2px;
+  border-radius: 1px;
   background: var(--accent);
   animation: af-sweep 1.8s var(--ease-in-out) infinite alternate;
   pointer-events: none;
@@ -1278,7 +1297,6 @@ h2.af-panel-title {
 .rm-btn {
   width: 44px;
   height: 44px;
-  border-color: transparent;
 }
 .rm-pop {
   position: absolute;
@@ -1287,9 +1305,9 @@ h2.af-panel-title {
   z-index: 20;
   min-width: 190px;
   padding: 4px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface-3);
-  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
   transform-origin: top right;
   animation: rm-pop 140ms var(--ease-out) both;
 }
@@ -1334,7 +1352,6 @@ h2.af-panel-title {
   flex-direction: column;
   gap: 10px;
   padding-top: 14px;
-  border-top: 1px solid var(--separator);
 }
 .af-draft-head {
   display: flex;
@@ -1360,7 +1377,6 @@ h2.af-panel-title {
   flex: none;
   width: 44px;
   height: 44px;
-  border-color: transparent;
 }
 .af-draft-total {
   margin: 2px 4px;
@@ -1402,7 +1418,7 @@ h2.af-panel-title {
 }
 @media (max-width: 359px) {
   .fh-num {
-    font-size: 48px;
+    font-size: 40px;
   }
 }
 

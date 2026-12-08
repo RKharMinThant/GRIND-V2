@@ -1,5 +1,6 @@
 /* ── Chart kit (src/components/charts/kit) ───────────────────────────────────
-   Square data ends, thin lines, recessive grid. Colours come from tokens only. */
+   Apple Health look: rounded bar tops, round-joined lines, hairline grid, axis labels on the right,
+   no boxes. Colours come from tokens; --chart-line / --chart-fill are set per metric (palette.ts). */
 
 .tc {
   position: relative;
@@ -18,10 +19,10 @@
   flex: none;
   min-height: 28px;
   padding: 3px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--muted);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  color: var(--accent-ink);
   font-family: var(--font);
   font-size: var(--fs-footnote);
   letter-spacing: 0;
@@ -40,7 +41,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
   min-width: 0;
 }
@@ -54,11 +55,12 @@
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 0;
+  border-radius: 50%;
 }
 .tc-sw--line {
   width: 12px;
-  height: 2px;
+  height: 3px;
+  border-radius: 2px;
 }
 
 /* Readout: fixed height so nothing shifts when it fills */
@@ -69,15 +71,15 @@
   align-content: flex-start;
   gap: 2px 12px;
   margin-bottom: 4px;
-  font-family: var(--font-num);
-  font-size: 12px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 16px;
   color: var(--text);
   overflow: hidden;
 }
 .tc-readout-idle {
-  color: var(--muted-2);
-  font-size: 11px;
+  color: var(--muted);
+  font-size: var(--fs-footnote);
 }
 .tc-readout-date {
   color: var(--muted);
@@ -95,6 +97,7 @@
 }
 .tc-readout-val b {
   font-weight: 600;
+  font-family: var(--font-num);
 }
 .tc-readout-name {
   color: var(--muted);
@@ -131,40 +134,41 @@
 }
 .tc-grid {
   stroke: var(--separator);
-  stroke-width: 1;
+  stroke-width: 0.5;
+  stroke-dasharray: 3 3;
 }
 .tc-base {
-  stroke: var(--border);
-  stroke-width: 1;
+  stroke: var(--separator);
+  stroke-width: 0.5;
 }
 .tc-tick {
   fill: var(--muted);
-  font-family: var(--font-num);
-  font-size: 10px;
+  font-family: var(--font);
+  font-size: var(--fs-caption);
 }
 .tc-direct {
   fill: var(--text);
-  font-family: var(--font-num);
-  font-size: 10px;
+  font-family: var(--font);
+  font-size: var(--fs-caption);
   paint-order: stroke;
   stroke: var(--surface);
   stroke-width: 3px;
 }
 .tc-ref {
-  stroke: var(--muted);
+  stroke: var(--muted-2);
   stroke-width: 1;
   stroke-dasharray: 4 3;
 }
 .tc-ref-label {
   fill: var(--muted);
-  font-family: var(--font-num);
-  font-size: 10px;
+  font-family: var(--font);
+  font-size: var(--fs-caption);
   paint-order: stroke;
   stroke: var(--surface);
   stroke-width: 3px;
 }
 .tc-cross {
-  stroke: var(--border-strong);
+  stroke: var(--muted-2);
   stroke-width: 1;
   pointer-events: none;
 }
@@ -178,15 +182,15 @@
 }
 .tc-range {
   margin-top: 2px;
-  font-family: var(--font-num);
-  font-size: 10px;
-  color: var(--muted-2);
+  font-family: var(--font);
+  font-size: var(--fs-caption);
+  color: var(--muted);
 }
 .tc-empty {
   display: grid;
   place-items: center;
   height: 100%;
-  border: 1px dashed var(--border);
+  background: var(--fill);
   border-radius: var(--radius);
   color: var(--muted);
   font-size: 13px;
@@ -202,8 +206,8 @@
   max-height: 260px;
   margin-top: 10px;
   overflow: auto;
-  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 .tc-table {
   width: 100%;
@@ -214,14 +218,14 @@
 .tc-table td {
   padding: 6px 10px;
   text-align: left;
-  border-bottom: 1px solid var(--separator);
+  border-bottom: 0.5px solid var(--separator);
   white-space: nowrap;
   font-weight: 400;
 }
 .tc-table thead th {
   position: sticky;
   top: 0;
-  background: var(--surface);
+  background: var(--surface-2);
   color: var(--muted);
   font-family: var(--font);
   font-size: var(--fs-footnote);
@@ -253,14 +257,14 @@
   stroke: var(--chart-line);
   stroke-width: 2px;
   stroke-linejoin: round;
-  stroke-linecap: butt;
+  stroke-linecap: round;
 }
 .ms-line-dot,
 .ms-bar {
   fill: var(--chart-fill);
 }
 .ms-bar:not(.ms-bar--last) {
-  opacity: 0.55;
+  opacity: 1;
 }
 .ms-dot {
   position: absolute;
@@ -290,8 +294,8 @@
   gap: 4px;
   width: 100%;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
+  padding: 16px;
+  border: 0;
   border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
@@ -313,17 +317,51 @@
   padding-top: 10px;
   box-sizing: content-box;
 }
+.dc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
 .dc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
   font-family: var(--font);
-  font-size: var(--fs-footnote);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--mc-ink, var(--accent-ink));
+}
+.dc-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dc-chev {
+  flex: none;
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: var(--muted-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .dc-value,
 .mcp-value {
-  font-family: var(--font-display);
+  font-family: var(--font-num);
   font-weight: 700;
   font-size: 30px;
+  letter-spacing: var(--ls-title1, 0);
   line-height: 1.05;
   color: var(--text);
   display: flex;
@@ -335,9 +373,10 @@
   color: var(--muted-2);
 }
 .dc-unit {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-weight: 400;
-  font-size: 11px;
+  font-size: var(--fs-subhead);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .dc-delta {
@@ -345,8 +384,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 6px;
-  font-family: var(--font-num);
-  font-size: 11.5px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -364,12 +403,9 @@
 }
 .dc-caption,
 .dc-empty-text {
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   line-height: 1.35;
   color: var(--muted);
-}
-.dc--empty {
-  border-style: dashed;
 }
 
 /* Skeleton: opacity pulse only */
@@ -418,37 +454,45 @@
 .mcp {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   padding: 16px;
   min-width: 0;
 }
 .mcp-head {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 .mcp-title {
   font-family: var(--font);
-  font-size: var(--fs-footnote);
+  font-size: var(--fs-subhead);
+  font-weight: 600;
   letter-spacing: 0;
   color: var(--muted);
 }
 .mcp-value {
-  font-size: 38px;
+  font-size: 44px;
+  line-height: 1.05;
+}
+.mcp-value .dc-unit {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.mcp-span {
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  color: var(--muted);
 }
 .mcp-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 1px;
+  gap: 8px;
   margin: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--separator);
-  overflow: hidden;
 }
 .mcp-stats > div {
-  padding: 8px 10px;
-  background: var(--surface);
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
 }
 .mcp-stats dt {
   font-family: var(--font);
@@ -459,7 +503,7 @@
 .mcp-stats dd {
   margin: 2px 0 0;
   font-family: var(--font-num);
-  font-size: 13px;
+  font-size: var(--fs-callout);
   color: var(--text);
 }
 

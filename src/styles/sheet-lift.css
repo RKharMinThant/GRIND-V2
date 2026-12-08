@@ -6,16 +6,17 @@
   align-items: center;
   gap: 2px;
   padding: 2px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+  background: var(--fill);
 }
 
 .stepper-btn {
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
+  background: var(--surface);
   color: var(--accent-ink);
   font-size: 1.25rem;
   line-height: 1;
@@ -27,7 +28,7 @@
 
 .stepper-btn:active {
   transform: scale(0.94);
-  background: var(--fill);
+  background: var(--surface-3);
 }
 
 .stepper-input {
@@ -82,8 +83,8 @@
   min-width: 58px;
   color: var(--muted);
   font-family: var(--font-num);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--fs-footnote);
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
@@ -126,7 +127,7 @@
   margin-bottom: 20px;
   padding: 12px 16px;
   border-radius: var(--radius);
-  background: var(--surface-2);
+  background: var(--surface);
 }
 
 .lift-summary-muscle {

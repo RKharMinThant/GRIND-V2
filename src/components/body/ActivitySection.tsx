@@ -30,6 +30,7 @@ export function ActivitySection({ health, stepGoal, distanceUnit = DEFAULT_DISTA
   return (
     <SectionFrame
       title="Activity"
+      tone="activity"
       loading={loading}
       error={error}
       empty={!data?.length}

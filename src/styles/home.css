@@ -1,7 +1,7 @@
 /* ── Today ─────────────────────────────────────────────────────────────────────
-   Phosphor: date eyebrow and greeting on their own, the Log workout button as a
-   full-width row under them on phones and inline to the right on desktop. Mono
-   section headers over outlined panels. */
+   Date eyebrow and greeting on their own, the Log workout button as a full-width
+   row under them on phones and inline to the right on desktop. Borderless cards
+   on the grouped background. */
 
 .home-greeting {
   display: flex;
@@ -107,10 +107,9 @@
 }
 
 .home-stat-unit {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
   line-height: 1.3;
-  letter-spacing: 0.02em;
   color: var(--muted);
   white-space: nowrap;
 }
@@ -169,7 +168,7 @@
   grid-template-columns: repeat(7, 1fr);
   gap: 2px;
   padding-top: 12px;
-  border-top: 1px solid var(--separator);
+  border-top: 0.5px solid var(--separator);
 }
 
 .week-day {
@@ -196,7 +195,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   background: var(--fill);
   color: var(--text);
   font-family: var(--font-num);
@@ -235,7 +234,7 @@
 }
 
 .metric + .metric {
-  border-left: 1px solid var(--separator);
+  border-left: 0.5px solid var(--separator);
 }
 
 .metric .label {
@@ -243,8 +242,8 @@
 }
 
 .metric .num {
-  font-family: var(--font-display);
-  font-size: 2rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-title1);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -283,7 +282,7 @@
 .heatmap-cell {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--fill);
 }
 

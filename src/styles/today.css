@@ -1,7 +1,7 @@
 /* ── Today: verdict panel + data-card grid ─────────────────────────────────────
    The verdict is the first thing under the greeting. Below it a grid of compact
    cards (2 columns from 360px, 1 below, 4 from 1024px), then a detected workout
-   and the last few sessions. Panels are outlined, never shadowed. */
+   and the last few sessions. Cards are borderless tone-on-tone. */
 
 .today-page {
   display: flex;
@@ -17,16 +17,14 @@
   margin-top: 0;
 }
 
-/* ── Verdict ───────────────────────────────────────────────────────────────── */
+/* ── Verdict: Health "Highlights" card ────────────────────────────────────── */
 .verdict {
-  --verdict-ink: var(--text);
+  --verdict-ink: var(--accent-ink);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  padding: 18px 16px 16px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--verdict-ink);
+  gap: 4px;
+  padding: 16px;
   border-radius: var(--radius-lg);
   background: var(--surface);
   min-width: 0;
@@ -36,7 +34,7 @@
   --verdict-ink: var(--accent-ink);
 }
 .verdict[data-kind='train'] {
-  --verdict-ink: var(--text);
+  --verdict-ink: var(--accent-ink);
 }
 .verdict[data-kind='go-easy'] {
   --verdict-ink: var(--warn-ink);
@@ -50,34 +48,38 @@
 
 .verdict-label {
   margin: 0;
-  color: var(--muted);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+  color: var(--verdict-ink);
 }
 
 .verdict-title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
-  letter-spacing: 0;
-  color: var(--verdict-ink);
+  font-size: var(--fs-title1);
+  line-height: var(--lh-title1);
+  letter-spacing: var(--ls-title1);
+  color: var(--text);
   text-wrap: balance;
 }
 
 .verdict-reason {
   margin: 0;
   max-width: 52ch;
-  font-size: var(--fs-callout);
-  line-height: 1.4;
-  color: var(--text);
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  color: var(--muted);
   text-wrap: pretty;
 }
 
+/* Quiet inline label/value pairs, no pills */
 .verdict-factors {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 0;
+  gap: 4px 16px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -87,14 +89,8 @@
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  min-height: 28px;
-  padding: 5px 9px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-num);
-  font-size: 11px;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
 }
 
 .verdict-chip[data-tone='good'] {
@@ -108,13 +104,12 @@
 }
 
 .verdict-chip-label {
-  letter-spacing: 0;
   color: var(--muted);
 }
 
 .verdict-chip-value {
   font-variant-numeric: tabular-nums;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--chip-ink);
 }
 
@@ -124,22 +119,41 @@
 
 .verdict-next {
   margin: 4px 0 0;
-  font-family: var(--font);
   font-size: var(--fs-footnote);
-  letter-spacing: 0;
   color: var(--muted);
 }
 
 .verdict-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
-  width: 100%;
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
+/* Compact buttons: tinted pill for the main action, gray fill for the other */
 .verdict-actions .btn {
-  flex: 1 1 140px;
+  flex: none;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-subhead);
+  font-weight: 600;
+}
+
+.verdict-actions .btn-ghost {
+  background: var(--fill);
+  color: var(--accent-ink);
+}
+
+/* "View log" when the day is done: plain tinted text, no fill */
+.verdict[data-kind='done'] .verdict-actions .btn-primary {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent-ink);
 }
 
 /* ── Card grid ─────────────────────────────────────────────────────────────── */
@@ -164,29 +178,112 @@
   flex: 1;
 }
 
+/* Health summary tile: coloured title + icon top-left, chevron top-right, number bottom */
 .tc {
+  --tc-ink: var(--accent-ink);
   min-height: 112px;
   gap: 6px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
 }
 
-.tc[data-tone='good'] .dc-value {
-  color: var(--good-ink);
+.tc[data-metric='heart'] {
+  --tc-ink: var(--heart-ink);
 }
-.tc[data-tone='warn'] .dc-value {
-  color: var(--warn-ink);
+.tc[data-metric='sleep'] {
+  --tc-ink: var(--sleep-ink);
 }
-.tc[data-tone='accent'] .dc-value {
-  color: var(--accent-ink);
+.tc[data-metric='strength'] {
+  --tc-ink: var(--strength-ink);
+}
+.tc[data-metric='activity'] {
+  --tc-ink: var(--activity-ink);
+}
+.tc[data-metric='warn'] {
+  --tc-ink: var(--warn-ink);
+}
+
+.tc.dc--empty {
+  border: 0;
+}
+
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--tc-ink);
+}
+
+.tc-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tc .dc-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+  color: var(--tc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-chevron {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--muted-2);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .tc .dc-value {
   flex-wrap: wrap;
   row-gap: 0;
+  margin-top: auto;
+  font-family: var(--font-num);
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: var(--ls-title2);
+  gap: 0 4px;
+}
+
+.tc .dc-unit {
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.tc .dc-caption {
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+}
+
+.tc[data-tone='good'] .dc-caption {
+  color: var(--good-ink);
+}
+.tc[data-tone='warn'] .dc-caption {
+  color: var(--warn-ink);
 }
 
 .tc-empty {
-  margin-top: 2px;
-  font-size: 13px;
+  margin-top: auto;
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
   color: var(--muted);
 }
 
@@ -195,31 +292,30 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
-  margin-top: auto;
-  padding-top: 8px;
+  padding-top: 6px;
 }
 
 .tc-day {
-  height: 6px;
-  border-radius: 2px;
+  height: 5px;
+  border-radius: var(--radius-pill);
   background: var(--fill);
 }
 
 .tc-day.on {
-  background: var(--accent);
+  background: var(--tc-ink);
 }
 
 .tc-day.today {
-  outline: 1px solid var(--muted);
+  outline: 1px solid var(--muted-2);
   outline-offset: 1px;
 }
 
-/* Thin gauge under a value (calories, steps) */
+/* Thin capsule gauge under a value (calories, steps) */
 .tc-bar {
   display: block;
-  height: 4px;
-  margin-top: auto;
-  border-radius: 2px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
   background: var(--fill);
   overflow: hidden;
 }
@@ -227,8 +323,8 @@
 .tc-bar > span {
   display: block;
   height: 100%;
-  border-radius: 2px;
-  background: var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--tc-ink);
 }
 
 .today-detected .detect-card {
@@ -263,25 +359,12 @@
   }
 
   .verdict {
-    padding: 24px 28px 24px 26px;
-    gap: 10px;
+    padding: 20px;
   }
 
   .verdict-title {
-    font-size: 56px;
-  }
-
-  .verdict-reason {
-    font-size: var(--fs-headline);
-  }
-
-  .verdict-actions {
-    width: auto;
-  }
-
-  .verdict-actions .btn {
-    flex: none;
-    min-width: 160px;
+    font-size: var(--fs-large-title);
+    line-height: var(--lh-large-title);
   }
 
   .today-grid {
@@ -306,7 +389,6 @@
 
   .today-recent .log-card {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
 

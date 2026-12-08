@@ -1,5 +1,5 @@
 /* ── Progress (a Trends segment) ───────────────────────────────────────────────
-   Mono section headers over outlined panels; lime for training, strength orange
+   Health-style section headers over borderless cards; lime for training, strength orange
    for lifting, activity teal for cardio. The Lifts rules (muscle-*, lift-trend,
    progress-empty) style LiftBoard on Train; classes below the "Lift progress detail
    sheet" marker belong to LiftProgressSheet. */
@@ -453,13 +453,11 @@
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 8px 12px;
     background: none;
-    border: 0;
     overflow: visible;
   }
 
   .progress-col--lifts .muscle-lift-row {
     background: var(--surface);
-    border: 1px solid var(--border);
     border-radius: var(--radius-lg);
   }
 

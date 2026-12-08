@@ -1,5 +1,5 @@
 /* ── Live workout, quick log, templates ───────────────────────────────────────
-   Instrument style: outlined panels, no shadows, mono numbers, lime only for state.
+   Apple Workout style: grouped cards, round gray-fill steppers, capsule rest timer.
    Motion is limited to a progress bar and press feedback, both off under reduced motion. */
 
 /* ── Full-screen session ───────────────────────────────────────────────────── */
@@ -21,7 +21,6 @@
   gap: 8px;
   padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
   background: var(--bg);
-  border-bottom: 1px solid var(--separator);
 }
 
 .session-head-main {
@@ -31,10 +30,10 @@
 .session-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: var(--fs-title2);
   line-height: 1.15;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-title2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -42,8 +41,10 @@
 
 .session-sub {
   margin: 2px 0 0;
-  font-size: var(--fs-footnote);
-  line-height: 1.3;
+  font-family: var(--font-num);
+  font-size: var(--fs-title3);
+  line-height: 1.2;
+  font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -59,7 +60,7 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius);
+  border-radius: 50%;
   color: var(--muted);
 }
 .session-icon-btn svg {
@@ -115,7 +116,7 @@
 .session-empty {
   padding: 28px 16px;
   text-align: center;
-  border: 1px dashed var(--border-strong);
+  background: var(--surface);
   border-radius: var(--radius-lg);
 }
 .session-empty-title {
@@ -127,9 +128,8 @@
 
 /* ── Lift block ────────────────────────────────────────────────────────────── */
 .session-lift {
-  padding: 12px;
+  padding: 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 
@@ -145,15 +145,15 @@
 .session-lift-name {
   margin: 0 0 2px;
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.15;
+  font-size: var(--fs-title3);
+  line-height: 1.2;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-title3);
   overflow-wrap: anywhere;
 }
 .session-lift-count {
   flex: none;
-  font-size: 13px;
+  font-size: var(--fs-subhead);
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -174,7 +174,7 @@
 }
 .session-reason {
   font-family: var(--font-num);
-  font-size: 12px !important;
+  font-size: var(--fs-footnote) !important;
 }
 .session-reason[data-up='true'] {
   color: var(--accent-ink) !important;
@@ -185,7 +185,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 0;
 }
 
 .session-set {
@@ -193,14 +193,22 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px 8px;
   align-items: center;
-  padding: 8px;
-  background: var(--surface-2);
-  border: 1px solid transparent;
+  padding: 10px 8px;
+  background: transparent;
   border-radius: var(--radius);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.session-set + .session-set {
+  border-top: 0.5px solid var(--separator);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 .session-set[data-done='true'] {
-  background: var(--accent-dim);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: transparent;
+}
+/* A done set reads from its filled tick; the values dim slightly, like a completed reminder */
+.session-set[data-done='true'] .session-set-meta {
+  color: var(--muted);
 }
 
 .session-set-meta {
@@ -213,11 +221,11 @@
 }
 .session-set-n {
   min-width: 18px;
-  font-size: 15px;
+  font-size: var(--fs-body);
   font-weight: 600;
 }
 .session-set-prev {
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -242,12 +250,12 @@
   width: 44px;
   height: 44px;
   margin: -6px 0;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  background: transparent;
-  transition-property: transform, background-color, border-color, color;
-  transition-duration: var(--dur-press), var(--dur-fast), var(--dur-fast), var(--dur-fast);
+  border: 0;
+  border-radius: 50%;
+  color: var(--muted-2);
+  background: var(--fill);
+  transition-property: transform, background-color, color;
+  transition-duration: var(--dur-press), var(--dur-fast), var(--dur-fast);
   transition-timing-function: var(--ease-out);
 }
 .session-tick svg {
@@ -261,7 +269,6 @@
 }
 .session-tick[aria-pressed='true'] {
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--accent-text);
 }
 .session-tick:disabled {
@@ -317,23 +324,26 @@
 /* ── Stepper ───────────────────────────────────────────────────────────────── */
 .sstep {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   height: 44px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+  background: var(--fill);
+  border-radius: var(--radius-pill);
+  padding: 0 4px;
+  gap: 2px;
 }
 .sstep:focus-within {
-  border-color: var(--accent-ink);
-  outline: 1px solid var(--accent-ink);
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
 }
 .sstep-btn {
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   color: var(--accent-ink);
+  background: var(--surface);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 .sstep-btn svg {
@@ -345,7 +355,7 @@
   stroke-linecap: round;
 }
 .sstep-btn:active {
-  background: var(--fill);
+  background: var(--surface-3);
 }
 .sstep-input {
   flex: 1 1 auto;
@@ -357,7 +367,7 @@
   color: var(--text);
   text-align: center;
   font-family: var(--font-num);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   outline: none;
@@ -367,21 +377,36 @@
 }
 @media (max-width: 340px) {
   .sstep-btn {
-    width: 40px;
+    width: 34px;
+    height: 34px;
   }
 }
 
-/* ── Rest bar ──────────────────────────────────────────────────────────────── */
+/* ── Rest bar: a floating capsule ─────────────────────────────────────────── */
 .session-rest {
   flex: none;
-  background: var(--bg-elevated);
-  border-top: 1px solid var(--border-strong);
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  position: relative;
+  margin: 0 12px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+@media (min-width: 760px) {
+  .session-rest {
+    width: 100%;
+    max-width: 696px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }
 .session-rest[data-over='true'] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--bg-elevated));
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 .session-rest-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 3px;
   background: var(--fill);
 }
@@ -401,25 +426,25 @@
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 8px 12px 0;
+  padding: 8px 8px 8px 20px;
 }
 .session-rest-main {
   display: grid;
   min-width: 0;
 }
 .session-rest-clock {
-  font-size: 1.75rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-title1);
   line-height: 1.1;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: var(--ls-title1);
   font-variant-numeric: tabular-nums;
 }
 .session-rest[data-over='true'] .session-rest-clock {
   color: var(--accent-ink);
 }
 .session-rest-lift {
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -433,18 +458,15 @@
 .session-rest-btn {
   min-width: 44px;
   min-height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  font-size: 14px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  font-size: var(--fs-subhead);
   font-weight: 600;
   color: var(--text);
 }
 .session-rest-skip {
-  font-family: var(--font-display);
-  font-size: 1rem;
   background: var(--accent);
-  border-color: var(--accent);
   color: var(--accent-text);
 }
 .session-rest-btn:active {
@@ -452,8 +474,8 @@
 }
 @media (max-width: 340px) {
   .session-rest-btn {
-    min-width: 44px;
-    padding: 0 6px;
+    min-width: 40px;
+    padding: 0 10px;
   }
 }
 
@@ -479,9 +501,8 @@
   gap: 8px;
 }
 .session-tile {
-  padding: 12px 10px;
+  padding: 16px 12px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   min-width: 0;
 }
@@ -490,22 +511,22 @@
 }
 .session-tile-value {
   margin: 0;
-  font-size: clamp(1.125rem, 5.4vw, 1.5rem);
+  font-family: var(--font-num);
+  font-size: clamp(1.25rem, 6vw, 1.75rem);
   line-height: 1.15;
-  font-weight: 600;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .session-tile-value .unit {
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--fs-subhead);
+  font-weight: 400;
   color: var(--muted);
 }
 
 .session-prs {
-  padding: 12px;
+  padding: 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
 }
 .session-prs h3 {
@@ -534,14 +555,12 @@
 }
 .session-pr-badge {
   flex: none;
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--accent-text);
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   font-weight: 600;
-  letter-spacing: var(--ls-label);
 }
 .session-pr-main {
   display: grid;
@@ -552,7 +571,7 @@
   overflow-wrap: anywhere;
 }
 .session-pr-detail {
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
 }
 .session-notes {
@@ -573,12 +592,10 @@
   margin-bottom: 12px;
   padding: 14px 16px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
   border-radius: var(--radius-lg);
 }
 .resume-banner[data-stale='true'] {
-  border-left-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
 }
 .resume-banner-copy {
   min-width: 0;
@@ -590,14 +607,14 @@
 .resume-banner-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--fs-title3);
   line-height: 1.2;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 .resume-banner-facts {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
 }
 .resume-banner-actions {
@@ -618,8 +635,8 @@
 }
 .chooser-title {
   font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
+  font-size: var(--fs-headline);
+  font-weight: 600;
 }
 .chooser-sub {
   font-size: var(--fs-footnote);
@@ -638,9 +655,8 @@
 }
 .tpl-card,
 .tpl-item {
-  padding: 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  padding: 16px;
+  background: var(--surface);
   border-radius: var(--radius-lg);
 }
 .tpl-card-head {
@@ -651,19 +667,18 @@
 .tpl-card-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.25rem;
+  font-size: var(--fs-title3);
   font-weight: 700;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .tpl-tag {
   flex: none;
-  padding: 2px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xs);
+  padding: 2px 10px;
+  background: var(--fill);
+  border-radius: var(--radius-pill);
   font-family: var(--font);
   font-size: var(--fs-footnote);
-  letter-spacing: 0;
   color: var(--muted);
 }
 .tpl-card-sub,
@@ -712,8 +727,8 @@
 }
 .ql-disclosure {
   margin: 0 0 16px;
-  background: var(--surface-2);
-  border-radius: var(--radius);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 .ql-disclosure-btn {
@@ -765,15 +780,15 @@
   min-height: 44px;
   padding: 0 10px;
   text-align: center;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 1rem;
+  background: var(--fill);
+  border: 0;
+  border-radius: var(--radius);
+  font-size: var(--fs-body);
   font-weight: 600;
   color: var(--text);
   outline: none;
 }
 .ql-lift-field input:focus-visible {
-  border-color: var(--accent-ink);
-  outline: 1px solid var(--accent-ink);
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 1px;
 }

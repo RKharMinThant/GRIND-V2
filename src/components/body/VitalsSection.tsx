@@ -81,7 +81,7 @@ export function VitalsSection({ health }: { health: HealthState }) {
   }
 
   return (
-    <SectionFrame title="Night vitals" loading={loading} error={error} empty={!tiles.length} onRetry={retry}>
+    <SectionFrame title="Night vitals" tone="vitals" loading={loading} error={error} empty={!tiles.length} onRetry={retry}>
       <div className="vitals-grid">
         {tiles.map((t) => {
           const expanded = open === t.id

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 type Props = {
   title: string
+  tone?: 'activity' | 'heart' | 'sleep' | 'vitals'
   meta?: ReactNode
   loading: boolean
   error: string | null
@@ -11,10 +12,10 @@ type Props = {
 }
 
 /** Section header + card for a Body section: skeleton while loading, inline retry on error, hidden when empty. */
-export function SectionFrame({ title, meta, loading, error, empty, onRetry, children }: Props) {
+export function SectionFrame({ title, tone, meta, loading, error, empty, onRetry, children }: Props) {
   if (!loading && !error && empty) return null
   return (
-    <section className="body-section" aria-label={title} aria-busy={loading}>
+    <section className="body-section" data-tone={tone} aria-label={title} aria-busy={loading}>
       <div className="section-header">
         <h2>{title}</h2>
         {meta && <div className="body-section-meta">{meta}</div>}

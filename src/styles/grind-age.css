@@ -76,9 +76,9 @@
   height: 14px;
   margin-top: 3px;
   fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .ga-arrow--older {
@@ -104,15 +104,13 @@
   left: 16px;
   bottom: 6px;
   color: var(--muted);
-  font-family: var(--font-num);
-  font-size: 10.5px;
+  font-size: var(--fs-caption);
 }
 
 /* A failed refresh keeps the last reading on screen; say so quietly */
 .ga-stale {
   margin: 0 0 12px;
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
 }
 
@@ -175,7 +173,7 @@
   grid-template-columns: repeat(3, 1fr);
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--border);
+  border-top: 0.5px solid var(--separator);
 }
 
 .ga-stat {
@@ -187,7 +185,7 @@
 }
 
 .ga-stat + .ga-stat {
-  border-left: 1px solid var(--border);
+  border-left: 0.5px solid var(--separator);
 }
 
 .ga-stat__tone {
@@ -220,10 +218,10 @@
 .ga-pace-title {
   margin: 0 0 16px;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: var(--fs-title2);
   line-height: 1.15;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--ls-title2, -0.01em);
 }
 
 .ga-dots {
@@ -235,7 +233,7 @@
   flex: 1 1 0;
   max-width: 20px;
   aspect-ratio: 1;
-  border-radius: 2px;
+  border-radius: 50%;
   background: var(--fill);
 }
 
@@ -284,8 +282,8 @@
 
 .age-trend__line {
   stroke: var(--tone);
-  stroke-width: 2;
-  stroke-linecap: butt;
+  stroke-width: 2.5;
+  stroke-linecap: round;
   stroke-linejoin: round;
   stroke-dasharray: 1;
   animation: age-trend-draw 900ms var(--ease-out) both;
@@ -353,8 +351,9 @@
 /* A dot in the group colour ties the header to its bars */
 .ga-group-title::before {
   content: '';
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--tone);
 }
 
@@ -413,15 +412,14 @@
 
 .ga-tag {
   padding: 0 8px;
-  font-family: var(--font-num);
-  font-size: 10.5px;
+  font-family: var(--font);
+  font-size: var(--fs-caption);
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ga-factor-value {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-size: var(--fs-footnote);
   color: var(--muted);
 }
 
@@ -437,6 +435,7 @@
   flex: 0 0 100%;
   height: 6px;
   overflow: hidden;
+  border-radius: 3px;
   background: var(--fill);
 }
 

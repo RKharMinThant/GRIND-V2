@@ -111,7 +111,7 @@ export function GrindAgeCard({ grindAge, onOpen, onOpenSettings }: Props) {
           ariaLabel={`GRIND Age ${result.grindAge.toFixed(1)}`}
         />
         <span className="grind-age-meta">
-          <span className="t-eyebrow t-tone">GRIND AGE</span>
+          <span className="t-eyebrow t-tone">GRIND Age</span>
           <span className="t-subhead grind-age-gap">
             <GapArrow result={result} />
             <span>{ageGapLabel(result)}</span>
