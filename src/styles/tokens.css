@@ -105,7 +105,7 @@
   --seg-thumb: #ffffff;
   --switch-off: rgba(120, 120, 128, 0.16);
   --text: #000000;
-  --muted: rgba(60, 60, 67, 0.6);
+  --muted: rgba(60, 60, 67, 0.75); /* Apple's 0.6 is only 3.4:1; 0.75 reaches ~4.8:1 on the grouped bg */
   --muted-2: rgba(60, 60, 67, 0.3);
   --border: transparent;
   --border-strong: rgba(60, 60, 67, 0.29);

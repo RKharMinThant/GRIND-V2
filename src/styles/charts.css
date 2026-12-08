@@ -97,7 +97,8 @@
 }
 .tc-readout-val b {
   font-weight: 600;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
 }
 .tc-readout-name {
   color: var(--muted);
@@ -233,11 +234,13 @@
 }
 .tc-table tbody th {
   color: var(--muted);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
 }
 .tc-table .num {
   text-align: right;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Sparkline (cards) ─────────────────────────────────────────────────────── */
@@ -502,7 +505,8 @@
 }
 .mcp-stats dd {
   margin: 2px 0 0;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-callout);
   color: var(--text);
 }

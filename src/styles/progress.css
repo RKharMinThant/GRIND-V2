@@ -22,17 +22,18 @@
 }
 
 .icon-badge--strength {
-  color: var(--c-strength);
+  color: var(--strength-ink);
   background: color-mix(in srgb, var(--c-strength) 16%, transparent);
 }
 
 .icon-badge--activity {
-  color: var(--c-activity);
+  color: var(--activity-ink);
   background: color-mix(in srgb, var(--c-activity) 16%, transparent);
 }
 
 .unit {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
   font-size: 11px;
   letter-spacing: 0;
@@ -62,7 +63,8 @@
 }
 
 .load-vs {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--muted);
 }
@@ -83,7 +85,8 @@
 
 .load-row .load-chip {
   padding: 2px 8px;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   line-height: 1.3;
   background: var(--fill);
@@ -121,7 +124,8 @@
 }
 
 .pr-kind {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--muted);
 }
@@ -140,7 +144,8 @@
 }
 
 .pr-date {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--muted);
 }
@@ -150,8 +155,6 @@
   font-size: 11px;
   line-height: 1.3;
   font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
   color: var(--muted);
 }
 
@@ -238,14 +241,15 @@
 }
 
 .muscle-lift-nums {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: 11.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .muscle-lift-updated {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   color: var(--muted-2);
 }
@@ -273,11 +277,12 @@
 }
 
 .lift-trend.status-down {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .section-meta {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--muted);
 }
@@ -334,7 +339,8 @@
 }
 
 .lift-delta-sub {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
@@ -367,7 +373,7 @@
 }
 
 .lift-compare-value {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: 0.95rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -377,7 +383,8 @@
 
 .lift-compare-meta {
   margin-top: 6px;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   color: var(--muted);
 }
@@ -419,12 +426,13 @@
   width: 70%;
   max-width: 22px;
   min-height: 4px;
+  border-radius: 3px 3px 0 0;
   background: var(--accent);
   transition: height 280ms var(--ease-out);
 }
 
 .lift-chart-vol {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: 10.5px;
   font-weight: 500;
   color: var(--muted);
@@ -432,7 +440,8 @@
 }
 
 .lift-chart-date {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10px;
   color: var(--muted);
   white-space: nowrap;

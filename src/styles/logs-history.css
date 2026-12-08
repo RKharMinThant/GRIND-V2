@@ -59,7 +59,7 @@
 }
 
 .month-group-count {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -109,7 +109,7 @@
 }
 
 .train-page .lifts-header .lifts-count {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -160,7 +160,7 @@
 }
 
 .train-page .muscle-lift-nums {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -171,7 +171,8 @@
 }
 
 .train-page .muscle-lift-updated {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-footnote);
   line-height: 1.4;
   color: var(--muted);

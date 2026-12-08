@@ -1,6 +1,6 @@
 import type { ReadinessScore, ReadinessZone } from './types'
 
-/** What the Home card says per zone (colour comes from the card's data-tone; shown uppercase via CSS). */
+/** What the Home card says per zone (colour comes from the card's data-tone; sentence case). */
 export const ZONE_INFO: Record<ReadinessZone, { word: string; line: string }> = {
   green: { word: 'Primed', line: 'Good day to push' },
   yellow: { word: 'Steady', line: 'Train as planned — listen to your body' },

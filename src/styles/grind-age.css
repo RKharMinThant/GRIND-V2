@@ -208,6 +208,14 @@
   margin: 0 0 4px;
 }
 
+/* Card titles: same Health metric-title style as .dc-title (subheadline semibold, tinted) */
+.grind-age-meta > .t-eyebrow,
+.ga-pace > .t-eyebrow {
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  font-weight: 600;
+}
+
 .ga-pace-note {
   margin: 12px 0 0;
   color: var(--muted);
@@ -376,7 +384,7 @@
 }
 
 :is(.ga-group-net, .ga-years)[data-dir='old'] {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .ga-factors {
@@ -488,7 +496,7 @@
 
 .ga-msg {
   margin: 12px 4px 0;
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .ga-msg[data-ok='true'] {

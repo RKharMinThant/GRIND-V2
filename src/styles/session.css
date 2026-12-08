@@ -173,7 +173,8 @@
   color: var(--text);
 }
 .session-reason {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-footnote) !important;
 }
 .session-reason[data-up='true'] {
@@ -366,7 +367,7 @@
   background: transparent;
   color: var(--text);
   text-align: center;
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-body);
   font-weight: 600;
   font-variant-numeric: tabular-nums;

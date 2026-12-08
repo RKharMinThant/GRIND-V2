@@ -36,7 +36,7 @@
   line-height: 1.3;
   font-weight: 600;
   letter-spacing: 0;
-  color: var(--tone, var(--muted));
+  color: var(--tone-ink, var(--muted));
   white-space: nowrap;
 }
 
@@ -45,7 +45,7 @@
   width: 14px;
   height: 14px;
   fill: none;
-  stroke: var(--tone, var(--muted));
+  stroke: var(--tone-ink, var(--muted));
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -63,7 +63,8 @@
 
 .today-tile-value small {
   margin-left: 2px;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-subhead);
   font-weight: 400;
   letter-spacing: 0;

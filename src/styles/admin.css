@@ -200,7 +200,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: var(--radius-xs);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   font-weight: 500;
   background: var(--accent);
@@ -300,7 +301,8 @@
   height: 16px;
   padding: 0 5px;
   border-radius: var(--radius-xs);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   font-weight: 500;
   background: var(--fill);
@@ -448,20 +450,19 @@
   .invite-table tr:hover td { background: var(--fill); }
 }
 
-.invite-td-code    { font-family: var(--font-num); font-size: 0.78rem; }
+.invite-td-code    { font-family: var(--font-mono); font-size: 0.78rem; }
 .invite-td-uses,
 .invite-td-date,
-.invite-td-expiry  { color: var(--muted); white-space: nowrap; font-family: var(--font-num); font-size: 0.78rem; }
+.invite-td-expiry  { color: var(--muted); white-space: nowrap; font-family: var(--font); font-variant-numeric: tabular-nums; font-size: 0.78rem; }
 .invite-td-actions { white-space: nowrap; display: flex; gap: 6px; align-items: center; }
 .invite-td-note    { color: var(--muted); font-size: 0.78rem; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .invite-code-chip {
-  font-family: var(--font-num);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   background: var(--fill);
   border-radius: var(--radius-xs);
   padding: 2px 6px;
-  letter-spacing: 0.04em;
 }
 
 .invite-no-note {

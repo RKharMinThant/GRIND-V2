@@ -38,7 +38,7 @@
   border: none;
   background: transparent;
   color: var(--text);
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-callout);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -82,7 +82,7 @@
   flex: none;
   min-width: 58px;
   color: var(--muted);
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
@@ -151,7 +151,8 @@
 
 .lift-summary-nums {
   color: var(--accent-ink);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-subhead);
   font-weight: 600;
   line-height: var(--lh-subhead);

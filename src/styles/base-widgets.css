@@ -5,20 +5,20 @@
   gap: 0;
   padding: 2px;
   background: var(--fill);
-  border-radius: var(--radius-sm);
+  border-radius: 9px; /* matches .segmented */
   margin-bottom: 12px;
 }
 
 .theme-seg button {
   min-height: 28px;
   padding: 4px 6px;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.3;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--muted);
+  color: var(--text);
   transition:
     background-color var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
@@ -28,6 +28,9 @@
   background: var(--seg-thumb);
   color: var(--text);
   font-weight: 600;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
 }
 
 .theme-icon-btn {
@@ -114,8 +117,7 @@
 }
 
 .search-input:focus {
-  border-color: var(--accent);
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 0;
 }
 
@@ -168,7 +170,7 @@
 .spinner {
   width: 36px;
   height: 36px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--fill);
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -407,18 +409,23 @@
 /* Metric tones for charts (Sparkline / StackedBar / VitalsSection use .tone-*) */
 .tone-heart {
   --tone: var(--c-heart);
+  --tone-ink: var(--heart-ink);
 }
 .tone-sleep {
   --tone: var(--c-sleep);
+  --tone-ink: var(--sleep-ink);
 }
 .tone-strength {
   --tone: var(--c-strength);
+  --tone-ink: var(--strength-ink);
 }
 .tone-activity {
   --tone: var(--c-activity);
+  --tone-ink: var(--activity-ink);
 }
 .tone-warn {
   --tone: var(--warn);
+  --tone-ink: var(--warn-ink);
 }
 
 /* ── Reduced motion: cross-fades only ──────────────────────────────────────── */
@@ -529,8 +536,7 @@
 }
 
 .duration-pick:focus-within {
-  border-color: var(--accent);
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 0;
 }
 

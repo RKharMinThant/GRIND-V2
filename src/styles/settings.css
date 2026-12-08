@@ -353,7 +353,7 @@
   height: 31px;
   padding: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--switch-off);
   cursor: pointer;
   transition: background-color 250ms var(--ease-out);

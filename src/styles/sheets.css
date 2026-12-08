@@ -142,7 +142,7 @@
 }
 
 .sheet-action--danger {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .sheet-action:active:not(:disabled) {
@@ -294,7 +294,7 @@
   border: none;
   background: transparent;
   color: var(--text);
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
@@ -337,7 +337,8 @@
   background-repeat: no-repeat;
   background-position: right 9px center;
   color: var(--text);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-subhead);
   line-height: var(--lh-body);
   text-align: left;
@@ -505,7 +506,8 @@ button.list-row:disabled {
 .list-row-trail {
   flex: none;
   align-self: center;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-footnote);
   font-weight: 500;
   color: var(--accent-ink);
@@ -636,7 +638,8 @@ button.list-row:disabled {
   border-radius: var(--radius-xs);
   background: var(--photo-remove-bg);
   color: var(--media-title);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 10.5px;
   font-weight: 500;
 }
@@ -664,7 +667,8 @@ button.list-row:disabled {
 }
 
 .sheet-review-value {
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-subhead);
   flex: 1;
   min-width: 0;
@@ -675,7 +679,7 @@ button.list-row:disabled {
 /* Destructive row at the bottom of a sheet */
 .sheet-danger-row {
   justify-content: center;
-  color: var(--danger);
+  color: var(--danger-ink);
   font-weight: 400;
 }
 

@@ -102,7 +102,7 @@
   gap: 2px 8px;
 }
 .nut-remaining {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   font-weight: 500;
   color: var(--text);
@@ -147,7 +147,8 @@
   gap: 4px;
   margin: 0;
   color: var(--activity-ink);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
 .nut-info {

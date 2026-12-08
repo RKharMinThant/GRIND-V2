@@ -46,8 +46,8 @@
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .tr-chip[aria-current='true'] {
-  color: var(--accent-text);
-  background: var(--accent);
+  color: var(--accent-ink);
+  background: var(--accent-dim);
 }
 .tr-chip:focus-visible,
 .tr-link:focus-visible,
@@ -300,7 +300,8 @@
 .dp-stats dd {
   margin: 0;
   text-align: right;
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-body);
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -459,7 +460,8 @@
   border-radius: var(--radius);
   background: var(--fill);
   color: var(--text);
-  font-family: var(--font-num);
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
   font-size: 17px;
 }
 .dp-weight-input:focus-visible {

@@ -440,7 +440,7 @@ button.settings-card:active,
 .field input[type='number'],
 .field input[inputmode='decimal'],
 .field input[inputmode='numeric'] {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-variant-numeric: tabular-nums;
 }
 

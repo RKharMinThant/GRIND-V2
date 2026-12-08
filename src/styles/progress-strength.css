@@ -1,6 +1,6 @@
 /* Strength progress (LiftProgressSheet): personal bests and estimated 1RM trend */
 .strength-latest {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-callout);
   font-weight: 700;
   font-variant-numeric: tabular-nums;

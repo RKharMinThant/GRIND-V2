@@ -80,7 +80,7 @@
 }
 
 .log-card-extras {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
@@ -107,7 +107,7 @@
 }
 
 .log-card-kcal {
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -184,7 +184,7 @@
 
 .detail-readout dd {
   margin: 0;
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-size: var(--fs-callout);
   line-height: 1.2;
   font-weight: 600;
