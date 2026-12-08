@@ -1,11 +1,11 @@
-/* ── Panels ────────────────────────────────────────────────────────────────────
-   Phosphor: --surface fill, 1px --border outline, --radius-lg corners, 16px padding.
-   No shadow, no gradient. Tiles nested inside use --surface-2 with --radius, no border. */
+/* ── Cards ─────────────────────────────────────────────────────────────────────
+   iOS grouped style: --surface on the grouped --bg, no outline, no shadow, 12px
+   corners, 16px padding. Tiles nested inside use --surface-2 / --fill. */
 .card,
 .health-card,
 .settings-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-lg);
   padding: 16px;
 }
@@ -19,39 +19,37 @@ button.settings-card {
   color: inherit;
 }
 
-/* ── Section header: mono uppercase label above a panel, optional trailing link ── */
+/* ── Section header: Title 3 bold above a group (Health), optional trailing link ── */
 .section-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin: 24px 0 8px;
-  font-family: var(--font-num);
-  font-size: 11px;
-  line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
-  color: var(--muted);
+  margin: 28px 4px 10px;
+  font-family: var(--font-display);
+  font-size: var(--fs-title3);
+  line-height: var(--lh-title3);
+  font-weight: 700;
+  letter-spacing: var(--ls-title3);
+  color: var(--text);
 }
 
 .section-header a,
 .section-header button,
 .section-header-link {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
   line-height: 1.3;
-  font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--accent-ink);
   text-decoration: none;
 }
 
-/* ── Grouped list ──────────────────────────────────────────────────────────── */
+/* ── Inset grouped list ────────────────────────────────────────────────────── */
 .list-group {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: none;
   border-radius: var(--radius-lg);
   overflow: hidden;
 }
@@ -73,14 +71,14 @@ button.settings-card {
   text-decoration: none;
 }
 
-/* 1px separator between rows only */
+/* Hairline separator between rows, inset from the leading edge */
 .list-row + .list-row::after {
   content: '';
   position: absolute;
   top: 0;
   left: 16px;
   right: 0;
-  height: 1px;
+  height: 0.5px;
   background: var(--separator);
   pointer-events: none;
 }
@@ -90,57 +88,58 @@ button.settings-card {
   max-width: 60%;
 }
 
-/* Key / value: the value is a readout */
+/* Key / value: trailing value in secondary label colour */
 .list-row-value {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-num);
+  font-family: var(--font);
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs-subhead);
+  font-size: var(--fs-body);
   color: var(--muted);
   text-align: right;
 }
 
-/* Navigation row: trailing chevron */
+/* Navigation row: trailing chevron (tertiary label, semibold) */
 .list-row--nav::before {
   content: '';
   order: 3;
   flex: none;
   width: 8px;
   height: 8px;
-  margin-left: 4px;
+  margin-left: 2px;
   margin-right: 2px;
-  border-top: 1.5px solid var(--muted-2);
-  border-right: 1.5px solid var(--muted-2);
-  transform: rotate(45deg) scale(0.85);
+  border-top: 2px solid var(--muted-2);
+  border-right: 2px solid var(--muted-2);
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.9);
   box-sizing: border-box;
 }
 
-/* Pressed row: highlight instead of a scale (rows span the panel edge to edge) */
+/* Pressed row: highlight instead of a scale (rows span the card edge to edge) */
 button.list-row:active,
 a.list-row:active {
   transform: none;
-  background: var(--fill);
+  background: var(--surface-3);
 }
 
 @media (hover: hover) and (pointer: fine) {
   button.list-row:hover,
   a.list-row:hover {
-    background: var(--fill);
+    background: var(--ghost-hover-bg);
   }
 }
 
-/* ── Segmented control ─────────────────────────────────────────────────────── */
+/* ── Segmented control: iOS track + raised thumb ───────────────────────────── */
 .segmented,
 .mode-seg {
   display: inline-flex;
   gap: 0;
   padding: 2px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  background: var(--fill);
+  border: none;
+  border-radius: 9px;
 }
 
 .segmented--full {
@@ -153,14 +152,13 @@ a.list-row:active {
   flex: 1 1 0;
   min-height: 28px;
   padding: 4px 12px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-num);
-  font-size: 11px;
+  border-radius: 7px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.3;
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
-  color: var(--muted);
+  letter-spacing: 0;
+  color: var(--text);
   background: transparent;
   white-space: nowrap;
   text-align: center;
@@ -170,34 +168,36 @@ a.list-row:active {
 .segmented button[aria-pressed='true'],
 .segmented button[aria-selected='true'],
 .mode-seg button.active {
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  background: var(--seg-thumb);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 3px 1px rgba(0, 0, 0, 0.04);
 }
 
-/* ── Chips / badges / tags: outlined, mono ─────────────────────────────────── */
+/* ── Chips / badges / tags: filled capsules ────────────────────────────────── */
 .chip,
 .badge,
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 9px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: transparent;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: var(--fill);
   color: var(--muted);
-  font-family: var(--font-num);
-  font-size: 10.5px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.3;
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
 .chip--accent,
 .badge.done {
   background: var(--accent-dim);
-  border-color: transparent;
   color: var(--accent-ink);
 }
 

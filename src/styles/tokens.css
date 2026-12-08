@@ -1,69 +1,72 @@
-/* ── Theme tokens — GRIND lime instrument ────────────────────────────────────
-   Dark: near-neutral black with a faint green cast, bone text, lime signal.
-   Light: cool paper, ink text, deep olive for lime-as-text. Panels are outlined, not shadowed.
-   Lime is a fill / signal; use --accent-ink when lime is TEXT or an icon. */
+/* ── Theme tokens — Apple HIG semantic colours, lime as the app tint ─────────
+   Structure follows iOS grouped style (Health / Settings): a grouped background,
+   borderless rounded cards that separate by tone alone, hairline separators,
+   system label opacities. Lime is the tint: a FILL (buttons, rings, selection).
+   When the tint is TEXT or an icon, use --accent-ink (lime in dark, deep green in light). */
 :root,
 [data-theme='dark'] {
-  /* Surfaces */
-  --bg: #0b0c0a;
-  --bg-elevated: #111310;
-  --surface: #141612; /* panels */
-  --surface-2: #1c1f19; /* tiles / inputs inside panels */
-  --surface-3: #262a22;
-  --fill: rgba(232, 240, 220, 0.08); /* segmented controls, chips */
-  /* Text */
-  --text: #eef2e6;
-  --muted: rgba(238, 242, 230, 0.62);
-  --muted-2: rgba(238, 242, 230, 0.36);
-  /* Lines: panels are drawn with these */
-  --border: rgba(238, 242, 230, 0.12);
-  --border-strong: rgba(238, 242, 230, 0.22);
-  --separator: rgba(238, 242, 230, 0.1);
+  /* Surfaces: systemBackground / secondary / tertiary (grouped, dark) */
+  --bg: #000000;
+  --bg-elevated: #1c1c1e;
+  --surface: #1c1c1e; /* cards, grouped lists */
+  --surface-2: #2c2c2e; /* tiles / inputs inside cards */
+  --surface-3: #3a3a3c;
+  --fill: rgba(118, 118, 128, 0.24); /* tertiarySystemFill: segmented, chips, fields */
+  --seg-thumb: #636366;
+  --switch-off: rgba(120, 120, 128, 0.32);
+  /* Text: label / secondaryLabel / tertiaryLabel */
+  --text: #ffffff;
+  --muted: rgba(235, 235, 245, 0.6);
+  --muted-2: rgba(235, 235, 245, 0.3);
+  /* Cards have no outline; --border stays for the few controls that need an edge */
+  --border: transparent;
+  --border-strong: rgba(84, 84, 88, 0.65); /* separator */
+  --separator: rgba(84, 84, 88, 0.65);
   --highlight: transparent;
-  /* Brand: lime */
+  /* Tint: lime */
   --accent: #c8f135;
-  --accent-soft: #a8d12a;
-  --accent-text: #0a0c08; /* text ON lime */
+  --accent-soft: #b5dc2a;
+  --accent-text: #0b0d06; /* text ON lime */
   --accent-ink: #c8f135; /* lime used as text / icons */
-  --logo-body: #eef2e6;
+  --logo-body: #ffffff;
   --logo-cut: #c8f135;
   --logo-shadow: 0.42;
   --ring-accent: #c8f135;
-  --accent-dim: rgba(200, 241, 53, 0.14);
+  --accent-dim: rgba(200, 241, 53, 0.16);
   --accent-glow: transparent;
-  /* Metric colours, tuned to sit beside lime */
-  --c-heart: #ff6b5b;
-  --c-sleep: #a395ff;
-  --c-strength: #ff8a3d;
-  --c-activity: #5fd0c5;
+  /* Metric colours: Apple system colours (dark variants) */
+  --c-heart: #ff453a; /* systemRed */
+  --c-sleep: #5e5ce6; /* systemIndigo */
+  --c-strength: #ff9f0a; /* systemOrange */
+  --c-activity: #40c8e0; /* systemTeal */
   --activity-ink: var(--c-activity);
   --heart-ink: var(--c-heart);
-  --sleep-ink: var(--c-sleep);
+  --sleep-ink: #7d7aff;
   --strength-ink: var(--c-strength);
   --danger-ink: var(--danger);
   --ice: var(--c-activity);
-  --ice-dim: color-mix(in srgb, var(--c-activity) 16%, transparent);
-  --warn: #ffd166;
-  --warn-ink: #ffd166;
-  --danger: #ff5a4a;
-  --danger-dim: color-mix(in srgb, var(--danger) 16%, transparent);
-  --good: #5fd0a0;
-  --good-ink: #5fd0a0;
-  --warm: #c4b8a5;
+  --ice-dim: color-mix(in srgb, var(--c-activity) 18%, transparent);
+  --warn: #ffd60a; /* systemYellow */
+  --warn-ink: #ffd60a;
+  --danger: #ff453a;
+  --danger-dim: color-mix(in srgb, var(--danger) 18%, transparent);
+  --good: #30d158; /* systemGreen */
+  --good-ink: #30d158;
+  --warm: #ac8e68; /* systemBrown */
   --glow-strength: 0;
   --wash-strength: 0;
-  /* Materials (nav bars, toasts) */
-  --material-bar: rgba(11, 12, 10, 0.86);
-  --material-filter: saturate(140%) blur(18px);
+  /* Materials: chrome (tab bar, nav bar, toasts) */
+  --material-bar: rgba(22, 22, 24, 0.78);
+  --material-filter: saturate(180%) blur(20px);
   --topbar-bg: var(--material-bar);
   --dock-bg: var(--material-bar);
   /* Overlays */
-  --overlay-bg: rgba(3, 4, 2, 0.72);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
   --scrim-from: rgba(0, 0, 0, 0.85);
   --media-title: #ffffff;
   --media-date: rgba(255, 255, 255, 0.75);
-  --photo-remove-bg: rgba(0, 0, 0, 0.75);
-  --ghost-hover-bg: rgba(238, 242, 230, 0.05);
+  --photo-remove-bg: rgba(0, 0, 0, 0.6);
+  --ghost-hover-bg: rgba(118, 118, 128, 0.12);
   /* Retired decoration — names kept so older rules resolve to "nothing" */
   --hero-mid: var(--surface);
   --grid-line: transparent;
@@ -72,89 +75,91 @@
   --ambient-2: transparent;
   --ambient-3: transparent;
   --auth-brand-bg: var(--bg-elevated);
-  /* Elevation: outlines, not shadows */
+  /* Elevation: tone, not shadows */
   --shadow-card: none;
   --shadow-dock: none;
   --shadow-log: none;
   --shadow-log-hover: none;
-  --sheet-shadow: 0 -12px 48px rgba(0, 0, 0, 0.55);
-  /* Chart kit. cat-* validated with the dataviz validator against --surface (#141612) */
+  --sheet-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  /* Chart kit. cat-* checked against --surface (#1c1c1e) */
   --chart-line: #c8f135;
   --chart-fill: #c8f135;
-  --cat-1: #7fa016;
-  --cat-2: #9085e9;
-  --cat-3: #d95926;
-  --cat-4: #199e70;
-  --cat-5: #c98500;
-  --cat-6: #d55181;
-  --cat-7: #3987e5;
-  --cat-8: #e66767;
+  --cat-1: #c8f135;
+  --cat-2: #5e5ce6;
+  --cat-3: #ff9f0a;
+  --cat-4: #30d158;
+  --cat-5: #ffd60a;
+  --cat-6: #ff375f;
+  --cat-7: #0a84ff;
+  --cat-8: #ff453a;
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  --bg: #f1f3ec;
-  --bg-elevated: #fafbf7;
-  --surface: #fafbf7;
-  --surface-2: #e9ece2;
-  --surface-3: #dde1d4;
-  --fill: rgba(30, 40, 15, 0.07);
-  --text: #151811;
-  --muted: rgba(21, 24, 17, 0.66);
-  --muted-2: rgba(21, 24, 17, 0.38);
-  --border: rgba(30, 40, 15, 0.16);
-  --border-strong: rgba(30, 40, 15, 0.28);
-  --separator: rgba(30, 40, 15, 0.12);
+  --bg: #f2f2f7; /* systemGroupedBackground */
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-3: #e5e5ea;
+  --fill: rgba(118, 118, 128, 0.12);
+  --seg-thumb: #ffffff;
+  --switch-off: rgba(120, 120, 128, 0.16);
+  --text: #000000;
+  --muted: rgba(60, 60, 67, 0.6);
+  --muted-2: rgba(60, 60, 67, 0.3);
+  --border: transparent;
+  --border-strong: rgba(60, 60, 67, 0.29);
+  --separator: rgba(60, 60, 67, 0.29);
   --highlight: transparent;
   --accent: #c8f135;
-  --accent-soft: #d8ff52;
-  --accent-text: #0a0c08;
-  --accent-ink: #4a6800; /* deep olive, ~6:1 on paper */
-  --logo-body: #151811;
+  --accent-soft: #d6fa55;
+  --accent-text: #0b0d06;
+  --accent-ink: #3f6a00; /* deep green, ~6.5:1 on white */
+  --logo-body: #000000;
   --logo-cut: #5e8000;
   --logo-shadow: 0.35;
-  --ring-accent: #a6d608;
-  --accent-dim: rgba(200, 241, 53, 0.3);
+  --ring-accent: #9fd000;
+  --accent-dim: rgba(160, 205, 20, 0.2);
   --accent-glow: transparent;
-  --c-heart: #e0483a;
-  --c-sleep: #6b58d6;
-  --c-strength: #e06a1a;
-  --c-activity: #1f9e94;
-  --warn: #f2b632;
-  --warn-ink: #855f00;
-  --danger: #d93a2b;
-  --good: #1f9e6a;
-  --good-ink: #0e7350;
-  /* Deeper than the fills so text reaches 4.5:1 on paper */
-  --activity-ink: #0e6e67;
-  --heart-ink: #ad2a1e;
-  --sleep-ink: #4a3aa8;
-  --strength-ink: #9a4300;
-  --danger-ink: #ad2a1e;
-  --warm: #8a7a55;
+  --c-heart: #ff3b30;
+  --c-sleep: #5856d6;
+  --c-strength: #ff9500;
+  --c-activity: #30b0c7;
+  --warn: #ffcc00;
+  --warn-ink: #8a6400;
+  --danger: #ff3b30;
+  --good: #34c759;
+  --good-ink: #1f7a36;
+  /* Deeper than the fills so text reaches 4.5:1 on white */
+  --activity-ink: #0e6f80;
+  --heart-ink: #c4241a;
+  --sleep-ink: #4240b0;
+  --strength-ink: #a85200;
+  --danger-ink: #c4241a;
+  --warm: #8a6d47;
   --glow-strength: 0;
   --wash-strength: 0;
-  --material-bar: rgba(241, 243, 236, 0.86);
-  --overlay-bg: rgba(15, 20, 8, 0.38);
+  --material-bar: rgba(249, 249, 249, 0.8);
+  --overlay-bg: rgba(0, 0, 0, 0.3);
   --scrim-from: rgba(0, 0, 0, 0.78);
   --media-date: rgba(255, 255, 255, 0.85);
-  --photo-remove-bg: rgba(0, 0, 0, 0.7);
-  --ghost-hover-bg: rgba(30, 40, 15, 0.05);
+  --photo-remove-bg: rgba(0, 0, 0, 0.55);
+  --ghost-hover-bg: rgba(118, 118, 128, 0.08);
   --shadow-card: none;
   --shadow-log: none;
   --shadow-log-hover: none;
-  --sheet-shadow: 0 -8px 32px rgba(30, 40, 15, 0.14);
-  /* Chart kit. cat-* validated against --surface (#fafbf7); lime deepened to read on paper */
-  --chart-line: #6f9600;
-  --chart-fill: #6f9600;
-  --cat-1: #6f9600;
-  --cat-2: #6250d6;
-  --cat-3: #eb6834;
-  --cat-4: #199e70;
-  --cat-5: #b87700;
-  --cat-6: #d55181;
-  --cat-7: #2a78d6;
-  --cat-8: #e34948;
+  --sheet-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
+  /* Chart kit. cat-* checked against --surface (#ffffff); lime deepened to read on white */
+  --chart-line: #6f9e00;
+  --chart-fill: #8cc200;
+  --cat-1: #6f9e00;
+  --cat-2: #5856d6;
+  --cat-3: #ff9500;
+  --cat-4: #28a745;
+  --cat-5: #c99700;
+  --cat-6: #ff2d55;
+  --cat-7: #007aff;
+  --cat-8: #ff3b30;
   color-scheme: light;
 }
 
@@ -184,21 +189,22 @@
 
 /* ── Non-colour tokens ─────────────────────────────────────────────────────── */
 :root {
-  /* Instrument corners: tight, machined */
-  --radius-xs: 4px;
-  --radius-sm: 6px; /* inputs, small buttons */
-  --radius: 8px; /* buttons, grouped lists */
-  --radius-lg: 10px; /* panels */
-  --radius-xl: 14px; /* sheets */
+  /* iOS continuous-feeling corners */
+  --radius-xs: 6px;
+  --radius-sm: 8px; /* inputs, small buttons */
+  --radius: 10px; /* buttons, grouped lists */
+  --radius-lg: 12px; /* cards */
+  --radius-xl: 16px; /* sheets */
+  --radius-pill: 999px;
 
   /* SF Pro everywhere (system face on Apple devices, Inter elsewhere). Readouts use the same
      family with tabular figures so columns of numbers line up; SF Mono only for true code. */
   --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, sans-serif;
-  --font-num: var(--font-display);
+  --font-num: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; /* Health-style rounded numerals */
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
   --font-brand: var(--font-display);
-  --ls-label: 0.06em; /* uppercase labels */
+  --ls-label: 0; /* labels are sentence case now; no tracking */
 
   /* Type scale (iOS text styles) */
   --fs-large-title: 2.125rem;
@@ -248,7 +254,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* sheets / drawers */
-  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1); /* subtle overshoot only */
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1); /* subtle overshoot only, after a flick */
   --dur-press: 120ms; /* pressed feedback */
   --dur-fast: 180ms;
   --dur-ui: 250ms;

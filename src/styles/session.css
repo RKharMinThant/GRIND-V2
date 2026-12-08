@@ -661,10 +661,9 @@
   padding: 2px 8px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-xs);
-  font-family: var(--font-num);
-  font-size: 10px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .tpl-card-sub,

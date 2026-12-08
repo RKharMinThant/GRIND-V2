@@ -22,10 +22,9 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-family: var(--font-num);
-  font-size: 11px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   margin-left: auto;
 }
 .tc-table-btn[aria-expanded='true'] {
@@ -224,10 +223,9 @@
   top: 0;
   background: var(--surface);
   color: var(--muted);
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
 }
 .tc-table tbody th {
   color: var(--muted);
@@ -316,10 +314,9 @@
   box-sizing: content-box;
 }
 .dc-title {
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .dc-value,
@@ -431,10 +428,9 @@
   gap: 4px;
 }
 .mcp-title {
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .mcp-value {
@@ -455,10 +451,9 @@
   background: var(--surface);
 }
 .mcp-stats dt {
-  font-family: var(--font-num);
-  font-size: 10px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .mcp-stats dd {

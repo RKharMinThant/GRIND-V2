@@ -50,11 +50,10 @@
 }
 
 .share-weekstep-label {
-  font-family: var(--font-num);
-  font-size: 12px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--text);
 }
 

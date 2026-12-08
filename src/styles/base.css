@@ -137,12 +137,12 @@ img {
   letter-spacing: var(--ls-caption);
 }
 
-/* Readouts: mono, tabular, never uppercase */
+/* Readouts: SF Pro Rounded, tabular, like Health */
 .num {
   font-family: var(--font-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  letter-spacing: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   line-height: 1.1;
   text-transform: none;
 }
@@ -168,24 +168,23 @@ img {
   font-variant-numeric: tabular-nums;
 }
 
-/* Labels: mono uppercase caption in --muted */
+/* Labels: footnote, sentence case, secondary label colour */
 .label {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.3;
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
-/* Page titles: SF Pro Display, sentence case, left-aligned, sits 8px under the top bar */
+/* Page titles: iOS Large Title (34pt bold), left-aligned under the nav bar */
 .page-title {
   font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1.12;
+  font-size: var(--fs-large-title);
+  line-height: var(--lh-large-title);
   font-weight: 700;
-  letter-spacing: -0.022em;
+  letter-spacing: var(--ls-large-title);
   text-align: left;
 }
 
@@ -316,20 +315,20 @@ button.settings-card:active,
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  font-family: var(--font-display);
-  font-size: 1rem;
+  font-family: var(--font);
+  font-size: var(--fs-headline);
   line-height: 1.25;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  border-radius: var(--radius);
-  border: 1px solid transparent;
+  letter-spacing: var(--ls-headline);
+  border-radius: var(--radius-lg);
+  border: none;
   white-space: nowrap;
   -webkit-user-select: none;
   user-select: none;
 }
 
 .btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -338,21 +337,19 @@ button.settings-card:active,
   color: var(--accent-text);
 }
 
+/* Gray (secondary) button: system fill, tinted label — iOS .bordered */
 .btn-ghost {
-  background: transparent;
-  border-color: var(--border-strong);
-  color: var(--text);
+  background: var(--fill);
+  color: var(--accent-ink);
 }
 
 .btn-ice {
-  background: transparent;
-  border-color: var(--ice);
+  background: var(--ice-dim);
   color: var(--activity-ink);
 }
 
 .btn-danger {
-  background: transparent;
-  border-color: var(--danger);
+  background: var(--danger-dim);
   color: var(--danger-ink);
 }
 
@@ -360,19 +357,18 @@ button.settings-card:active,
   .btn-primary:hover:not(:disabled) {
     filter: brightness(1.06);
   }
-  .btn-ghost:hover:not(:disabled) {
-    background: var(--ghost-hover-bg);
-  }
-  .btn-danger:hover:not(:disabled) {
-    background: var(--danger-dim);
+  .btn-ghost:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled),
+  .btn-ice:hover:not(:disabled) {
+    filter: brightness(0.96);
   }
 }
 
 .btn-sm {
   min-height: 34px;
   padding: 0 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-subhead);
   line-height: 1.25;
 }
 
@@ -391,15 +387,15 @@ button.settings-card:active,
   padding: 0;
   display: inline-grid;
   place-items: center;
-  border-radius: var(--radius);
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--muted);
+  border-radius: 50%;
+  background: var(--fill);
+  border: none;
+  color: var(--accent-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-icon:hover {
-    color: var(--text);
+    filter: brightness(0.96);
   }
 }
 
@@ -412,12 +408,11 @@ button.settings-card:active,
 }
 
 .field label {
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   line-height: 1.3;
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -426,10 +421,10 @@ button.settings-card:active,
 .field select {
   width: 100%;
   min-height: 44px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
+  background: var(--fill);
+  border: none;
+  border-radius: var(--radius);
+  padding: 11px 14px;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   outline: none;
@@ -452,8 +447,7 @@ button.settings-card:active,
 .field input:focus,
 .field textarea:focus,
 .field select:focus {
-  border-color: var(--accent);
-  outline: 1px solid var(--accent);
+  outline: 2px solid var(--accent-ink);
   outline-offset: 0;
 }
 

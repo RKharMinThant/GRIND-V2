@@ -36,11 +36,10 @@
   flex: 1 0 auto;
   min-height: 44px;
   padding: 0 12px;
-  font-family: var(--font-num);
-  font-size: 11px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
   font-weight: 500;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  letter-spacing: 0;
   white-space: nowrap;
   color: var(--muted);
   background: transparent;
@@ -230,10 +229,9 @@
 }
 .detail-sub {
   margin: 4px 0 0;
-  font-family: var(--font-num);
-  font-size: 11px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -306,10 +304,9 @@
   border-bottom: 0;
 }
 .dp-stats dt {
-  font-family: var(--font-num);
-  font-size: 10px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .dp-stats dd {
@@ -476,10 +473,9 @@
   padding: 14px 16px;
 }
 .dp-weight-label {
-  font-family: var(--font-num);
-  font-size: 10.5px;
-  letter-spacing: var(--ls-label);
-  text-transform: uppercase;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  letter-spacing: 0;
   color: var(--muted);
 }
 .dp-weight-row {
