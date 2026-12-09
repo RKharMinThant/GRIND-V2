@@ -164,9 +164,7 @@
 .fh-tip {
   margin: 4px 0 0;
   padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--text);
+  color: var(--muted);
 }
 
 /* ── Page header ───────────────────────────────────────────────────────────── */
@@ -186,6 +184,11 @@
 }
 .food-targets-btn {
   grid-area: targets;
+  min-height: 44px;
+  padding: 0 4px;
+  background: none;
+  color: var(--accent-ink);
+  font-size: var(--fs-body);
 }
 .food-date {
   grid-area: date;
@@ -266,7 +269,13 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding-block: 20px;
+  padding-block: 4px 0;
+}
+/* Ring and macro bars share one card */
+.fh-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 .fh-ring {
   position: relative;
@@ -313,7 +322,7 @@
   font-size: 48px;
   line-height: 1;
   font-weight: 700;
-  color: var(--accent-ink);
+  color: var(--text);
 }
 .fh-ring[data-over='true'] .fh-num {
   color: var(--danger-ink);
@@ -344,25 +353,12 @@
   gap: 8px;
 }
 .fh-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
-  color: var(--text);
+  padding: 0 8px;
+  color: var(--muted);
   font-family: var(--font);
   font-size: var(--fs-footnote);
-  font-weight: 500;
-  letter-spacing: 0;
   font-variant-numeric: tabular-nums;
-}
-.fh-chip-swatch {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ring-accent) 45%, transparent);
 }
 .fh-tip {
   max-width: 300px;
@@ -414,7 +410,7 @@
   line-height: 1.3;
   color: var(--muted);
 }
-.fm-row:has(.fm-bar[data-tone='protein']) .fm-name { color: var(--accent-ink); }
+.fm-row:has(.fm-bar[data-tone='protein']) .fm-name { color: var(--text); }
 .fm-row:has(.fm-bar[data-tone='carbs']) .fm-name { color: var(--strength-ink); }
 .fm-row:has(.fm-bar[data-tone='fat']) .fm-name { color: var(--sleep-ink, var(--c-sleep)); }
 .fm-row:has(.fm-bar[data-tone='fiber']) .fm-name { color: var(--good-ink); }
@@ -534,8 +530,9 @@ h2.af-panel-title {
   transition-timing-function: var(--ease-out);
 }
 .fw-day[data-selected='true'] .fw-date {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--fill);
+  color: var(--text);
+  font-weight: 700;
 }
 .fw-today {
   width: 4px;
@@ -561,7 +558,7 @@ h2.af-panel-title {
   padding-inline: 16px 0;
 }
 .food-slot-name {
-  margin: 0;
+  margin: 8px 0 0;
   font-family: var(--font-display);
   font-size: var(--fs-title3);
   line-height: var(--lh-title3);
@@ -592,6 +589,10 @@ h2.af-panel-title {
 .food-slot-menu .rm-btn {
   width: 36px;
   height: 36px;
+}
+.food-add-row {
+  color: var(--accent-ink);
+  justify-content: flex-start;
 }
 .food-slot-empty {
   width: 100%;
@@ -657,9 +658,7 @@ h2.af-panel-title {
   font-family: var(--font);
 }
 .food-item-nums {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  color: var(--muted);
   text-align: right;
   font-size: var(--fs-subhead);
 }
@@ -985,18 +984,10 @@ h2.af-panel-title {
 }
 .af-badge {
   flex: none;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.4;
-  font-weight: 500;
-  background: var(--accent-dim);
-  color: var(--accent-ink);
-}
-.af-badge[data-kind='packaged'] {
-  background: var(--ice-dim);
-  color: var(--activity-ink);
+  color: var(--muted);
 }
 
 /* Skeleton rows hold the results' place so nothing jumps when they land */
@@ -1135,8 +1126,9 @@ h2.af-panel-title {
   padding-inline: 14px;
 }
 .af-chip[aria-pressed='true'] {
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  background: var(--seg-thumb);
+  color: var(--text);
+  font-weight: 600;
 }
 .af-preview {
   display: flex;

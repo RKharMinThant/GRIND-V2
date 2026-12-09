@@ -1,6 +1,6 @@
 /* ── Body (a Trends segment) ───────────────────────────────────────────────────
    A slim sync row, then Activity / Heart / Sleep / Night vitals, each a Health-style
-   category: coloured title above a borderless card. Trends owns the title and the segmented control. */
+   category: Title 3 with a small coloured icon above a borderless card. Trends owns the title and the segmented control. */
 .body-head {
   display: flex;
   align-items: center;
@@ -37,25 +37,30 @@
   color: var(--muted);
 }
 
-/* Category colour: section title takes the metric ink, with a dot */
+/* Section title: Title 3 on the background, the metric colour only on a small icon */
 .body-section[data-tone] .section-header h2 {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--tone-ink);
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text);
 }
-.body-section[data-tone] .section-header h2::before {
-  content: '';
+.body-section-icon {
   flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--tone-ink);
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--tone-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .body-section[data-tone='activity'] { --tone-ink: var(--activity-ink); }
 .body-section[data-tone='heart'] { --tone-ink: var(--heart-ink); }
 .body-section[data-tone='sleep'] { --tone-ink: var(--sleep-ink); }
-.body-section[data-tone='vitals'] { --tone-ink: var(--accent-ink); }
+.body-section[data-tone='vitals'] { --tone-ink: var(--good-ink); }
 
 .body-section-error {
   display: flex;
@@ -98,22 +103,40 @@
   50% { opacity: 0.5; }
 }
 
-/* Label above value, 12px inside */
-.body-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+/* Label/value pairs in one row, split by 0.5px hairlines (no nested boxes) */
+.body-stats,
+.body-tiles {
+  display: flex;
   margin-top: 16px;
+  padding-top: 12px;
+  border-top: 0.5px solid var(--separator);
+}
+.body-tiles {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
 }
 
-.body-stats > div {
+.body-stats > div,
+.body-tiles > .body-tile {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
   min-width: 0;
+  padding: 0 12px;
+}
+.body-stats > div:first-child,
+.body-tiles > .body-tile:first-child {
+  padding-left: 0;
+}
+.body-stats > div:last-child,
+.body-tiles > .body-tile:last-child {
+  padding-right: 0;
+}
+.body-stats > div + div,
+.body-tiles > .body-tile + .body-tile {
+  border-left: 0.5px solid var(--separator);
 }
 
 .body-stats .label {
@@ -140,6 +163,21 @@
 
 .body-stats + .stacked-bar {
   margin-top: 16px;
+}
+
+/* Sync: a plain tinted text button */
+.body-head .btn {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-ink);
+  font-size: var(--fs-subhead);
+  font-weight: 400;
+}
+.body-head .btn:disabled {
+  color: var(--muted);
 }
 
 .body-head .btn-sm {
@@ -170,23 +208,30 @@
   color: var(--muted);
 }
 
-.body-tiles,
 .vitals-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
 }
 
 .body-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
   min-width: 0;
   text-align: left;
   color: var(--text);
+}
+
+.vitals-grid > .body-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 0.5px solid var(--separator);
+}
+.vitals-grid > .body-tile:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.vitals-grid > .body-tile:last-child {
+  padding-bottom: 0;
 }
 
 .body-tile-value {
@@ -241,10 +286,6 @@
   cursor: pointer;
 }
 
-.vitals-tile.expanded {
-  grid-column: 1 / -1;
-}
-
 .vitals-note {
   font-size: var(--fs-footnote);
   line-height: 1.4;
@@ -272,17 +313,13 @@
 .body-connect-mark {
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-lg);
-  background: var(--accent-dim);
 }
 
 .body-connect-mark svg {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   fill: none;
-  stroke: var(--accent-ink);
+  stroke: var(--muted);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;

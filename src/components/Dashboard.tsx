@@ -6,7 +6,7 @@ import { readinessView, ZONE_INFO } from '../health/readiness'
 import type { HealthWorkout } from '../health/types'
 import type { HealthState } from '../health/useHealth'
 import { DEFAULT_DISTANCE_UNIT, DEFAULT_WEEK_START, DEFAULT_WEIGHT_UNIT, formatDistance, type DistanceUnit, type WeekStart, type WeightUnit } from '../lib/units'
-import { addDays, greetingForHour, startOfWeek, toLocalDateString, weekSessionCount } from '../lib/dates'
+import { addDays, friendlyDateShort, greetingForHour, startOfWeek, toLocalDateString, weekSessionCount } from '../lib/dates'
 import type { StreakStats } from '../lib/streaks'
 import { isRestLog, type Log } from '../types/database'
 import type { GrindAgeState } from '../hooks/useGrindAge'
@@ -16,9 +16,8 @@ import { fmtInt, kgToLb } from '../lib/nutritionUi'
 import type { LiftHistoryPoint } from '../lib/overload'
 import { liftingVolumeByDay, loadSummary } from '../lib/trainingLoad'
 import { computeVerdict } from '../lib/verdict'
-import { DataCard } from './charts/kit/DataCard'
-import { LogCard } from './LogCard'
-import { TodayCard } from './TodayCard'
+import { ActivityRings } from './ActivityRings'
+import { MetricRow, METRIC_ICONS } from './MetricRow'
 import { ResumeBanner } from './session/ResumeBanner'
 import type { SessionDraft } from '../lib/session'
 import { VerdictPanel } from './VerdictPanel'
@@ -75,7 +74,6 @@ function isFresh(date: string | undefined, today: string): boolean {
 export function Dashboard({
   logs,
   stats,
-  photoUrls,
   displayName,
   weeklyGoal,
   onOpenLog,
@@ -149,9 +147,15 @@ export function Dashboard({
     if (pick) onOpenLog(pick.id)
   }
 
+  // Ring progress. Calories only count once targets exist; steps only from a connected tracker.
+  const steps = connected ? health.today?.steps ?? null : null
+  const kcalTarget = nutrition.targets ? nutrition.targets.kcal + nutrition.bonus : 0
+  const kcalProgress = kcalTarget > 0 ? foodTotals.kcal / kcalTarget : 0
+  const stepProgress = steps != null && stepGoal > 0 ? steps / stepGoal : 0
+
   const dateEyebrow = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
 
-  // ── Cards ──
+  // ── Rows ──
   const weekStartDate = startOfWeek(today, weekStart)
   const logged = new Set(logDates)
   const weekDays = Array.from({ length: 7 }, (_, i) => {
@@ -159,31 +163,47 @@ export function Dashboard({
     return { on: logged.has(d), today: d === today }
   })
   const left = goal - weekCount
+  const pct = (n: number) => `${Math.round(Math.max(0, Math.min(1, n)) * 100)}%`
+  const bar = (n: number) => (
+    <span className="mrow-bar">
+      <span style={{ width: pct(n) }} />
+    </span>
+  )
+  const I = METRIC_ICONS
 
-  const cards: { key: string; node: React.ReactNode }[] = []
+  const rows: { key: string; node: React.ReactNode }[] = []
 
-  cards.push({
+  rows.push({
     key: 'week',
     node: (
-      <TodayCard
+      <MetricRow
         title="This week"
+        tone={left <= 0 ? 'good' : 'accent'}
+        icon={I.calendar}
         value={`${weekCount}/${goal}`}
         unit="sessions"
         caption={left <= 0 ? 'Goal hit' : `${left} to go`}
-        days={weekDays}
-        tone={left <= 0 ? 'good' : undefined}
+        visual={
+          <span className="mrow-days">
+            {weekDays.map((d, i) => (
+              <span key={i} className={`${d.on ? 'on' : ''} ${d.today ? 'today' : ''}`.trim()} />
+            ))}
+          </span>
+        }
         ariaLabel={`This week: ${weekCount} of ${goal} sessions. ${left <= 0 ? 'Goal hit' : `${left} to go`}. Open your log`}
         onOpen={onViewAll}
       />
     ),
   })
 
-  cards.push({
+  rows.push({
     key: 'streak',
     node:
       stats.current > 0 ? (
-        <TodayCard
+        <MetricRow
           title="Streak"
+          tone="warn"
+          icon={I.flame}
           value={stats.current}
           unit={stats.current === 1 ? 'day' : 'days'}
           caption={stats.best > stats.current ? `Best ${stats.best} days` : 'Your best yet'}
@@ -191,50 +211,68 @@ export function Dashboard({
           onOpen={onViewAll}
         />
       ) : (
-        <TodayCard title="Streak" empty="Log a session to start a streak" onOpen={onLogToday} />
+        <MetricRow title="Streak" tone="warn" icon={I.flame} empty="Log a session to start a streak" onOpen={onLogToday} />
       ),
   })
 
+  const calIcon = I.fork
   if (nutrition.error && !nutrition.targets) {
-    cards.push({ key: 'food', node: <TodayCard title="Calories" empty="Could not load targets. Tap to retry" onOpen={() => void nutrition.refreshWeight()} /> })
+    rows.push({ key: 'food', node: <MetricRow title="Calories" tone="strength" icon={calIcon} empty="Could not load targets. Tap to retry" onOpen={() => void nutrition.refreshWeight()} /> })
   } else if (foodError) {
-    cards.push({ key: 'food', node: <TodayCard title="Calories" empty="Could not load your food log. Tap to retry" onOpen={() => onRetryFood?.()} /> })
+    rows.push({ key: 'food', node: <MetricRow title="Calories" tone="strength" icon={calIcon} empty="Could not load your food log. Tap to retry" onOpen={() => onRetryFood?.()} /> })
   } else if (nutrition.loading || foodLoading) {
-    cards.push({ key: 'food', node: <DataCard.Skeleton /> })
+    rows.push({ key: 'food', node: <RowSkeleton /> })
   } else if (!nutrition.targets) {
-    cards.push({ key: 'food', node: <TodayCard title="Calories" empty="Set targets to track calories and protein" onOpen={onSetupTargets} /> })
+    rows.push({ key: 'food', node: <MetricRow title="Calories" tone="strength" icon={calIcon} empty="Set targets to track calories and protein" onOpen={onSetupTargets} /> })
   } else {
     const t = nutrition.targets
-    const kcalTarget = t.kcal + nutrition.bonus
     const pLeft = Math.round(t.protein_g - foodTotals.protein_g)
-    cards.push({
+    rows.push({
       key: 'food',
       node: (
-        <TodayCard
+        <MetricRow
           title="Calories"
+          tone="strength"
+          icon={calIcon}
           value={fmtInt(foodTotals.kcal)}
           unit={`of ${fmtInt(kcalTarget)} kcal`}
-          caption={`Protein ${fmtInt(foodTotals.protein_g)} of ${fmtInt(t.protein_g)} g`}
-          progress={kcalTarget > 0 ? foodTotals.kcal / kcalTarget : 0}
-          ariaLabel={`Calories: ${fmtInt(foodTotals.kcal)} of ${fmtInt(kcalTarget)}. Protein ${fmtInt(foodTotals.protein_g)} of ${fmtInt(t.protein_g)} grams, ${pLeft > 0 ? `${pLeft} to go` : 'target reached'}. Open Food`}
+          visual={bar(kcalProgress)}
+          ariaLabel={`Calories: ${fmtInt(foodTotals.kcal)} of ${fmtInt(kcalTarget)}. Open Food`}
+          onOpen={onOpenFood}
+        />
+      ),
+    })
+    rows.push({
+      key: 'protein',
+      node: (
+        <MetricRow
+          title="Protein"
+          tone="strength"
+          icon={I.bolt}
+          value={fmtInt(foodTotals.protein_g)}
+          unit={`of ${fmtInt(t.protein_g)} g`}
+          caption={pLeft > 0 ? `${fmtInt(pLeft)} g to go` : 'Target reached'}
+          visual={bar(t.protein_g > 0 ? foodTotals.protein_g / t.protein_g : 0)}
+          ariaLabel={`Protein ${fmtInt(foodTotals.protein_g)} of ${fmtInt(t.protein_g)} grams, ${pLeft > 0 ? `${pLeft} to go` : 'target reached'}. Open Food`}
           onOpen={onOpenFood}
         />
       ),
     })
   }
 
-  const steps = connected ? health.today?.steps ?? null : null
   if (steps != null) {
     const km = health.today?.distanceKm
-    cards.push({
+    rows.push({
       key: 'steps',
       node: (
-        <TodayCard
+        <MetricRow
           title="Steps"
+          tone="activity"
+          icon={I.steps}
           value={fmtInt(steps)}
           unit={`of ${fmtInt(stepGoal)}`}
           caption={km != null ? formatDistance(km, distanceUnit) : undefined}
-          progress={stepGoal > 0 ? steps / stepGoal : 0}
+          visual={bar(stepProgress)}
           ariaLabel={`Steps today: ${fmtInt(steps)} of ${fmtInt(stepGoal)}. Open Fitbit details`}
           onOpen={onOpenBody}
         />
@@ -243,11 +281,13 @@ export function Dashboard({
   }
 
   if (sleepMin != null) {
-    cards.push({
+    rows.push({
       key: 'sleep',
       node: (
-        <TodayCard
+        <MetricRow
           title="Sleep"
+          tone="sleep"
+          icon={I.moon}
           value={formatSleep(sleepMin)}
           caption={recovery?.restingHr != null ? `Resting HR ${Math.round(recovery.restingHr)} bpm` : 'Last night'}
           ariaLabel={`Sleep last night: ${formatSleep(sleepMin)}. Open Fitbit details`}
@@ -258,15 +298,16 @@ export function Dashboard({
   }
 
   if (rview?.kind === 'score') {
-    cards.push({
+    rows.push({
       key: 'readiness',
       node: (
-        <TodayCard
+        <MetricRow
           title="Readiness"
+          tone="heart"
+          icon={I.heart}
           value={rview.score}
           unit="/100"
           caption={ZONE_INFO[rview.zone].word}
-          tone={rview.zone === 'green' ? 'good' : rview.zone === 'yellow' ? 'warn' : undefined}
           ariaLabel={`Readiness ${rview.score} of 100. ${ZONE_INFO[rview.zone].line}. Open Fitbit details`}
           onOpen={onOpenBody}
         />
@@ -276,11 +317,13 @@ export function Dashboard({
 
   if (nutrition.latestWeightKg != null) {
     const w = weightUnit === 'lb' ? kgToLb(nutrition.latestWeightKg) : nutrition.latestWeightKg
-    cards.push({
+    rows.push({
       key: 'weight',
       node: (
-        <TodayCard
+        <MetricRow
           title="Body weight"
+          tone="sleep"
+          icon={I.scale}
           value={(Math.round(w * 10) / 10).toFixed(1)}
           unit={weightUnit}
           caption="Latest weigh-in"
@@ -294,20 +337,22 @@ export function Dashboard({
   if (connected) {
     const ga = grindAge.data
     if (!ga) {
-      if (grindAge.loading) cards.push({ key: 'age', node: <DataCard.Skeleton /> })
+      if (grindAge.loading) rows.push({ key: 'age', node: <RowSkeleton /> })
     } else if (ga.status === 'needs_profile') {
-      cards.push({ key: 'age', node: <TodayCard title="GRIND Age" empty="Add your birth date and sex" onOpen={onOpenSettings} /> })
+      rows.push({ key: 'age', node: <MetricRow title="GRIND Age" icon={I.clock} empty="Add your birth date and sex" onOpen={onOpenSettings} /> })
     } else if (ga.status === 'ok') {
       const r = ga.result
-      cards.push({
+      const gt = gapTone(ageGap(r))
+      rows.push({
         key: 'age',
         node: (
-          <TodayCard
+          <MetricRow
             title="GRIND Age"
+            tone={gt === 'accent' ? 'good' : gt === 'danger' ? 'warn' : 'accent'}
+            icon={I.clock}
             value={r.grindAge.toFixed(1)}
             unit="yrs"
             caption={ageGapLabel(r)}
-            tone={gapTone(ageGap(r)) === 'accent' ? 'good' : gapTone(ageGap(r)) === 'danger' ? 'warn' : undefined}
             ariaLabel={`GRIND Age ${r.grindAge.toFixed(1)}. ${ageGapLabel(r)}. Open details`}
             onOpen={onOpenGrindAge}
           />
@@ -316,11 +361,22 @@ export function Dashboard({
     }
   }
 
+  const rings = (
+    <ActivityRings
+      ariaLabel={`Sessions ${weekCount} of ${goal} this week, calories ${Math.round(kcalProgress * 100)}% of target, steps ${Math.round(stepProgress * 100)}% of goal`}
+      rings={[
+        { progress: weekCount / goal, tone: 'accent' },
+        { progress: kcalProgress, tone: 'strength' },
+        { progress: stepProgress, tone: 'activity' },
+      ]}
+    />
+  )
+
   return (
     <div className="page home-page today-page">
       <header className="home-greeting">
         <div className="home-greeting-text">
-          <div className="t-eyebrow home-date">{dateEyebrow}</div>
+          <div className="home-date">{dateEyebrow}</div>
           <h1 className="page-title">
             {greetingForHour()}, {firstName}
           </h1>
@@ -329,15 +385,27 @@ export function Dashboard({
 
       {resume && <ResumeBanner draft={resume.draft} onResume={resume.onResume} onDiscard={resume.onDiscard} />}
 
-      <VerdictPanel verdict={verdict} nextName={nextWorkoutName} onStart={onStartWorkout ?? onLogToday} onRestDay={() => onRestDay()} onViewLog={openTodayLog} />
+      <VerdictPanel
+        verdict={verdict}
+        nextName={nextWorkoutName}
+        onStart={onStartWorkout ?? onLogToday}
+        onRestDay={() => onRestDay()}
+        onViewLog={openTodayLog}
+        rings={rings}
+      />
 
-      <div className="today-grid">
-        {cards.map((c) => (
-          <div key={c.key} className="today-cell">
-            {c.node}
-          </div>
-        ))}
-      </div>
+      <section aria-labelledby="today-summary-title">
+        <div className="section-header">
+          <h2 id="today-summary-title">Summary</h2>
+        </div>
+        <div className="metric-rows">
+          {rows.map((r) => (
+            <div key={r.key} className="today-row">
+              {r.node}
+            </div>
+          ))}
+        </div>
+      </section>
 
       {detected[0] && (
         <div className="today-detected">
@@ -353,18 +421,37 @@ export function Dashboard({
       {recent.length > 0 && (
         <section className="today-recent" aria-labelledby="today-recent-title">
           <div className="section-header">
-            <h2 id="today-recent-title">Recent</h2>
+            <h2 id="today-recent-title">Recent workouts</h2>
             <button type="button" onClick={onViewAll}>
-              View all ›
+              See all
             </button>
           </div>
-          <div className="logs-grid three-col">
-            {recent.map((log, i) => (
-              <LogCard key={log.id} log={log} photoUrl={photoUrls[log.id]} onOpen={onOpenLog} staggerMs={i * 45} />
-            ))}
+          <div className="list-group">
+            {recent.map((log) => {
+              const rest = isRestLog(log.workout)
+              const sub = [friendlyDateShort(log.log_date), rest ? null : log.duration].filter(Boolean).join(' · ')
+              return (
+                <button key={log.id} type="button" className="list-row list-row--nav" onClick={() => onOpenLog(log.id)}>
+                  <span className="today-recent-text">
+                    <span className="today-recent-title">{rest ? 'Rest day' : log.workout}</span>
+                    <span className="today-recent-sub">{sub}</span>
+                  </span>
+                </button>
+              )
+            })}
           </div>
         </section>
       )}
+    </div>
+  )
+}
+
+/** MetricRow-shaped placeholder while targets or GRIND Age load */
+function RowSkeleton() {
+  return (
+    <div className="mrow today-skel" aria-busy="true" aria-label="Loading">
+      <span className="today-skel-bar today-skel-bar--title" />
+      <span className="today-skel-bar today-skel-bar--value" />
     </div>
   )
 }

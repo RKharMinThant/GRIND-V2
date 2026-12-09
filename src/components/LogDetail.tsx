@@ -97,27 +97,21 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }:
       </div>
 
       {readouts.length > 0 && (
-        <dl className="detail-readouts">
+        <div className="list-group detail-readouts">
           {readouts.map(([label, value]) => (
-            <div key={label} className="detail-readout">
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+            <div key={label} className="list-row">
+              <span>{label}</span>
+              <span className="list-row-value num">{value}</span>
             </div>
           ))}
-        </dl>
+        </div>
       )}
 
       {focuses.length > 0 && (
         <div className="sheet-section">
           <div className="sheet-label">Focus</div>
           <div className="sheet-card">
-            <div className="detail-chips">
-              {focuses.map((f) => (
-                <span key={f} className="chip">
-                  {f}
-                </span>
-              ))}
-            </div>
+            <p>{focuses.join(' · ')}</p>
             {focusLabel && current.workout !== focusLabel && (
               <p className="detail-focus-note">{focusLabel}</p>
             )}
@@ -139,10 +133,7 @@ export function LogDetail({ log, photoUrl, onClose, onEdit, onDelete, onShare }:
         <div className="sheet-section">
           <div className="sheet-label">Supplements</div>
           <div className="sheet-card">
-            <div className="detail-chips">
-              {protein && <span className="chip">Protein {protein}</span>}
-              {creatine && <span className="chip">Creatine {creatine}</span>}
-            </div>
+            <p>{[protein && `Protein ${protein}`, creatine && `Creatine ${creatine}`].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
       )}

@@ -38,6 +38,14 @@ export function LogCard({ log, photoUrl, onOpen, style, staggerMs }: Props) {
     log.avg_hr != null ? `${log.avg_hr} bpm` : null,
   ].filter(Boolean) as string[]
 
+  const subtitle = [
+    friendlyDateShort(log.log_date),
+    rest ? 'Recovery counts' : log.duration,
+    ...(rest ? [] : [detail, log.calories_kcal != null ? `${log.calories_kcal} kcal` : null, ...extras]),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   const frameStyle = {
     ...style,
     ...(staggerMs != null ? { ['--stagger' as string]: `${staggerMs}ms` } : null),
@@ -52,7 +60,6 @@ export function LogCard({ log, photoUrl, onOpen, style, staggerMs }: Props) {
       onClick={() => onOpen(log.id)}
       style={frameStyle}
     >
-      <span className="log-card-date">{friendlyDateShort(log.log_date)}</span>
       {hasPhoto && (
         <span className="log-card-media">
           <img src={photoUrl} alt="" loading="lazy" />
@@ -60,27 +67,8 @@ export function LogCard({ log, photoUrl, onOpen, style, staggerMs }: Props) {
       )}
       <span className="log-card-body">
         <span className="log-card-title">{rest ? 'Rest day' : log.workout}</span>
-        {rest ? (
-          !hasPhoto && <span className="log-card-detail">Recovery counts</span>
-        ) : (
-          <>
-            {detail && <span className="log-card-detail">{detail}</span>}
-            {extras.length > 0 && (
-              <span className="log-card-extras">{extras.join(' · ')}</span>
-            )}
-          </>
-        )}
+        <span className="log-card-detail">{subtitle}</span>
       </span>
-      {!rest && (log.duration || log.calories_kcal != null) && (
-        <span className="log-card-side">
-          {log.duration && <span className="log-card-duration num">{log.duration}</span>}
-          {log.calories_kcal != null && (
-            <span className="log-card-kcal">
-              <span className="num">{log.calories_kcal}</span> kcal
-            </span>
-          )}
-        </span>
-      )}
     </button>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBodySection } from '../health/useBodySection'
 import type { HealthState } from '../health/useHealth'
 import type { UseMetrics } from '../hooks/useMetrics'
@@ -29,7 +29,7 @@ type Props = {
 /** Consistency is built from logs already in memory, so it never waits */
 const WAITS_FOR_DATA: Record<MetricGroupId, boolean> = { strength: true, consistency: false, nutrition: true, body: true, health: true }
 
-/** Trends: one global range, a sticky section bar, and a grid of data cards per section. */
+/** Trends: one global range, a sticky section bar, and metric rows per section. */
 export function TrendsPage({ data, range, onRange, showHealth, health, lifts, weightUnit, onOpenMetric, onOpenLift, onAllLifts, onOpenFitbit, onShareWeek }: Props) {
   const groups = useMemo(() => METRIC_GROUPS.filter((g) => g.id !== 'health' || showHealth), [showHealth])
   const [active, setActive] = useState<MetricGroupId>(groups[0].id)
@@ -150,7 +150,7 @@ export function TrendsPage({ data, range, onRange, showHealth, health, lifts, we
               <p className="tr-note">No lift history yet. Update a lift in Train, under Lifts, to start your strength trends.</p>
             )}
 
-            <div className="tr-grid">
+            <div className="metric-rows tr-rows">
               {/* Lift cards are not known until lift history arrives, so hold their places */}
               {g.id === 'strength' && pending && !metrics.some((m) => m.id.startsWith('strength.e1rm.')) &&
                 Array.from({ length: 4 }, (_, i) => <DataCard.Skeleton key={`e${i}`} />)}
@@ -225,9 +225,6 @@ function StrengthExtras({ data, lifts, health, weightUnit, onOpenLift }: { data:
           <div className="list-group pr-group">
             {prs.map(({ event, lift, alsoVolume }) => (
               <button type="button" key={`${lift.id}-${event.kind}-${event.recorded_at}`} className="list-row pr-row" onClick={() => onOpenLift(lift.id)}>
-                <span className="icon-badge icon-badge--strength" aria-hidden>
-                  <TrophyIcon />
-                </span>
                 <span className="pr-main">
                   <span className="pr-name">{event.liftName}</span>
                   <span className="pr-kind t-footnote">
@@ -267,9 +264,6 @@ function LoadRow({ label, tone, summary, unit }: { label: string; tone: 'strengt
   const showStatus = summary.status === 'ramping' || summary.status === 'lighter'
   return (
     <div className={`list-row load-row load-row--${tone}`}>
-      <span className={`icon-badge icon-badge--${tone}`} aria-hidden>
-        {tone === 'strength' ? <DumbbellIcon /> : <PulseIcon />}
-      </span>
       <div className="load-main">
         <span className="load-label">{label}</span>
         <span className="load-vs t-footnote">{vs ? `vs 4-wk avg ${vs}` : 'No 4-wk average yet'}</span>
@@ -279,7 +273,7 @@ function LoadRow({ label, tone, summary, unit }: { label: string; tone: 'strengt
           {Math.round(summary.thisWeek).toLocaleString('en-US')}
           <span className="unit"> {unit}</span>
         </span>
-        <span className={`chip load-chip load-chip--${summary.status}`} title={LOAD_STATUS_TEXT[summary.status]}>
+        <span className="load-chip t-footnote" title={LOAD_STATUS_TEXT[summary.status]}>
           {LOAD_STATUS_CHIP[summary.status]}
         </span>
       </div>
@@ -287,15 +281,6 @@ function LoadRow({ label, tone, summary, unit }: { label: string; tone: 'strengt
     </div>
   )
 }
-
-const icon = (d: string): ReactNode => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d={d} />
-  </svg>
-)
-const DumbbellIcon = () => icon('M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11')
-const PulseIcon = () => icon('M3 12h4l2.5-6 4 12 2.5-6H21')
-const TrophyIcon = () => icon('M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4.5a3 3 0 0 0 3 4M16 6h3.5a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4')
 
 const PR_LABELS: Record<PrKind, string> = { oneRepMax: 'Est. 1RM', heaviest: 'Heaviest', volume: 'Volume' }
 

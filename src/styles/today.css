@@ -1,7 +1,7 @@
-/* ── Today: verdict panel + data-card grid ─────────────────────────────────────
-   The verdict is the first thing under the greeting. Below it a grid of compact
-   cards (2 columns from 360px, 1 below, 4 from 1024px), then a detected workout
-   and the last few sessions. Cards are borderless tone-on-tone. */
+/* ── Today ─────────────────────────────────────────────────────────────────────
+   Greeting on the background, one lead card (verdict + activity rings + the one
+   action), then a Summary of metric rows (rows.css), a detected workout and the
+   recent sessions as one grouped list. No tiles, no boxes inside cards. */
 
 .today-page {
   display: flex;
@@ -14,319 +14,187 @@
 }
 
 .today-page .section-header {
-  margin-top: 0;
+  margin-top: 8px;
 }
 
-/* ── Verdict: Health "Highlights" card ────────────────────────────────────── */
-.verdict {
-  --verdict-ink: var(--accent-ink);
+/* ── Lead block ───────────────────────────────────────────────────────────── */
+.lead {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  gap: 12px;
   padding: 16px;
   border-radius: var(--radius-lg);
   background: var(--surface);
   min-width: 0;
 }
 
-.verdict[data-kind='train-hard'] {
-  --verdict-ink: var(--accent-ink);
-}
-.verdict[data-kind='train'] {
-  --verdict-ink: var(--accent-ink);
-}
-.verdict[data-kind='go-easy'] {
-  --verdict-ink: var(--warn-ink);
-}
-.verdict[data-kind='rest'] {
-  --verdict-ink: var(--activity-ink);
-}
-.verdict[data-kind='done'] {
-  --verdict-ink: var(--good-ink);
+.lead-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-.verdict-label {
+.lead-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lead-label {
   margin: 0;
   font-size: var(--fs-subhead);
   line-height: var(--lh-subhead);
   font-weight: 600;
-  color: var(--verdict-ink);
+  color: var(--muted);
 }
 
-.verdict-title {
+.lead-title {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
   font-size: var(--fs-title1);
   line-height: var(--lh-title1);
+  font-weight: 700;
   letter-spacing: var(--ls-title1);
   color: var(--text);
   text-wrap: balance;
 }
 
-.verdict-reason {
+.lead-reason {
   margin: 0;
-  max-width: 52ch;
   font-size: var(--fs-subhead);
   line-height: var(--lh-subhead);
   color: var(--muted);
   text-wrap: pretty;
 }
 
-/* Quiet inline label/value pairs, no pills */
-.verdict-factors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
+.lead-rings {
+  flex: none;
+  width: 96px;
+  height: 96px;
 }
 
-.verdict-chip {
-  --chip-ink: var(--muted);
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
+.lead-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
   font-size: var(--fs-footnote);
   line-height: var(--lh-footnote);
-}
-
-.verdict-chip[data-tone='good'] {
-  --chip-ink: var(--good-ink);
-}
-.verdict-chip[data-tone='warn'] {
-  --chip-ink: var(--warn-ink);
-}
-.verdict-chip[data-tone='bad'] {
-  --chip-ink: var(--danger-ink);
-}
-
-.verdict-chip-label {
   color: var(--muted);
 }
 
-.verdict-chip-value {
-  font-variant-numeric: tabular-nums;
+.lead-stats b {
   font-weight: 600;
-  color: var(--chip-ink);
-}
-
-.verdict[data-kind] .verdict-chip[data-tone='neutral'] .verdict-chip-value {
   color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
-.verdict-next {
-  margin: 4px 0 0;
-  font-size: var(--fs-footnote);
-  color: var(--muted);
-}
-
-.verdict-actions {
+.lead-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 
-/* Compact buttons: tinted pill for the main action, gray fill for the other */
-.verdict-actions .btn {
-  flex: none;
-  min-height: 36px;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-subhead);
-  font-weight: 600;
+.lead .btn-sm {
+  min-height: 40px;
+  padding: 0 18px;
 }
 
-.verdict-actions .btn-ghost {
-  background: var(--fill);
-  color: var(--accent-ink);
-}
-
-/* "View log" when the day is done: plain tinted text, no fill */
-.verdict[data-kind='done'] .verdict-actions .btn-primary {
-  height: auto;
-  min-height: 0;
+/* Plain text button; 44px touch target without growing the row */
+.lead-link {
+  position: relative;
   padding: 0;
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--muted);
   background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.lead-link::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.lead-link--accent {
   color: var(--accent-ink);
 }
 
-/* ── Card grid ─────────────────────────────────────────────────────────────── */
-.today-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+.lead-link:disabled {
+  opacity: 0.5;
 }
 
-@media (min-width: 360px) {
-  .today-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+/* ── Activity rings (Dashboard lead) ──────────────────────────────────────── */
+.arings {
+  display: block;
+}
+
+.arings-ring {
+  --ring-hue: var(--ring-accent);
+}
+.arings-ring[data-tone='strength'] {
+  --ring-hue: var(--c-strength);
+}
+.arings-ring[data-tone='activity'] {
+  --ring-hue: var(--c-activity);
+}
+
+.arings-track,
+.arings-arc {
+  fill: none;
+  stroke: var(--ring-hue);
+}
+
+.arings-track {
+  stroke: color-mix(in srgb, var(--ring-hue) 24%, transparent);
+}
+
+.arings-arc {
+  stroke-linecap: round;
+  animation: arings-draw 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@keyframes arings-draw {
+  from {
+    stroke-dasharray: 0.01 100;
   }
 }
 
-.today-cell {
+/* ── Summary rows ─────────────────────────────────────────────────────────── */
+.today-row {
   display: flex;
   min-width: 0;
 }
 
-.today-cell > .dc {
-  flex: 1;
+/* Loading placeholder, shaped like a MetricRow */
+.today-skel {
+  gap: 14px;
+  min-height: 88px;
 }
 
-/* Health summary tile: coloured title + icon top-left, chevron top-right, number bottom */
-.tc {
-  --tc-ink: var(--accent-ink);
-  min-height: 112px;
-  gap: 6px;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--radius-lg);
+.today-skel-bar {
+  display: block;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
 }
-
-.tc[data-metric='heart'] {
-  --tc-ink: var(--heart-ink);
-}
-.tc[data-metric='sleep'] {
-  --tc-ink: var(--sleep-ink);
-}
-.tc[data-metric='strength'] {
-  --tc-ink: var(--strength-ink);
-}
-.tc[data-metric='activity'] {
-  --tc-ink: var(--activity-ink);
-}
-.tc[data-metric='warn'] {
-  --tc-ink: var(--warn-ink);
-}
-
-.tc.dc--empty {
-  border: 0;
-}
-
-.tc-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  color: var(--tc-ink);
-}
-
-.tc-icon {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.tc .dc-title {
-  flex: 1;
-  min-width: 0;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  color: var(--tc-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tc-chevron {
-  flex: none;
-  width: 12px;
+.today-skel-bar--title {
+  width: 84px;
   height: 12px;
-  fill: none;
-  stroke: var(--muted-2);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+}
+.today-skel-bar--value {
+  width: 132px;
+  height: 24px;
 }
 
-.tc .dc-value {
-  flex-wrap: wrap;
-  row-gap: 0;
-  margin-top: auto;
-  font-family: var(--font-num);
-  font-size: 30px;
-  line-height: 1.1;
-  letter-spacing: var(--ls-title2);
-  gap: 0 4px;
-}
-
-.tc .dc-unit {
-  font-family: var(--font);
-  font-size: var(--fs-subhead);
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.tc .dc-caption {
-  font-size: var(--fs-footnote);
-  line-height: var(--lh-footnote);
-}
-
-.tc[data-tone='good'] .dc-caption {
-  color: var(--good-ink);
-}
-.tc[data-tone='warn'] .dc-caption {
-  color: var(--warn-ink);
-}
-
-.tc-empty {
-  margin-top: auto;
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  color: var(--muted);
-}
-
-/* Seven week days, lit when a session is logged */
-.tc-days {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 3px;
-  padding-top: 6px;
-}
-
-.tc-day {
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
-}
-
-.tc-day.on {
-  background: var(--tc-ink);
-}
-
-.tc-day.today {
-  outline: 1px solid var(--muted-2);
-  outline-offset: 1px;
-}
-
-/* Thin capsule gauge under a value (calories, steps) */
-.tc-bar {
-  display: block;
-  height: 5px;
-  margin-top: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
-  overflow: hidden;
-}
-
-.tc-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--tc-ink);
-}
-
+/* ── Detected workout ─────────────────────────────────────────────────────── */
 .today-detected .detect-card {
   margin: 0;
 }
@@ -343,11 +211,36 @@
   overflow-wrap: anywhere;
 }
 
+/* ── Recent workouts ──────────────────────────────────────────────────────── */
 .today-recent .section-header {
-  margin-bottom: 8px;
+  margin-top: 8px;
 }
 
-/* ── Desktop: verdict full width, four-column grid ─────────────────────────── */
+.today-recent-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.today-recent-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.today-recent-sub {
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+  color: var(--muted);
+}
+
+/* ── Desktop: lead full width, rows in two columns (rows.css), roomier ───── */
 @media (min-width: 1024px) {
   .today-page {
     gap: 24px;
@@ -358,51 +251,24 @@
     align-items: flex-end;
   }
 
-  .verdict {
+  .lead {
     padding: 20px;
   }
 
-  .verdict-title {
+  .lead-title {
     font-size: var(--fs-large-title);
     line-height: var(--lh-large-title);
   }
 
-  .today-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .tc {
-    min-height: 128px;
-    padding: 16px;
-  }
-
-  /* Recent sessions: separate cards, two across */
-  .today-recent .logs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px 12px;
-    background: none;
-    border: 0;
-    overflow: visible;
-  }
-
-  .today-recent .log-card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-  }
-
-  .today-recent .log-card::after {
-    display: none;
+  .lead-rings,
+  .lead-rings .arings {
+    width: 112px;
+    height: 112px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tc,
-  .tc-bar > span {
-    transition: none;
-  }
-  .tc:active {
-    transform: none;
+  .arings-arc {
+    animation: none;
   }
 }

@@ -1,0 +1,209 @@
+/* ── Metric rows (shared) ──────────────────────────────────────────────────────
+   The single metric pattern for Today, Trends and Body, modelled on the Apple
+   Health Summary: full-width card, tinted title row, big value bottom-left,
+   small visual bottom-right. Never a square tile, never a box inside it.
+   Screens only choose the container; they don't restyle the row. */
+
+.metric-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 1024px) {
+  .metric-rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+.mrow {
+  --mrow-ink: var(--accent-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px 16px;
+  background: var(--surface);
+  border: none;
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+
+button.mrow {
+  cursor: pointer;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+button.mrow:active {
+  transform: scale(0.98);
+  background: color-mix(in srgb, var(--surface) 92%, var(--text));
+}
+@media (hover: hover) and (pointer: fine) {
+  button.mrow:hover {
+    background: color-mix(in srgb, var(--surface) 96%, var(--text));
+  }
+}
+
+.mrow[data-tone='heart'] { --mrow-ink: var(--heart-ink); }
+.mrow[data-tone='sleep'] { --mrow-ink: var(--sleep-ink); }
+.mrow[data-tone='strength'] { --mrow-ink: var(--strength-ink); }
+.mrow[data-tone='activity'] { --mrow-ink: var(--activity-ink); }
+.mrow[data-tone='warn'] { --mrow-ink: var(--warn-ink); }
+.mrow[data-tone='good'] { --mrow-ink: var(--good-ink); }
+
+/* Title row */
+.mrow-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--mrow-ink);
+}
+.mrow-icon {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mrow-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-subhead);
+  line-height: 1.3;
+  font-weight: 600;
+}
+.mrow-detail {
+  flex: none;
+  font-size: var(--fs-footnote);
+  color: var(--muted);
+}
+.mrow-chev {
+  flex: none;
+  width: 7px;
+  height: 12px;
+  fill: none;
+  stroke: var(--muted-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Value + visual */
+.mrow-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.mrow-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.mrow-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-num);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mrow-unit {
+  font-family: var(--font);
+  font-size: var(--fs-subhead);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.mrow-caption {
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+  color: var(--muted);
+}
+.mrow-empty {
+  font-size: var(--fs-subhead);
+  line-height: var(--lh-subhead);
+  color: var(--muted);
+}
+.mrow-visual {
+  flex: none;
+  display: block;
+  width: 96px;
+  height: 36px;
+  color: var(--mrow-ink);
+}
+.mrow-visual > * {
+  width: 100%;
+  height: 100%;
+}
+
+/* Sparklines inside a row take the row's colour */
+.mrow .ms {
+  --chart-line: var(--mrow-ink);
+  --chart-fill: var(--mrow-ink);
+}
+
+/* Small helpers a visual may use */
+.mrow-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.mrow-days > span {
+  flex: 1;
+  height: 100%;
+  max-height: 28px;
+  border-radius: 3px;
+  background: var(--fill);
+}
+.mrow-days > span.on {
+  background: var(--accent);
+}
+.mrow-days > span.today {
+  box-shadow: inset 0 0 0 1.5px var(--accent-ink);
+}
+.mrow-bar {
+  align-self: flex-end;
+  display: block;
+  height: 6px !important;
+  border-radius: var(--radius-pill);
+  background: var(--fill);
+  overflow: hidden;
+}
+.mrow-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--mrow-ink);
+}
+.mrow-visual:has(.mrow-bar) {
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.mrow {
+    transition: none;
+  }
+  button.mrow:active {
+    transform: none;
+  }
+}

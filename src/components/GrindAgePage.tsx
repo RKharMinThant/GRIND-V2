@@ -234,7 +234,7 @@ function Hero({
   const max = chrono + 6
 
   return (
-    <section className="card instrument ga-hero" data-tone={tone} aria-label="GRIND Age">
+    <section className="card ga-hero" data-tone={tone} aria-label="GRIND Age">
       <div ref={ref} className="ga-hero-gauge">
         <ArcGauge
           sweep={240}
@@ -244,10 +244,7 @@ function Hero({
           max={max}
           fillFrom={chrono}
           marker={{ value: chrono, label: 'Real age' }}
-          bands={[
-            { from: min, to: chrono, tone: 'accent' },
-            { from: chrono, to: max, tone: 'danger' },
-          ]}
+          thickness={Math.max(4, Math.round(size * 0.025))}
           endLabels={['Younger', 'Older']}
           tone={tone}
           label={result.grindAge.toFixed(1)}
@@ -261,16 +258,16 @@ function Hero({
 
       <div className="ga-stats">
         <div className="ga-stat">
-          <span className="t-display t-display--m">{chrono.toFixed(1)}</span>
-          <span className="t-eyebrow">Real age</span>
+          <span className="ga-stat__label">Real age</span>
+          <span className="ga-stat__value">{chrono.toFixed(1)}</span>
         </div>
         <div className="ga-stat">
-          <span className="t-display t-display--m ga-stat__tone">{formatGap(gap)}</span>
-          <span className="t-eyebrow">Gap</span>
+          <span className="ga-stat__label">Gap</span>
+          <span className="ga-stat__value">{formatGap(gap)}</span>
         </div>
         <div className="ga-stat">
-          <span className="t-display t-display--m">{pace == null ? '—' : formatPace(pace)}</span>
-          <span className="t-eyebrow">Pace</span>
+          <span className="ga-stat__label">Pace</span>
+          <span className="ga-stat__value">{pace == null ? '—' : formatPace(pace)}</span>
         </div>
       </div>
 
@@ -296,7 +293,7 @@ function PaceCard({
   if (pace == null) {
     const { weeksToGo, filled, needsReadings } = paceWeeksToGo(history, weekStart)
     return (
-      <section className="card instrument ga-pace" data-tone="accent" aria-label="Pace of ageing">
+      <section className="card ga-pace" data-tone="accent" aria-label="Pace of ageing">
         <h2 className="ga-pace-title">Pace of ageing unlocks soon</h2>
         <div
           className="ga-dots"
@@ -318,8 +315,8 @@ function PaceCard({
 
   const tone = paceTone(pace)
   return (
-    <section className="card instrument ga-pace" data-tone={tone} aria-label="Pace of ageing">
-      <p className="t-eyebrow t-tone">Pace of ageing</p>
+    <section className="card ga-pace" data-tone={tone} aria-label="Pace of ageing">
+      <h2 className="ga-pace-head">Pace of ageing</h2>
       <PaceDial pace={pace} tone={tone} />
       <p className="t-footnote ga-pace-note">
         How fast your GRIND Age has moved over the last 6 months, per calendar year.
@@ -362,7 +359,7 @@ function FactorRow({ factor: f }: { factor: GrindAgeFactor }) {
       <div className="ga-factor-main">
         <span className="ga-factor-label">
           {f.label}
-          {f.estimated && <span className="chip ga-tag">estimate</span>}
+          {f.estimated && <span className="ga-tag">Estimate</span>}
         </span>
         <span className="t-footnote ga-factor-value">
           {missing ? (

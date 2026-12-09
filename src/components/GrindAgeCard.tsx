@@ -8,7 +8,7 @@ type Props = {
   onOpenSettings: () => void
 }
 
-/** Small arrow beside the age gap: up (red) when older than your real age, down (lime) when younger. */
+/** Small arrow beside the age gap: up (red) when older than your real age, down (green) when younger. */
 export function GapArrow({ result }: { result: GrindAgeResult }) {
   const gap = Math.round((result.grindAge - result.chronologicalAge) * 10) / 10
   if (Math.abs(gap) < 0.05) return null
@@ -86,7 +86,7 @@ export function GrindAgeCard({ grindAge, onOpen, onOpenSettings }: Props) {
       <h2 className="section-header">GRIND Age</h2>
       <button
         type="button"
-        className="card instrument grind-age-card grind-age-card--button"
+        className="card grind-age-card grind-age-card--button"
         data-tone={gapTone(ageGap(result))}
         onClick={onOpen}
         aria-label={`GRIND Age ${result.grindAge.toFixed(1)}. ${ageGapLabel(result)}. Open details`}
@@ -100,10 +100,7 @@ export function GrindAgeCard({ grindAge, onOpen, onOpenSettings }: Props) {
           max={max}
           fillFrom={chrono}
           marker={{ value: chrono, label: 'Real age' }}
-          bands={[
-            { from: min, to: chrono, tone: 'accent' },
-            { from: chrono, to: max, tone: 'danger' },
-          ]}
+          thickness={5}
           tone={gapTone(ageGap(result))}
           label={result.grindAge.toFixed(1)}
           countUp
@@ -111,12 +108,12 @@ export function GrindAgeCard({ grindAge, onOpen, onOpenSettings }: Props) {
           ariaLabel={`GRIND Age ${result.grindAge.toFixed(1)}`}
         />
         <span className="grind-age-meta">
-          <span className="t-eyebrow t-tone">GRIND Age</span>
+          <span className="grind-age-title">GRIND Age</span>
           <span className="t-subhead grind-age-gap">
             <GapArrow result={result} />
             <span>{ageGapLabel(result)}</span>
           </span>
-          <span className="chip">
+          <span className="grind-age-pace">
             {pace != null
               ? `Pace of ageing ${formatPace(pace)}`
               : needsReadings

@@ -54,7 +54,7 @@
 }
 
 .health-dot[data-status='connected'] {
-  background: var(--ring-accent);
+  background: var(--good);
 }
 
 .health-dot[data-status='expired'] {
@@ -77,9 +77,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: var(--radius);
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  color: var(--activity-ink);
 }
 
 .detect-icon svg {
@@ -234,7 +232,7 @@
 }
 
 .rec-delta.good {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 
 .rec-delta.bad {

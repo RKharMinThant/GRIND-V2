@@ -135,12 +135,12 @@ export function LiftBlock({ lift, onUpdate }: Props) {
       </ol>
 
       <div className="session-lift-actions">
-        <button type="button" className="btn btn-ghost" onClick={() => onUpdate((d) => addSet(d, lift.key, Date.now()))}>
+        <button type="button" className="session-text-btn" onClick={() => onUpdate((d) => addSet(d, lift.key, Date.now()))}>
           Add set
         </button>
         <button
           type="button"
-          className="btn btn-ghost"
+          className="session-text-btn"
           disabled={lift.sets.length <= 1}
           onClick={() => onUpdate((d) => removeLastSet(d, lift.key, Date.now()))}
         >

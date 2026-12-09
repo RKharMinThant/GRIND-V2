@@ -37,7 +37,8 @@ type Props = {
 }
 
 const STORE_KEY = 'grind:share:v1'
-const STYLE_LABEL: Record<CardStyle, string> = { photo: 'Photo', sticker: 'Sticker', solid: 'Solid' }
+const STYLES: CardStyle[] = ['photo', 'sticker']
+const STYLE_LABEL: Record<CardStyle, string> = { photo: 'Photo', sticker: 'Sticker' }
 const TITLE: Record<ShareTarget['kind'], string> = {
   workout: 'Session',
   pr: 'Personal record',
@@ -48,11 +49,12 @@ const TITLE: Record<ShareTarget['kind'], string> = {
 function readPrefs(): { style: CardStyle; size: CardSizeId } {
   try {
     const raw = JSON.parse(safeLocalStorage()?.getItem(STORE_KEY) ?? 'null') as { style?: string; size?: string } | null
-    const style = raw?.style === 'photo' || raw?.style === 'sticker' || raw?.style === 'solid' ? raw.style : 'solid'
+    // 'solid' from older versions becomes photo, which is black without a photo
+    const style = raw?.style === 'sticker' ? 'sticker' : 'photo'
     const size = raw?.size === 'story' || raw?.size === 'post' || raw?.size === 'square' ? raw.size : 'story'
     return { style, size }
   } catch {
-    return { style: 'solid', size: 'story' }
+    return { style: 'photo', size: 'story' }
   }
 }
 
@@ -231,8 +233,7 @@ export function ShareCardSheet({
     }
   }, [photoPath, loadPhoto])
 
-  const styles: CardStyle[] = photoState === 'ready' ? ['photo', 'sticker', 'solid'] : ['sticker', 'solid']
-  const style: CardStyle = styles.includes(prefs.style) ? prefs.style : 'solid'
+  const style: CardStyle = prefs.style
   const size = CARD_SIZES[prefs.size]
   const key = renderKey({ data, style, size: size.id, options, photo: photoVer })
 
@@ -349,19 +350,26 @@ export function ShareCardSheet({
         <SheetHeader title={<span id="share-title">{TITLE[target.kind]}</span>} leading={<SheetCancel>Close</SheetCancel>} />
       }
       footer={
-        <div className="sheet-footer-actions share-actions">
+        <div className="share-actions">
           <button
             type="button"
-            className="btn btn-primary btn-lg sheet-footer-main"
+            className="btn btn-primary btn-lg btn-full"
             disabled={!ready || busy != null}
             aria-busy={busy === 'share'}
             onClick={() => void run('share')}
           >
             Share
           </button>
-          <button type="button" className="btn btn-ghost btn-lg" disabled={!ready || busy != null} onClick={() => void run('save')}>
-            Save image
-          </button>
+          <div className="share-text-actions">
+            <button type="button" className="share-text-btn" disabled={!ready || busy != null} onClick={() => void run('save')}>
+              Save image
+            </button>
+            {style === 'sticker' && (
+              <button type="button" className="share-text-btn" disabled={!ready || busy != null} onClick={() => void run('copy')}>
+                Copy sticker
+              </button>
+            )}
+          </div>
         </div>
       }
     >
@@ -405,22 +413,7 @@ export function ShareCardSheet({
       )}
       {noData && <div className="sheet-error">Rest days can&rsquo;t be shared.</div>}
 
-      <div className="sheet-section">
-        <div className="sheet-label">Style</div>
-        <div className="segmented segmented--full" role="group" aria-label="Card style">
-          {styles.map((s) => (
-            <button key={s} type="button" aria-pressed={style === s} onClick={() => update({ style: s })}>
-              {STYLE_LABEL[s]}
-            </button>
-          ))}
-        </div>
-        {photoState === 'failed' && (
-          <p className="sheet-hint">The Photo style isn&rsquo;t available: this photo couldn&rsquo;t be read on this device.</p>
-        )}
-      </div>
-
-      <div className="sheet-section">
-        <div className="sheet-label">Size</div>
+      <div className="share-controls">
         <div className="segmented segmented--full" role="group" aria-label="Card size">
           {CARD_SIZE_IDS.map((id) => (
             <button key={id} type="button" aria-pressed={size.id === id} onClick={() => update({ size: id })}>
@@ -428,6 +421,18 @@ export function ShareCardSheet({
             </button>
           ))}
         </div>
+        <div className="segmented segmented--full" role="group" aria-label="Card style">
+          {STYLES.map((s) => (
+            <button key={s} type="button" aria-pressed={style === s} onClick={() => update({ style: s })}>
+              {STYLE_LABEL[s]}
+            </button>
+          ))}
+        </div>
+        {style === 'sticker' ? (
+          <p className="sheet-hint">A see-through image. Copy it, then paste it onto a story to place it as a sticker.</p>
+        ) : photoState === 'failed' ? (
+          <p className="sheet-hint">This photo couldn&rsquo;t be read on this device, so the card uses a black background.</p>
+        ) : null}
       </div>
 
       {toggles
@@ -449,15 +454,6 @@ export function ShareCardSheet({
             </button>
           </div>
         ))}
-
-      {style === 'sticker' && (
-        <div className="sheet-section share-sticker">
-          <button type="button" className="btn btn-ghost btn-full" disabled={!ready || busy != null} onClick={() => void run('copy')}>
-            Copy sticker
-          </button>
-          <p className="sheet-hint">Paste it into an Instagram story to place it as a sticker.</p>
-        </div>
-      )}
 
       {note && (
         <p className="sheet-note share-note" data-ok={!note.error} role="status">

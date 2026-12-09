@@ -213,7 +213,7 @@ function CalorieHero({ eaten, base, bonus, tipId }: { eaten: number; base: numbe
   const summary = `${fmtInt(eaten)} eaten of ${fmtInt(target)}. ${over ? `${fmtInt(-left)} over` : `${fmtInt(left)} left`}`
 
   return (
-    <section className="card instrument fh-hero" data-tone={over ? 'danger' : 'accent'} aria-label="Calories">
+    <section className="fh-hero" data-tone={over ? 'danger' : 'accent'} aria-label="Calories">
       <div className="fh-ring" data-over={over ? 'true' : 'false'} role="img" aria-label={summary}>
         <svg viewBox="0 0 200 200" aria-hidden>
           <g transform="rotate(-90 100 100)" fill="none" strokeWidth={RING_W}>
@@ -255,7 +255,7 @@ function CalorieHero({ eaten, base, bonus, tipId }: { eaten: number; base: numbe
       {bonus > 0 && (
         <div className="fh-bonus">
           <button type="button" className="fh-chip" aria-expanded={tipOpen} aria-controls={tipId} onClick={() => setTipOpen((o) => !o)}>
-            <span className="fh-chip-swatch" aria-hidden />+{fmtInt(bonus)} burn bonus
+            +{fmtInt(bonus)} burn bonus
           </button>
           {tipOpen && (
             <p id={tipId} className="fh-tip t-footnote" role="note">
@@ -374,14 +374,6 @@ function ChevronLeft() {
       strokeLinejoin="round"
     >
       <path d="M10 2 2 10l8 8" />
-    </svg>
-  )
-}
-
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-      <path d="M12 5v14M5 12h14" />
     </svg>
   )
 }
@@ -659,22 +651,25 @@ export function FoodPage({
           </button>
         </nav>
 
-        <button type="button" className="btn btn-ghost btn-sm food-targets-btn" onClick={onOpenTargets}>
+        <button type="button" className="food-targets-btn" onClick={onOpenTargets}>
           Targets
         </button>
       </header>
 
       <div className="food-layout">
         <div className="food-side">
-          {renderHero(targets)}
-
-          {targets && totalsKnown && !error && (
-            <section className="card fm-card" aria-label="Macros">
-              <MacroRow key={`p-${date}`} name="Protein" eaten={totals.protein_g} target={targets.protein_g} tone="protein" heavy />
-              <MacroRow key={`c-${date}`} name="Carbs" eaten={totals.carbs_g} target={targets.carbs_g} tone="carbs" overIsBad />
-              <MacroRow key={`f-${date}`} name="Fat" eaten={totals.fat_g} target={targets.fat_g} tone="fat" overIsBad />
-              <MacroRow key={`i-${date}`} name="Fiber" eaten={totals.fiber_g} target={targets.fiber_g} tone="fiber" />
+          {targets && totalsKnown && !error && !nutrition.error ? (
+            <section className="card fh-card" aria-label="Today">
+              {renderHero(targets)}
+              <div className="fm-card" role="group" aria-label="Macros">
+                <MacroRow key={`p-${date}`} name="Protein" eaten={totals.protein_g} target={targets.protein_g} tone="protein" heavy />
+                <MacroRow key={`c-${date}`} name="Carbs" eaten={totals.carbs_g} target={targets.carbs_g} tone="carbs" overIsBad />
+                <MacroRow key={`f-${date}`} name="Fat" eaten={totals.fat_g} target={targets.fat_g} tone="fat" overIsBad />
+                <MacroRow key={`i-${date}`} name="Fiber" eaten={totals.fiber_g} target={targets.fiber_g} tone="fiber" />
+              </div>
             </section>
+          ) : (
+            renderHero(targets)
           )}
 
           <section className="card fw-card" aria-label="Week">
@@ -757,15 +752,14 @@ export function FoodPage({
                         ]}
                       />
                     )}
-                    <button type="button" className="btn-icon food-slot-add" onClick={() => openAdd(slot)} aria-label={SLOT_ADD[slot]} title={SLOT_ADD[slot]}>
-                      <PlusIcon />
-                    </button>
                   </div>
 
                   {list.length === 0 ? (
-                    <button type="button" className="food-slot-empty" onClick={() => openAdd(slot)}>
-                      {SLOT_ADD[slot]}
-                    </button>
+                    <div className="list-group">
+                      <button type="button" className="list-row food-add-row" onClick={() => openAdd(slot)}>
+                        {SLOT_ADD[slot]}
+                      </button>
+                    </div>
                   ) : (
                     list.map((meal) => {
                       const t = dayTotals(meal.items)
@@ -793,12 +787,11 @@ export function FoodPage({
                               >
                                 <span className="food-item-main">
                                   <span className="food-item-name">{item.name}</span>
-                                  {item.grams != null && <span className="t-footnote food-item-sub">{fmtInt(item.grams)} g</span>}
+                                  <span className="t-footnote food-item-sub">
+                                    {[item.grams != null ? `${fmtInt(item.grams)} g` : null, `P ${fmtInt(item.protein_g)} g`].filter(Boolean).join(' · ')}
+                                  </span>
                                 </span>
-                                <span className="food-item-nums num">
-                                  <span>{fmtInt(item.kcal)} kcal</span>
-                                  <span className="t-footnote">P {fmtInt(item.protein_g)} g</span>
-                                </span>
+                                <span className="food-item-nums num">{fmtInt(item.kcal)} kcal</span>
                               </button>
                             ))}
                             <div className="list-row food-meal-total">
@@ -816,6 +809,13 @@ export function FoodPage({
                         </div>
                       )
                     })
+                  )}
+                  {list.length > 0 && (
+                    <div className="list-group">
+                      <button type="button" className="list-row food-add-row" onClick={() => openAdd(slot)}>
+                        {SLOT_ADD[slot]}
+                      </button>
+                    </div>
                   )}
                 </section>
               )

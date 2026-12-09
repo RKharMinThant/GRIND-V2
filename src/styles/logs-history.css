@@ -51,6 +51,15 @@
   margin-top: 16px;
 }
 
+.month-group .section-header {
+  margin: 20px 16px 6px;
+  font-family: var(--font);
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+  font-weight: 400;
+  color: var(--muted);
+}
+
 .month-group .section-header h2 {
   font: inherit;
   letter-spacing: inherit;
@@ -73,8 +82,8 @@
   margin-bottom: 12px;
   padding: 8px 12px;
   border-radius: var(--radius);
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  background: var(--surface);
+  color: var(--text);
 }
 
 .date-filter-label {
@@ -117,7 +126,7 @@
 
 /* Muscle-group headers: mono label left, Add link right */
 .train-page .section-header--group {
-  margin: 20px 0 8px;
+  margin: 20px 16px 6px;
   font-family: var(--font);
   font-size: var(--fs-footnote);
   line-height: 1.3;
@@ -198,7 +207,7 @@
 }
 
 .train-page .lift-trend.status-up {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 
 .train-page .lift-trend.status-down {
@@ -206,10 +215,8 @@
 }
 
 .train-page .progress-empty-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
+  background: none;
+  color: var(--muted);
 }
 
 .train-page .progress-empty-title {
@@ -260,37 +267,6 @@
 
   .history-main .month-group:first-of-type .section-header {
     margin-top: 24px;
-  }
-
-  /* Entries as separate panels, two across when the column allows */
-  .history-main .list-group.logs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 8px 12px;
-    background: none;
-    border: none;
-    overflow: visible;
-  }
-
-  .history-main .log-card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-  }
-
-  .history-main .log-card::after {
-    display: none;
-  }
-
-  /* Lifts: each exercise as a panel, as many as fit across */
-  .train-page .progress-col--lifts .list-group {
-    background: none;
-    border: none;
-    overflow: visible;
-  }
-
-  .train-page .progress-col--lifts .muscle-lift-row {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
   }
 }
 

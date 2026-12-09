@@ -1,429 +1,350 @@
-// Draws the four share cards. Each card is a stack of blocks (label, hero, chip, stats...);
-// `compose` places the stack for the chosen style and keeps it inside the size's safe zone.
-import { workoutStats, weekStats } from './cardData'
+// Draws the four share cards. One layout for every card: a small GRIND wordmark top-left, and a
+// left-aligned stack (kicker line, title, one hero number, quiet details) anchored bottom-left.
+// Photo style puts that over the log photo with a scrim, or on pure black; sticker is transparent.
+import { weekLines, workoutStats } from './cardData'
 import { canvasToPng } from './share'
 import {
-  BEBAS_CAP,
-  CHIP_HEIGHT,
+  CAP,
   PALETTE,
-  TEXT_CAP,
-  TONE_COLOR,
-  displayFont,
-  drawChip,
   drawImageCover,
-  drawRing,
   drawScrim,
-  drawSparkline,
-  drawSpaced,
   drawWordmark,
   ellipsize,
   ensureFonts,
   fitFontSize,
-  measureSpaced,
-  roundRectPath,
+  heroFont,
   textFont,
-  withAlpha,
   wrapLines,
   type Ctx,
   type DrawableImage,
-  type Tone,
 } from './canvas'
 import { SIDE_MARGIN, type CardSize, type CardSizeId } from './sizes'
 import type { AgeCardData, CardData, CardOptions, CardStyle, PrCardData, Stat, WeekCardData, WorkoutCardData } from './types'
 
-type Metrics = {
-  hero: number
-  ring: number
-  value: number
-  label: number
-  gap: number
-  title: number
-  wordmark: number
-  spark: number
-  pad: number
+/* ── Type scale (px on a 1080-wide canvas). Small text never goes below 34. ────────────────── */
+
+const T = {
+  kicker: 38, // "Workout · Tue, Nov 25", semibold, 60% white
+  label: 36, // stat labels, regular, 60% white
+  line: 40, // quiet detail lines, regular
+  value: 56, // stat values, semibold
+  title: 84, // workout name, bold
+  hero: 200, // the one big number, rounded bold
+  wordmark: 56,
 }
 
-const METRICS: Record<CardSizeId, Metrics> = {
-  story: { hero: 400, ring: 600, value: 80, label: 32, gap: 64, title: 340, wordmark: 72, spark: 170, pad: 48 },
-  post: { hero: 340, ring: 470, value: 72, label: 30, gap: 50, title: 270, wordmark: 64, spark: 130, pad: 40 },
-  square: { hero: 280, ring: 350, value: 64, label: 30, gap: 38, title: 210, wordmark: 60, spark: 100, pad: 32 },
-}
+/** Big type shrinks on shorter canvases; small type stays put so it stays readable. */
+const BIG_SCALE: Record<CardSizeId, number> = { story: 1, post: 0.9, square: 0.8 }
 
-type Theme = { ink: string; muted: string; sticker: boolean }
+/** Tracking on the hero only: SF Pro Display tightens at large sizes */
+const HERO_TRACKING = -0.025
 
 type Block = {
+  /** Height from the top of the block to its lowest baseline */
   h: number
-  /** Space after this block; the size's default gap when omitted */
-  gap?: number
-  hero?: boolean
-  draw: (ctx: Ctx, cx: number, y: number) => void
+  /** Space below this block */
+  gap: number
+  draw: (ctx: Ctx, x: number, y: number) => void
 }
 
-type Env = { m: Metrics; th: Theme; style: CardStyle; cw: number; size: CardSize }
+type Env = { cw: number; big: number }
 
-const SPACING = 0.12
+/** Workout cards carry a title and a stat grid; the other cards give the hero more room */
+const HERO_ROOMY = 1.2
 
-function labelBlock(env: Env, text: string, color?: string, gap?: number, scale = 1): Block {
-  const px = env.m.label * scale
-  const h = px * TEXT_CAP
-  return {
-    h,
-    gap,
-    draw(ctx, cx, y) {
-      const upper = text.toUpperCase()
-      // Shrink a long line before cutting it
-      const fit = fitFontSize(ctx, upper, (n) => textFont(n, 600), px, px * 0.68, env.cw, px * SPACING)
-      ctx.font = textFont(fit, 600)
-      ctx.fillStyle = color ?? env.th.muted
-      const t = ellipsize(ctx, upper, env.cw, fit * SPACING)
-      drawSpaced(ctx, t, cx, y + h, fit * SPACING, 'center')
-    },
-  }
+function withTracking(ctx: Ctx, px: number, fn: () => void) {
+  const has = 'letterSpacing' in ctx
+  const prev = has ? ctx.letterSpacing : ''
+  if (has) ctx.letterSpacing = `${(px * HERO_TRACKING).toFixed(1)}px`
+  fn()
+  if (has) ctx.letterSpacing = prev
 }
 
-function bebasBlock(
-  env: Env,
-  ctx: Ctx,
-  text: string,
-  maxSize: number,
-  minSize: number,
-  color: string,
-  opts: { gap?: number; hero?: boolean } = {},
-): Block {
-  const size = fitFontSize(ctx, text, displayFont, maxSize, minSize, env.cw)
-  ctx.font = displayFont(size)
+/* ── Blocks ──────────────────────────────────────────────────────────────────── */
+
+/** One line of small text; shrinks a little, then ellipsizes. */
+function textLine(env: Env, ctx: Ctx, text: string, o: { px: number; weight: number; color: string; gap: number }): Block {
+  const px = fitFontSize(ctx, text, (n) => textFont(n, o.weight), o.px, Math.max(34, o.px - 4), env.cw)
+  ctx.font = textFont(px, o.weight)
   const shown = ellipsize(ctx, text, env.cw)
-  const h = size * BEBAS_CAP
   return {
-    h,
-    gap: opts.gap,
-    hero: opts.hero,
-    draw(c, cx, y) {
-      c.font = displayFont(size)
-      c.fillStyle = color
-      drawSpaced(c, shown, cx, y + h, 0, 'center')
+    h: px * CAP,
+    gap: o.gap,
+    draw(c, x, y) {
+      c.font = textFont(px, o.weight)
+      c.fillStyle = o.color
+      c.fillText(shown, x, y + px * CAP)
     },
   }
 }
 
-/** Hero title: one line shrunk to fit, or two balanced lines when one line would get too small. */
-function titleBlock(env: Env, ctx: Ctx, text: string, maxSize: number, minSize: number, gap: number): Block {
-  const one = fitFontSize(ctx, text, displayFont, maxSize, minSize, env.cw)
-  const words = text.split(/\s+/)
-  if (one >= maxSize * 0.6 || words.length < 2) {
-    return bebasBlock(env, ctx, text, maxSize, minSize, PALETTE.white, { gap, hero: true })
+const kicker = (env: Env, ctx: Ctx, text: string, gap: number) =>
+  textLine(env, ctx, text, { px: T.kicker, weight: 600, color: PALETTE.muted, gap })
+
+/** Workout name: up to two lines, shrinking before it cuts the end of the last line. */
+function titleBlock(env: Env, ctx: Ctx, text: string, gap: number): Block {
+  const max = Math.round(T.title * env.big)
+  const font = (n: number) => textFont(n, 700)
+  let px = max
+  let lines: string[] = []
+  for (const n of [max, Math.round(max * 0.86), Math.round(max * 0.76)]) {
+    px = n
+    ctx.font = font(n)
+    const measure = (t: string) => ctx.measureText(t).width
+    lines = wrapLines(text, measure, env.cw, 2)
+    if (!lines.some((l) => l.endsWith('…') && !text.endsWith('…'))) break
   }
-  // Split where the two halves are closest in width
-  let best = 1
-  let bestDiff = Infinity
-  ctx.font = displayFont(100)
-  for (let i = 1; i < words.length; i++) {
-    const diff = Math.abs(ctx.measureText(words.slice(0, i).join(' ')).width - ctx.measureText(words.slice(i).join(' ')).width)
-    if (diff < bestDiff) {
-      bestDiff = diff
-      best = i
-    }
-  }
-  const balanced = [words.slice(0, best).join(' '), words.slice(best).join(' ')]
-  const size = Math.min(
-    maxSize,
-    ...balanced.map((l) => fitFontSize(ctx, l, displayFont, maxSize, minSize * 0.7, env.cw)),
-  )
-  ctx.font = displayFont(size)
-  const measure = (t: string) => ctx.measureText(t).width
-  // Balanced halves when both fit; otherwise wrap by words and cut only the end of the last line
-  const lines = balanced.every((l) => measure(l) <= env.cw) ? balanced : wrapLines(text, measure, env.cw, 2)
-  const lineH = size * BEBAS_CAP
-  const lead = size * 0.14
+  const lead = px * 1.12
   return {
-    h: lineH * lines.length + lead * (lines.length - 1),
+    h: px * CAP + lead * (lines.length - 1),
     gap,
-    hero: true,
-    draw(c, cx, y) {
-      c.font = displayFont(size)
+    draw(c, x, y) {
+      c.font = font(px)
       c.fillStyle = PALETTE.white
-      lines.forEach((l, i) => drawSpaced(c, l, cx, y + lineH * (i + 1) + lead * i, 0, 'center'))
+      lines.forEach((l, i) => c.fillText(l, x, y + px * CAP + lead * i))
     },
   }
 }
 
-function chipBlock(env: Env, text: string, gap?: number): Block {
-  const k = env.m.label / 32
+type Seg = { text: string; /** fraction of the hero size */ k: number; color?: string; weight?: number; space?: number }
+
+/**
+ * The one big number, with its units set smaller on the same baseline: "1h 20m", "90 kg × 8".
+ * Shrinks as a whole to fit the width.
+ */
+function heroBlock(env: Env, ctx: Ctx, segs: Seg[], gap: number, scale = 1): Block {
+  const fontOf = (s: Seg, px: number) => (s.k === 1 ? heroFont(px) : textFont(Math.round(px * s.k), s.weight ?? 600))
+  const widthAt = (px: number) =>
+    segs.reduce((w, s) => {
+      ctx.font = fontOf(s, px)
+      const track = s.k === 1 ? px * HERO_TRACKING * s.text.length : 0
+      return w + ctx.measureText(s.text).width + track + (s.space ?? 0) * px
+    }, 0)
+  let px = Math.round(T.hero * env.big * scale)
+  const w = widthAt(px)
+  if (w > env.cw) px = Math.floor((px * env.cw) / w)
   return {
-    h: CHIP_HEIGHT * k,
+    h: px * CAP,
     gap,
-    draw(ctx, cx, y) {
-      drawChip(ctx, text, cx, y, env.cw, 34 * k)
+    draw(c, x, y) {
+      const base = y + px * CAP
+      let cx = x
+      for (const s of segs) {
+        cx += (s.space ?? 0) * px
+        c.font = fontOf(s, px)
+        c.fillStyle = s.color ?? PALETTE.white
+        if (s.k === 1) {
+          withTracking(c, px, () => c.fillText(s.text, cx, base))
+          cx += c.measureText(s.text).width + px * HERO_TRACKING * s.text.length
+        } else {
+          c.fillText(s.text, cx, base)
+          cx += c.measureText(s.text).width
+        }
+      }
     },
   }
 }
 
-function statsBlock(env: Env, ctx: Ctx, stats: Stat[]): Block | null {
+/** "1h 20m" → big digits, small letters. Anything else stays one big run. */
+function durationSegs(text: string): Seg[] {
+  const parts = text.match(/\d+|[^\d\s]+|\s+/g) ?? [text]
+  const segs: Seg[] = []
+  let pendingSpace = 0
+  for (const p of parts) {
+    if (/^\s+$/.test(p)) {
+      pendingSpace = 0.12
+      continue
+    }
+    const digits = /^\d+$/.test(p)
+    segs.push({ text: p, k: digits ? 1 : 0.42, space: pendingSpace + (digits ? 0 : 0.03) })
+    pendingSpace = 0
+  }
+  return segs
+}
+
+/** Label above value, up to three columns; the grid keeps its column width when fewer stats show. */
+function statGrid(env: Env, ctx: Ctx, stats: Stat[], gap: number): Block | null {
   if (stats.length === 0) return null
-  const { m, th } = env
-  const panel = env.style === 'solid'
-  const cols = stats.length <= 3 ? stats.length : stats.length === 4 ? 2 : 3
-  const rows: Stat[][] = []
-  for (let i = 0; i < stats.length; i += cols) rows.push(stats.slice(i, i + cols))
-  const pad = panel ? m.pad : 0
-  const inner = env.cw - pad * 2
-  const cellW = inner / cols
-  const valueH = m.value * BEBAS_CAP
-  const labelPx = m.label * 0.92
-  const labelH = labelPx * TEXT_CAP
-  const rowH = valueH + 16 + labelH
-  const rowGap = m.gap * 0.7
-  const h = rows.length * rowH + (rows.length - 1) * rowGap + pad * 2
-
-  // Value (and unit) sizes are fixed up front so the draw pass is only painting
-  const cells = rows.map((row) =>
-    row.map((s) => {
-      const unitPx = m.value * 0.4
-      ctx.font = textFont(unitPx, 700)
-      const unitW = s.unit ? measureSpaced(ctx, s.unit, unitPx * 0.06) + unitPx * 0.3 : 0
-      const vs = fitFontSize(ctx, s.value, displayFont, m.value, m.value * 0.55, cellW - 28 - unitW)
-      ctx.font = displayFont(vs)
-      return { s, vs, vw: ctx.measureText(s.value).width, unitPx, unitW }
-    }),
-  )
-
+  const colW = env.cw / 3
+  const inner = colW - 24
+  const labelH = T.label * CAP
+  const valueH = T.value * CAP
+  const between = 22
+  const cells = stats.map((s) => {
+    const unitPx = 38
+    ctx.font = textFont(unitPx, 600)
+    const unitW = s.unit ? ctx.measureText(` ${s.unit}`).width : 0
+    const vpx = fitFontSize(ctx, s.value, (n) => textFont(n, 600), T.value, 40, inner - unitW)
+    ctx.font = textFont(T.label, 400)
+    const label = ellipsize(ctx, s.label, inner)
+    return { s, vpx, unitPx, label }
+  })
   return {
-    h,
-    gap: m.gap * 1.1,
-    draw(c, cx, y) {
-      const left = cx - env.cw / 2
-      if (panel) {
-        roundRectPath(c, left, y, env.cw, h, 44)
-        c.fillStyle = PALETTE.surface
-        c.fill()
-      }
-      rows.forEach((row, ri) => {
-        const ry = y + pad + ri * (rowH + rowGap)
-        const start = left + pad + ((cols - row.length) * cellW) / 2
-        cells[ri].forEach((cell, ci) => {
-          const ccx = start + cellW * ci + cellW / 2
-          const total = cell.vw + cell.unitW
-          c.font = displayFont(cell.vs)
-          c.fillStyle = TONE_COLOR[cell.s.tone ?? 'white']
-          drawSpaced(c, cell.s.value, ccx - total / 2, ry + valueH, 0)
-          if (cell.s.unit) {
-            c.font = textFont(cell.unitPx, 700)
-            c.fillStyle = th.muted
-            drawSpaced(c, cell.s.unit, ccx - total / 2 + cell.vw + cell.unitPx * 0.3, ry + valueH, cell.unitPx * 0.06)
-          }
-          c.font = textFont(labelPx, 600)
-          c.fillStyle = th.muted
-          const l = ellipsize(c, cell.s.label.toUpperCase(), cellW - 24, labelPx * SPACING)
-          drawSpaced(c, l, ccx, ry + valueH + 16 + labelH, labelPx * SPACING, 'center')
-          if (panel && ci < row.length - 1 && row.length === cols) {
-            c.fillStyle = 'rgba(255, 255, 255, 0.08)'
-            c.fillRect(start + cellW * (ci + 1) - 1, ry, 2, rowH)
-          }
-        })
+    h: labelH + between + valueH,
+    gap,
+    draw(c, x, y) {
+      cells.forEach((cell, i) => {
+        const cx = x + colW * i
+        c.font = textFont(T.label, 400)
+        c.fillStyle = PALETTE.muted
+        c.fillText(cell.label, cx, y + labelH)
+        const base = y + labelH + between + valueH
+        c.font = textFont(cell.vpx, 600)
+        c.fillStyle = PALETTE.white
+        c.fillText(cell.s.value, cx, base)
+        if (cell.s.unit) {
+          const vw = c.measureText(cell.s.value).width
+          c.font = textFont(cell.unitPx, 600)
+          c.fillStyle = PALETTE.muted
+          c.fillText(` ${cell.s.unit}`, cx + vw, base)
+        }
       })
     },
   }
 }
 
-function sparkBlock(env: Env, values: number[], color: string, caption: string): Block | null {
-  if (values.length < 2) return null
-  const w = Math.min(env.cw, 760)
-  const capPx = env.m.label * 0.85
-  const capH = capPx * TEXT_CAP
-  const h = env.m.spark + 16 + capH
+/** Seven days: a filled lime dot for a day trained, a faint ring otherwise, the day's letter below. */
+function dayStrip(env: Env, days: WeekCardData['days'], gap: number): Block {
+  const D = Math.round(76 * Math.max(0.85, env.big))
+  const step = Math.min((env.cw - D) / 6, D + 44)
+  const letterPx = 34
+  const h = D + 22 + letterPx * CAP
   return {
     h,
-    gap: env.m.gap,
-    draw(ctx, cx, y) {
-      drawSparkline(ctx, cx - w / 2, y, w, env.m.spark, values, color, env.m.spark > 120 ? 9 : 7)
-      ctx.font = textFont(capPx, 600)
-      ctx.fillStyle = env.th.muted
-      drawSpaced(ctx, caption.toUpperCase(), cx, y + h, capPx * SPACING, 'center')
+    gap,
+    draw(c, x, y) {
+      days.forEach((d, i) => {
+        const cx = x + D / 2 + step * i
+        const cy = y + D / 2
+        c.beginPath()
+        if (d.trained) {
+          c.arc(cx, cy, D / 2, 0, Math.PI * 2)
+          c.fillStyle = PALETTE.lime
+          c.fill()
+        } else {
+          c.arc(cx, cy, D / 2 - 2.5, 0, Math.PI * 2)
+          c.lineWidth = 5
+          c.strokeStyle = PALETTE.faint
+          c.stroke()
+        }
+        c.font = textFont(letterPx, 600)
+        c.fillStyle = PALETTE.muted
+        c.textAlign = 'center'
+        c.fillText(d.letter, cx, y + D + 22 + letterPx * CAP)
+        c.textAlign = 'left'
+      })
     },
   }
-}
-
-/* ── Composition ─────────────────────────────────────────────────────────────── */
-
-function compose(
-  ctx: Ctx,
-  env: Env,
-  blocks: (Block | null)[],
-  footer: string,
-  accent: string,
-): void {
-  const { m, size, style, th } = env
-  const W = size.width
-  const H = size.height
-  const cx = W / 2
-  const list = blocks.filter((b): b is Block => b != null)
-  const gapOf = (b: Block) => b.gap ?? m.gap
-  const total = list.reduce((s, b, i) => s + b.h + (i < list.length - 1 ? gapOf(b) : 0), 0)
-
-  const wmCap = m.wordmark * BEBAS_CAP
-  const footPx = m.label * 0.95
-  const footH = footPx * TEXT_CAP
-
-  const drawStack = (y0: number) => {
-    // A soft wash of the accent behind the hero, the instrument look
-    if (style === 'solid') {
-      let y = y0
-      for (const b of list) {
-        if (b.hero) {
-          const cy = y + b.h / 2
-          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, W * 0.62)
-          g.addColorStop(0, withAlpha(accent, 0.2))
-          g.addColorStop(1, withAlpha(accent, 0))
-          ctx.save()
-          ctx.fillStyle = g
-          ctx.fillRect(-W, -H, W * 3, H * 3)
-          ctx.restore()
-        }
-        y += b.h + gapOf(b)
-      }
-    }
-    let y = y0
-    for (const b of list) {
-      ctx.save()
-      b.draw(ctx, cx, y)
-      ctx.restore()
-      y += b.h + gapOf(b)
-    }
-  }
-
-  const footerAt = (baseline: number) => {
-    ctx.font = textFont(footPx, 600)
-    ctx.fillStyle = th.muted
-    drawSpaced(ctx, footer.toUpperCase(), cx, baseline, footPx * SPACING, 'center')
-  }
-
-  if (style === 'sticker') {
-    // Compact and centred: wordmark, the stack, the date, as one group
-    const gapWm = m.gap
-    const groupH = wmCap + gapWm + total + gapWm * 0.9 + footH
-    const scale = Math.min(1, (H * 0.9) / groupH)
-    const top = (H - groupH * scale) / 2
-    ctx.save()
-    ctx.translate(cx, top)
-    ctx.scale(scale, scale)
-    ctx.translate(-cx, 0)
-    drawWordmark(ctx, cx, wmCap, m.wordmark, 'center')
-    ctx.save()
-    ctx.translate(0, wmCap + gapWm)
-    drawStack(0)
-    ctx.restore()
-    footerAt(wmCap + gapWm + total + gapWm * 0.9 + footH)
-    ctx.restore()
-    return
-  }
-
-  const top = size.safeTop
-  const bottom = H - size.safeBottom
-  drawWordmark(ctx, SIDE_MARGIN, top + wmCap, m.wordmark, 'left')
-  footerAt(bottom)
-
-  const start = top + wmCap + m.gap
-  const end = bottom - footH - m.gap
-  const avail = end - start
-  const scale = Math.min(1, avail / total)
-  const used = total * scale
-  const y0 = style === 'photo' ? end - used : start + (avail - used) / 2
-  ctx.save()
-  ctx.translate(cx, y0)
-  ctx.scale(scale, scale)
-  ctx.translate(-cx, 0)
-  drawStack(0)
-  ctx.restore()
 }
 
 /* ── Cards ───────────────────────────────────────────────────────────────────── */
 
 function workoutBlocks(env: Env, ctx: Ctx, d: WorkoutCardData, o: CardOptions): (Block | null)[] {
-  const { m } = env
-  const sub = d.subtitle ? labelBlock(env, d.subtitle, env.th.sticker ? PALETTE.white : PALETTE.lime, m.gap * 0.9, 1.1) : null
+  const hero = d.duration ? heroBlock(env, ctx, durationSegs(d.duration), 64) : null
+  const stats = workoutStats(d, o, !hero)
   return [
-    titleBlock(env, ctx, d.title.toUpperCase(), m.title, 96, sub ? m.gap * 0.45 : m.gap),
-    sub,
-    d.streak >= 2 ? chipBlock(env, `${d.streak} day streak`, m.gap * 1.1) : null,
-    statsBlock(env, ctx, workoutStats(d, o)),
+    kicker(env, ctx, `Workout · ${d.dateLabel}`, 24),
+    titleBlock(env, ctx, d.title, hero ? 44 : 64),
+    hero,
+    statGrid(env, ctx, stats, 56),
+    d.streak >= 2 ? textLine(env, ctx, `${d.streak}-day streak`, { px: T.line, weight: 600, color: PALETTE.lime, gap: 0 }) : null,
   ]
 }
 
+/** "+2.5 kg est. 1RM" says more as "+2.5 kg est. 1RM since last time" */
+export function prLine(chip: string): string {
+  return /^\+.*(est\. 1RM|volume)$/.test(chip) ? `${chip} since last time` : chip
+}
+
 function prBlocks(env: Env, ctx: Ctx, d: PrCardData): (Block | null)[] {
-  const { m } = env
-  const nameMax = m.title * 0.52
-  const unitPx = m.hero * 0.3
-  const line = `${d.unit} × ${d.reps}`
   return [
-    labelBlock(env, 'New personal record', PALETTE.lime, m.gap * 0.55),
-    bebasBlock(env, ctx, d.liftName.toUpperCase(), nameMax, 70, PALETTE.white, { gap: m.gap * 0.6 }),
-    bebasBlock(env, ctx, d.weight, m.hero, m.hero * 0.5, PALETTE.lime, { gap: m.gap * 0.4, hero: true }),
-    bebasBlock(env, ctx, line, unitPx, unitPx * 0.5, PALETTE.white, { gap: m.gap * 1.1 }),
-    chipBlock(env, d.chip),
+    kicker(env, ctx, `New best · ${d.dateLabel}`, 24),
+    titleBlock(env, ctx, d.liftName, 40),
+    heroBlock(
+      env,
+      ctx,
+      [
+        { text: d.weight, k: 1 },
+        { text: d.unit.toLowerCase(), k: 0.36, space: 0.06 },
+        { text: `× ${d.reps}`, k: 0.5, color: PALETTE.muted, weight: 600, space: 0.16 },
+      ],
+      48,
+      HERO_ROOMY,
+    ),
+    textLine(env, ctx, prLine(d.chip), { px: T.line, weight: 400, color: PALETTE.white, gap: 0 }),
   ]
 }
 
 function weekBlocks(env: Env, ctx: Ctx, d: WeekCardData, o: CardOptions): (Block | null)[] {
-  const { m } = env
-  const D = m.ring
-  const numPx = D * 0.4
-  const subPx = m.label * 0.9
-  const ring: Block = {
-    h: D,
-    hero: true,
-    gap: m.gap * 1.1,
-    draw(c, cx, y) {
-      const cy = y + D / 2
-      drawRing(c, cx, cy, D, d.sessions / d.goal, PALETTE.lime)
-      const numH = numPx * BEBAS_CAP
-      const subH = subPx * TEXT_CAP
-      const top = cy - (numH + 18 + subH) / 2
-      c.font = displayFont(numPx)
-      c.fillStyle = PALETTE.white
-      drawSpaced(c, `${d.sessions}/${d.goal}`, cx, top + numH, 0, 'center')
-      c.font = textFont(subPx, 600)
-      c.fillStyle = env.th.muted
-      drawSpaced(c, d.goal === 1 ? 'SESSION' : 'SESSIONS', cx, top + numH + 18 + subH, subPx * SPACING, 'center')
-    },
-  }
-  return [labelBlock(env, 'Weekly recap', PALETTE.lime, m.gap * 0.8), ring, statsBlock(env, ctx, weekStats(d, o))]
-}
-
-/** Same ±0.5 year rule as the app's own GRIND Age page (gapTone). */
-export function ageTone(d: AgeCardData): Tone {
-  return d.tone === 'accent' ? 'lime' : d.tone === 'danger' ? 'heart' : 'activity'
-}
-
-function ageBlocks(env: Env, ctx: Ctx, d: AgeCardData, o: CardOptions): (Block | null)[] {
-  const { m } = env
-  const tone = TONE_COLOR[ageTone(d)]
-  const hide = o.hideRealAge
-  const dirWord = d.direction === 'same' ? 'on par' : d.direction
-  const sub = hide
-    ? d.direction === 'same'
-      ? 'ON PAR'
-      : `YEARS ${dirWord.toUpperCase()}`
-    : d.gapLabel.toUpperCase()
-  const subPx = m.hero * 0.24
-  const real: Stat[] = hide ? [] : [{ label: 'Real age', value: d.realAge }]
+  const lines = weekLines(d, o)
   return [
-    labelBlock(env, hide ? 'GRIND Age vs real age' : 'GRIND Age', PALETTE.lime, m.gap * 0.8),
-    bebasBlock(env, ctx, hide ? d.gap : d.grindAge, m.hero, m.hero * 0.5, TONE_COLOR.white, { gap: m.gap * 0.55, hero: true }),
-    bebasBlock(env, ctx, sub, subPx, subPx * 0.5, tone, { gap: m.gap * 1.1 }),
-    sparkBlock(env, d.history, tone, `Last ${d.history.length} weeks`),
-    statsBlock(env, ctx, real),
+    kicker(env, ctx, d.current ? 'This week' : d.rangeLabel, 44),
+    heroBlock(
+      env,
+      ctx,
+      [
+        { text: String(d.sessions), k: 1 },
+        { text: d.sessions === 1 ? 'session' : 'sessions', k: 0.3, space: 0.08 },
+      ],
+      56,
+      HERO_ROOMY,
+    ),
+    dayStrip(env, d.days, lines.length ? 56 : 0),
+    ...lines.map((l, i) =>
+      textLine(env, ctx, l, { px: T.line, weight: 400, color: i === 0 ? PALETTE.white : PALETTE.muted, gap: i < lines.length - 1 ? 22 : 0 }),
+    ),
   ]
 }
 
-/* ── Entry point ─────────────────────────────────────────────────────────────── */
-
-export function footerFor(d: CardData): string {
-  return d.kind === 'week' ? d.rangeLabel : d.kind === 'workout' || d.kind === 'pr' || d.kind === 'age' ? d.dateLabel : ''
+/** Green for clearly younger, red for clearly older (the app's ±0.5 year rule), plain otherwise. */
+export function ageColor(d: AgeCardData): string {
+  return d.tone === 'accent' ? PALETTE.green : d.tone === 'danger' ? PALETTE.red : PALETTE.muted
 }
+
+function ageBlocks(env: Env, ctx: Ctx, d: AgeCardData, o: CardOptions): (Block | null)[] {
+  const color = ageColor(d)
+  const same = d.direction === 'same'
+  // With the real age hidden, the gap is the hero: GRIND Age plus the gap would give the real age away
+  const hero: Seg[] = o.hideRealAge
+    ? [
+        { text: same ? '0' : d.gap, k: 1 },
+        { text: d.gap === '1.0' ? 'year' : 'years', k: 0.3, space: 0.08 },
+      ]
+    : [{ text: d.grindAge, k: 1 }]
+  const line = same
+    ? 'Same as your real age'
+    : o.hideRealAge
+      ? `${d.direction === 'younger' ? 'Younger' : 'Older'} than your real age`
+      : `${d.gapLabel} than you`
+  return [
+    kicker(env, ctx, 'GRIND Age', 44),
+    heroBlock(env, ctx, hero, 48, HERO_ROOMY),
+    textLine(env, ctx, line, { px: T.line, weight: 600, color, gap: 22 }),
+    o.hideRealAge ? null : textLine(env, ctx, `Real age ${d.realAge}`, { px: T.line, weight: 400, color: PALETTE.muted, gap: 0 }),
+  ]
+}
+
+/* ── Composition ─────────────────────────────────────────────────────────────── */
+
+function blocksFor(env: Env, ctx: Ctx, data: CardData, o: CardOptions): Block[] {
+  const list =
+    data.kind === 'workout'
+      ? workoutBlocks(env, ctx, data, o)
+      : data.kind === 'pr'
+        ? prBlocks(env, ctx, data)
+        : data.kind === 'week'
+          ? weekBlocks(env, ctx, data, o)
+          : ageBlocks(env, ctx, data, o)
+  const out = list.filter((b): b is Block => b != null)
+  if (out.length) out[out.length - 1] = { ...out[out.length - 1], gap: 0 }
+  return out
+}
+
+const stackHeight = (bs: Block[]) => bs.reduce((s, b) => s + b.h + b.gap, 0)
 
 /**
  * Draws one card onto `ctx`, which belongs to a canvas of `size`. Fonts must already be loaded
- * (see ensureFonts). `photo` is only used by the photo style.
+ * (see ensureFonts). `photo` is only used by the photo style; without one the card is pure black.
  */
 export function drawCard(
   ctx: Ctx,
@@ -436,54 +357,53 @@ export function drawCard(
   const { width: W, height: H } = size
   ctx.save()
   ctx.clearRect(0, 0, W, H)
-  const usePhoto = style === 'photo' && photo != null
-  const sticker = style === 'sticker'
-  const th: Theme = {
-    ink: PALETTE.white,
-    muted: sticker ? 'rgba(255, 255, 255, 0.82)' : PALETTE.muted,
-    sticker,
-  }
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
 
-  if (sticker) {
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
-    ctx.shadowBlur = 24
-  } else {
+  const x = SIDE_MARGIN
+  const top = Math.max(size.safeTop, SIDE_MARGIN)
+  const bottom = H - Math.max(size.safeBottom, SIDE_MARGIN + 24)
+  const wmCap = T.wordmark * CAP
+
+  // Lay out first: shrink the big type until the stack clears the wordmark, scale it as a last resort
+  const room = bottom - (top + wmCap + 96)
+  const cw = W - SIDE_MARGIN * 2
+  let big = BIG_SCALE[size.id]
+  let blocks = blocksFor({ cw, big }, ctx, data, options)
+  while (stackHeight(blocks) > room && big > 0.55) {
+    big -= 0.05
+    blocks = blocksFor({ cw, big }, ctx, data, options)
+  }
+  const total = stackHeight(blocks)
+  const s = Math.min(1, room / total)
+  const stackTop = bottom - total * s
+
+  const usePhoto = style === 'photo' && photo != null
+  if (style === 'photo') {
     ctx.fillStyle = PALETTE.black
     ctx.fillRect(0, 0, W, H)
     if (usePhoto) {
       drawImageCover(ctx, photo, W, H)
-      const top = ctx.createLinearGradient(0, 0, 0, H * 0.22)
-      top.addColorStop(0, 'rgba(0, 0, 0, 0.45)')
-      top.addColorStop(1, 'rgba(0, 0, 0, 0)')
-      ctx.fillStyle = top
-      ctx.fillRect(0, 0, W, H * 0.22)
-      drawScrim(ctx, W, H, H * 0.42)
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.4)'
-      ctx.shadowBlur = 14
+      // The bottom 55%, reaching higher when a tall stack needs it
+      drawScrim(ctx, W, H, Math.max(0, Math.min(H * 0.45, stackTop - 160)), 0.7)
     }
   }
-
-  const env: Env = {
-    m: METRICS[size.id],
-    th,
-    style: usePhoto || style !== 'photo' ? style : 'solid',
-    cw: sticker ? 780 : W - SIDE_MARGIN * 2,
-    size,
+  // Over a photo (or as a sticker on someone's photo) the text carries a soft shadow
+  if (style === 'sticker' || usePhoto) {
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)'
+    ctx.shadowBlur = 24
+    ctx.shadowOffsetY = 4
   }
 
-  switch (data.kind) {
-    case 'workout':
-      compose(ctx, env, workoutBlocks(env, ctx, data, options), footerFor(data), PALETTE.lime)
-      break
-    case 'pr':
-      compose(ctx, env, prBlocks(env, ctx, data), footerFor(data), PALETTE.lime)
-      break
-    case 'week':
-      compose(ctx, env, weekBlocks(env, ctx, data, options), footerFor(data), PALETTE.lime)
-      break
-    case 'age':
-      compose(ctx, env, ageBlocks(env, ctx, data, options), footerFor(data), TONE_COLOR[ageTone(data)])
-      break
+  drawWordmark(ctx, x, top + wmCap, T.wordmark)
+  ctx.translate(x, stackTop)
+  ctx.scale(s, s)
+  let y = 0
+  for (const b of blocks) {
+    ctx.save()
+    b.draw(ctx, 0, y)
+    ctx.restore()
+    y += b.h + b.gap
   }
   ctx.restore()
 }
@@ -491,8 +411,7 @@ export function drawCard(
 /** Every string a card draws, so the fonts are loaded for those exact glyphs. */
 export function cardText(d: CardData): string {
   const parts = Object.values(d).filter((v): v is string => typeof v === 'string')
-  const all = parts.join(' ')
-  return `${all} ${all.toUpperCase()}`
+  return `${parts.join(' ')} Workout New best Real age since last time This week sessions GRIND Age years younger older than your real age streak lifted protein a day kcal bpm × ·`
 }
 
 // One canvas for every render: a fresh 8 MB bitmap per preview piles up on iOS

@@ -1,45 +1,34 @@
 // Canvas 2D helpers for the share cards. Everything is drawn directly (no DOM screenshots),
-// using only the brand palette below: cards are brand assets, so they never follow the app theme.
+// in white on black or on a photo: cards are brand assets, so they never follow the app theme.
 
 import { WORDMARK } from '../../components/brand/logoGeometry'
 
 export const PALETTE = {
-  black: '#0b0c0a',
-  surface: '#191c16',
-  white: '#f3f6ec', // bone
-  muted: 'rgba(238, 242, 230, 0.62)',
+  black: '#000000',
+  white: '#ffffff',
+  /** Secondary text: white at 60% */
+  muted: 'rgba(255, 255, 255, 0.6)',
+  /** Not-trained day outline: white at 20% */
+  faint: 'rgba(255, 255, 255, 0.2)',
   lime: '#c8f135',
-  limeInk: '#0a0c08',
-  heart: '#ff6b5b',
-  strength: '#ff8a3d',
-  activity: '#5fd0c5',
-  sleep: '#a395ff',
+  /** iOS system green / red (dark), for better / worse */
+  green: '#30d158',
+  red: '#ff453a',
 } as const
 
-export type Tone = 'lime' | 'white' | 'heart' | 'strength' | 'activity' | 'sleep'
-
-export const TONE_COLOR: Record<Tone, string> = {
-  lime: PALETTE.lime,
-  white: PALETTE.white,
-  heart: PALETTE.heart,
-  strength: PALETTE.strength,
-  activity: PALETTE.activity,
-  sleep: PALETTE.sleep,
-}
-
+/** System SF Pro on Apple devices; Inter elsewhere */
 export const FONT_DISPLAY = '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Inter", sans-serif'
-/** Labels, units and the footer: same SF Pro family as the app */
 export const FONT_TEXT = FONT_DISPLAY
+/** SF Pro Rounded for the one big number, where the platform has it */
+export const FONT_ROUNDED = `ui-rounded, "SF Pro Rounded", ${FONT_DISPLAY}`
 
 /** Cap height of the logo geometry (Inter Black at 100 units) */
 const WORDMARK_CAP = 72.75
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 
-/** Cap height of SF Pro Display as a fraction of the font size (digits and capitals) */
-export const BEBAS_CAP = 0.705
-/** Cap height of the system font stack, close enough for centring uppercase labels */
-export const TEXT_CAP = 0.72
+/** Cap height of SF Pro as a fraction of the font size (digits and capitals) */
+export const CAP = 0.705
 
 const loadedSamples = new Set<string>()
 
@@ -57,11 +46,12 @@ export function ensureFonts(sample = ''): Promise<void> {
       await Promise.all([
         // System SF Pro resolves at once; Inter (the non-Apple fallback) may need fetching
         document.fonts.load('700 64px "Inter"', text),
-        document.fonts.load('500 32px "Inter"', text),
+        document.fonts.load('600 32px "Inter"', text),
+        document.fonts.load('400 32px "Inter"', text),
       ])
       await document.fonts.ready
     } catch {
-      /* fall back to the condensed stack */
+      /* fall back to the system stack */
     }
   }
   // A blocked font host must not hang the sheet
@@ -71,8 +61,8 @@ export function ensureFonts(sample = ''): Promise<void> {
   })
 }
 
-export const displayFont = (px: number) => `700 ${px}px ${FONT_DISPLAY}`
-export const textFont = (px: number, weight = 600) => `${weight} ${px}px ${FONT_TEXT}`
+export const textFont = (px: number, weight = 400) => `${weight} ${px}px ${FONT_TEXT}`
+export const heroFont = (px: number) => `700 ${px}px ${FONT_ROUNDED}`
 
 /** letterSpacing is missing from older Safari; `drawSpaced` and `measureSpaced` cover that. */
 function hasLetterSpacing(ctx: Ctx): boolean {
@@ -183,92 +173,6 @@ export function wrapLines(text: string, measure: (t: string) => number, maxWidth
   return lines.length ? lines : ['']
 }
 
-export function roundRectPath(ctx: Ctx, x: number, y: number, w: number, h: number, r: number): void {
-  const radius = Math.min(r, w / 2, h / 2)
-  ctx.beginPath()
-  ctx.moveTo(x + radius, y)
-  ctx.lineTo(x + w - radius, y)
-  ctx.arcTo(x + w, y, x + w, y + radius, radius)
-  ctx.lineTo(x + w, y + h - radius)
-  ctx.arcTo(x + w, y + h, x + w - radius, y + h, radius)
-  ctx.lineTo(x + radius, y + h)
-  ctx.arcTo(x, y + h, x, y + h - radius, radius)
-  ctx.lineTo(x, y + radius)
-  ctx.arcTo(x, y, x + radius, y, radius)
-  ctx.closePath()
-}
-
-/** `color` at a given alpha, for ring tracks and washes. Accepts #rrggbb. */
-export function withAlpha(hex: string, alpha: number): string {
-  const n = Number.parseInt(hex.slice(1), 16)
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
-}
-
-/** Instrument ring: a faint full track plus a round-capped arc from 12 o'clock. progress 0..1 (clamped). */
-export function drawRing(
-  ctx: Ctx,
-  cx: number,
-  cy: number,
-  diameter: number,
-  progress: number,
-  color: string,
-  thickness = 0.13,
-): void {
-  const stroke = diameter * thickness
-  const r = (diameter - stroke) / 2
-  const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0))
-  ctx.save()
-  ctx.lineCap = 'round'
-  ctx.lineWidth = stroke
-  ctx.strokeStyle = withAlpha(color, 0.18)
-  ctx.beginPath()
-  ctx.arc(cx, cy, r, 0, Math.PI * 2)
-  ctx.stroke()
-  if (p > 0) {
-    ctx.strokeStyle = color
-    ctx.beginPath()
-    const start = -Math.PI / 2
-    // A full ring is drawn as a circle: a 360 degree arc with round caps leaves a seam
-    ctx.arc(cx, cy, r, start, p >= 0.999 ? start + Math.PI * 2 : start + Math.PI * 2 * p)
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-/** Line chart with a dot on the last point. Needs two or more finite values. */
-export function drawSparkline(
-  ctx: Ctx,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  values: number[],
-  color: string,
-  lineWidth = 8,
-): void {
-  const nums = values.filter((v) => Number.isFinite(v))
-  if (nums.length < 2) return
-  const min = Math.min(...nums)
-  const max = Math.max(...nums)
-  const span = max - min || 1
-  const pad = lineWidth * 1.5
-  const px = (i: number) => x + pad + (i / (nums.length - 1)) * (w - pad * 2)
-  const py = (v: number) => y + pad + (1 - (v - min) / span) * (h - pad * 2)
-  ctx.save()
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.lineWidth = lineWidth
-  ctx.strokeStyle = color
-  ctx.beginPath()
-  nums.forEach((v, i) => (i === 0 ? ctx.moveTo(px(i), py(v)) : ctx.lineTo(px(i), py(v))))
-  ctx.stroke()
-  ctx.fillStyle = color
-  ctx.beginPath()
-  ctx.arc(px(nums.length - 1), py(nums[nums.length - 1]), lineWidth * 1.4, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.restore()
-}
-
 export type DrawableImage = ImageBitmap | HTMLImageElement | HTMLCanvasElement
 
 export function imageSize(img: DrawableImage): { w: number; h: number } {
@@ -286,37 +190,17 @@ export function drawImageCover(ctx: Ctx, img: DrawableImage, w: number, h: numbe
   ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh)
 }
 
-/** Black scrim fading in from `fromY` to the bottom edge. */
-export function drawScrim(ctx: Ctx, w: number, h: number, fromY: number, maxAlpha = 0.85): void {
+/** Smooth black fade, transparent at `fromY` to `maxAlpha` at the bottom edge (eased, no banding step). */
+export function drawScrim(ctx: Ctx, w: number, h: number, fromY: number, maxAlpha = 0.7): void {
   const g = ctx.createLinearGradient(0, fromY, 0, h)
-  g.addColorStop(0, 'rgba(0, 0, 0, 0)')
-  g.addColorStop(0.55, `rgba(0, 0, 0, ${maxAlpha * 0.6})`)
-  g.addColorStop(1, `rgba(0, 0, 0, ${maxAlpha})`)
+  // Half linear, half smoothstep, sampled into stops: no hard edge at the top, dark soon enough for text
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10
+    const a = maxAlpha * (0.5 * t + 0.5 * t * t * (3 - 2 * t))
+    g.addColorStop(t, `rgba(0, 0, 0, ${a.toFixed(3)})`)
+  }
   ctx.fillStyle = g
   ctx.fillRect(0, fromY, w, h - fromY)
-}
-
-export const CHIP_FONT_PX = 34
-export const CHIP_HEIGHT = 76
-
-/** Lime pill with dark text, centred on cx. Returns its width. `y` is the top edge. */
-export function drawChip(ctx: Ctx, text: string, cx: number, y: number, maxWidth: number, px = CHIP_FONT_PX): number {
-  ctx.save()
-  ctx.font = textFont(px, 700)
-  const spacing = px * 0.08
-  const label = ellipsize(ctx, text.toUpperCase(), maxWidth - px * 2.4, spacing)
-  const w = measureSpaced(ctx, label, spacing) + px * 2.4
-  const h = CHIP_HEIGHT * (px / CHIP_FONT_PX)
-  roundRectPath(ctx, cx - w / 2, y, w, h, h / 2)
-  ctx.fillStyle = PALETTE.lime
-  ctx.fill()
-  // The soft shadow belongs to the pill, not to the dark text on it
-  ctx.shadowColor = 'transparent'
-  ctx.shadowBlur = 0
-  ctx.fillStyle = PALETTE.limeInk
-  drawSpaced(ctx, label, cx, y + h / 2 + px * TEXT_CAP * 0.5, spacing, 'center')
-  ctx.restore()
-  return w
 }
 
 /** Polygon "x,y x,y …" → closed Path2D */
@@ -333,21 +217,13 @@ function polygonPath(points: string): Path2D {
 
 /**
  * The cut GRIND wordmark (same geometry as the app's Logo). `y` is the baseline; the cap height
- * matches a `px` display font so existing layouts keep their rhythm. Returns the drawn width.
- * `dotColor` is kept for call-site compatibility and colours the larger piece.
+ * matches a `px` SF Pro font. Returns the drawn width. `dotColor` colours the larger piece.
  */
-export function drawWordmark(
-  ctx: Ctx,
-  x: number,
-  baseline: number,
-  px: number,
-  align: 'left' | 'center' = 'left',
-  dotColor: string = PALETTE.white,
-): number {
+export function drawWordmark(ctx: Ctx, x: number, baseline: number, px: number, dotColor: string = PALETTE.white): number {
   const g = WORDMARK
-  const s = (px * BEBAS_CAP) / WORDMARK_CAP
+  const s = (px * CAP) / WORDMARK_CAP
   const total = g.vb.w * s
-  const start = (align === 'left' ? x : x - total / 2) - g.vb.x * s
+  const start = x - g.vb.x * s
   const glyphs = new Path2D(g.d)
   ctx.save()
   ctx.translate(start, baseline)

@@ -1,29 +1,31 @@
-/* Share card sheet: live preview, style and size controls */
+/* Share card sheet: live preview, then size and style, one Share button with plain text actions */
 .sheet--share .share-preview-wrap {
   display: flex;
   justify-content: center;
-  margin: 4px 0 20px;
+  margin: 4px 0 24px;
 }
 
 .share-preview {
   position: relative;
   /* Fit the card inside a box, whatever its shape */
-  height: min(40vh, 460px);
+  height: min(46vh, 520px);
   max-width: 100%;
-  border-radius: var(--radius);
+  border-radius: 14px;
   overflow: hidden;
-  background: var(--surface-2);
+  background: #000;
+  box-shadow: 0 0 0 0.5px var(--separator);
 }
 
+/* Transparent sticker: shown over a neutral checkerboard so the see-through parts read as such */
 .share-preview[data-sticker='true'] {
-  background-color: #8e8e93;
+  background-color: #6e6e73;
   background-image:
-    linear-gradient(45deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.18) 75%),
-    linear-gradient(45deg, rgba(0, 0, 0, 0.18) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.18) 75%);
-  background-size: 24px 24px;
+    linear-gradient(45deg, rgba(0, 0, 0, 0.12) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.12) 75%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.12) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.12) 75%);
+  background-size: 20px 20px;
   background-position:
     0 0,
-    12px 12px;
+    10px 10px;
 }
 
 .share-img {
@@ -50,9 +52,8 @@
 
 .share-weekstep-label {
   font-family: var(--font);
-  font-size: var(--fs-footnote);
-  font-weight: 500;
-  letter-spacing: 0;
+  font-size: var(--fs-subhead);
+  font-weight: 600;
   color: var(--text);
 }
 
@@ -67,26 +68,62 @@
   opacity: 0.35;
 }
 
+.share-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.share-controls .sheet-hint {
+  margin: 2px 4px 0;
+}
+
 .share-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 0 20px;
+  min-height: 44px;
+  margin: 0 0 12px;
   padding: 0 4px;
   color: var(--text);
-}
-
-.share-sticker .sheet-hint {
-  text-align: center;
 }
 
 .share-note {
   text-align: center;
 }
 
-.share-actions .btn-ghost {
-  flex: none;
+.share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.share-text-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Plain tinted text, iOS borderless button */
+.share-text-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: var(--accent-ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+
+.share-text-btn:disabled {
+  opacity: 0.35;
+}
+
+.share-text-btn:active:not(:disabled) {
+  opacity: 0.5;
 }
 
 /* Toast with an action (PR "Share") */

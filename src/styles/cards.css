@@ -197,8 +197,8 @@ a.list-row:active {
 
 .chip--accent,
 .badge.done {
-  background: var(--accent-dim);
-  color: var(--accent-ink);
+  background: var(--fill);
+  color: var(--text);
 }
 
 .chip--button {

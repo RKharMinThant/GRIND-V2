@@ -92,19 +92,23 @@ function Cell({ data, options, style, sizeId, photo }: { data: CardData; options
 export function ShareGallery() {
   const cards = useCards()
   const photo = useMemo(fixturePhoto, [])
-  const styles: CardStyle[] = ['photo', 'sticker', 'solid']
+  const styles: { id: CardStyle; label: string; photo: boolean }[] = [
+    { id: 'photo', label: 'photo', photo: true },
+    { id: 'photo', label: 'no photo', photo: false },
+    { id: 'sticker', label: 'sticker', photo: false },
+  ]
   return (
     <div style={{ padding: 16, background: 'var(--bg)', color: 'var(--text)' }}>
       {cards.map((c) => (
         <section key={c.label} style={{ marginBottom: 40 }}>
           <h2 style={{ margin: '0 0 12px' }}>{c.label}</h2>
           {styles
-            .filter((s) => s !== 'photo' || c.photo)
-            .map((style) => (
-              <div key={style} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', marginBottom: 12 }}>
-                <b style={{ width: 60 }}>{style}</b>
+            .filter((s) => !s.photo || c.photo)
+            .map((st) => (
+              <div key={st.label} style={{ display: 'flex', gap: 12, alignItems: 'flex-end', marginBottom: 12 }}>
+                <b style={{ width: 72 }}>{st.label}</b>
                 {CARD_SIZE_IDS.map((sz) => (
-                  <Cell key={sz} data={c.data} options={c.options} style={style} sizeId={sz} photo={photo} />
+                  <Cell key={sz} data={c.data} options={c.options} style={st.id} sizeId={sz} photo={st.photo ? photo : null} />
                 ))}
               </div>
             ))}

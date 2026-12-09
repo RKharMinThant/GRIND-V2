@@ -97,12 +97,11 @@ export function LiveSession({ draft, now, lifts, history, onUpdate, onFinish, on
           <h2 id={titleId} className="session-title">
             {title}
           </h2>
-          <p className="session-sub num">
-            <span role="timer" aria-label="Elapsed time">
+          <p className="session-sub">
+            <span className="session-clock num" role="timer" aria-label="Elapsed time">
               {formatClock(now - draft.startedAt)}
             </span>
-            <span aria-hidden> · </span>
-            <span>
+            <span className="session-sets-count">
               {doneSets}/{totalSets} sets
             </span>
           </p>

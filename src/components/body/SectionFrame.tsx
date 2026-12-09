@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react'
+import { METRIC_ICONS } from '../MetricRow'
+
+const TONE_ICON = { activity: METRIC_ICONS.steps, heart: METRIC_ICONS.heart, sleep: METRIC_ICONS.moon, vitals: METRIC_ICONS.bolt } as const
 
 type Props = {
   title: string
@@ -17,7 +20,14 @@ export function SectionFrame({ title, tone, meta, loading, error, empty, onRetry
   return (
     <section className="body-section" data-tone={tone} aria-label={title} aria-busy={loading}>
       <div className="section-header">
-        <h2>{title}</h2>
+        <h2>
+          {tone && (
+            <svg className="body-section-icon" viewBox="0 0 24 24" aria-hidden>
+              {TONE_ICON[tone]}
+            </svg>
+          )}
+          {title}
+        </h2>
         {meta && <div className="body-section-meta">{meta}</div>}
       </div>
       <div className="card body-card">

@@ -1,7 +1,5 @@
 /* ── Today ─────────────────────────────────────────────────────────────────────
-   Date eyebrow and greeting on their own, the Log workout button as a full-width
-   row under them on phones and inline to the right on desktop. Borderless cards
-   on the grouped background. */
+   Date and greeting sit on the grouped background; cards are borderless. */
 
 .home-greeting {
   display: flex;
@@ -15,12 +13,11 @@
   min-width: 0;
 }
 
-.home-log-btn {
-  width: 100%;
-}
-
 .home-date {
-  margin-bottom: 4px;
+  margin-bottom: 2px;
+  font-size: var(--fs-footnote);
+  line-height: var(--lh-footnote);
+  color: var(--muted);
 }
 
 .home-greeting .page-title {
@@ -54,112 +51,6 @@
   content: '';
   position: absolute;
   inset: -12px -8px;
-}
-
-/* ── Hero: "This week" ─────────────────────────────────────────────────────── */
-.home-hero {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.home-hero-top {
-  display: flex;
-  flex-wrap: wrap; /* stats drop under the dial on very narrow screens */
-  align-items: center;
-  gap: 16px 20px;
-}
-
-.goal-ring-wrap {
-  position: relative;
-  flex: none;
-  line-height: 0;
-}
-
-.home-hero-stats {
-  flex: 1 1 150px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.home-goal-hit {
-  margin: 0;
-}
-
-.home-stat {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.home-stat-value {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  min-width: 0;
-}
-
-.home-stat-value .t-display {
-  color: var(--text);
-}
-
-.home-stat-unit {
-  font-family: var(--font);
-  font-size: var(--fs-subhead);
-  line-height: 1.3;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.home-hero-note {
-  color: var(--muted);
-}
-
-.home-hero-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.home-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font);
-  font-size: var(--fs-footnote);
-  line-height: 1.3;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-
-.home-status.done {
-  color: var(--text);
-}
-
-.status-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%; /* a dot */
-  background: var(--muted-2);
-}
-
-.home-status.done .status-dot {
-  background: var(--ring-accent);
-}
-
-.home-hero-foot .btn-sm {
-  position: relative;
-}
-
-.home-hero-foot .btn-sm::after {
-  content: '';
-  position: absolute;
-  inset: -5px -4px;
 }
 
 /* ── Week strip (seven day buttons inside the hero) ────────────────────────── */

@@ -1,7 +1,8 @@
 // Pure builders: app data in, already formatted strings out. No canvas, no DOM.
 import type { GrindAgeOk } from '../../health/grindAge'
 import { ageGap, gapTone, trendPoints } from '../../health/grindAge'
-import { addDays, friendlyDate, friendlyDateShort, startOfWeek, toLocalDateString } from '../dates'
+import { addDays, friendlyDateShort, parseLocalDate, startOfWeek, toLocalDateString } from '../dates'
+import { formatDuration, parseDuration } from '../duration'
 import { dayTotals } from '../nutrition'
 import { volumeOf, type LiftHistoryPoint } from '../overload'
 import { bestOneRepMax, convertSets, prEvents, type PrKind, type WeightUnit } from '../strength'
@@ -11,6 +12,13 @@ import type { AgeCardData, PrCardData, Stat, WeekCardData, WorkoutCardData, Card
 
 const trim = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''))
 const int = (n: number) => Math.round(n).toLocaleString('en-US')
+
+/** "Tue, Nov 25": the year only when it is not this year. */
+export function cardDate(date: string, today = toLocalDateString()): string {
+  const d = parseLocalDate(date)
+  const sameYear = date.slice(0, 4) === today.slice(0, 4)
+  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) })
+}
 
 /** A rest day has nothing to show off. */
 export function isShareableLog(log: Log): boolean {
@@ -30,7 +38,7 @@ export function buildWorkoutCard(log: Log, streak: number, today = toLocalDateSt
     kind: 'workout',
     title: log.workout.trim() || 'Workout',
     subtitle: subtitle || null,
-    dateLabel: friendlyDate(log.log_date),
+    dateLabel: cardDate(log.log_date, today),
     duration: log.duration?.trim() || null,
     avgHr: log.avg_hr != null && log.avg_hr > 0 ? String(Math.round(log.avg_hr)) : null,
     calories: log.calories_kcal != null && log.calories_kcal > 0 ? int(log.calories_kcal) : null,
@@ -40,16 +48,19 @@ export function buildWorkoutCard(log: Log, streak: number, today = toLocalDateSt
   }
 }
 
-/** The stats row of a workout card, at most three, most meaningful first. */
-export function workoutStats(d: WorkoutCardData, o: CardOptions = {}): Stat[] {
+/**
+ * The stat grid under a workout's hero (the duration), at most three, most meaningful first.
+ * When there is no duration to be the hero, time joins the grid instead.
+ */
+export function workoutStats(d: WorkoutCardData, o: CardOptions = {}, withTime = false): Stat[] {
   const out: Stat[] = []
-  if (d.duration) out.push({ label: 'Time', value: d.duration.toUpperCase() })
+  if (withTime && d.duration) out.push({ label: 'Time', value: d.duration })
   if (!o.hideHealth) {
-    if (d.avgHr) out.push({ label: 'Avg HR', value: d.avgHr, unit: 'BPM', tone: 'heart' })
-    if (d.calories) out.push({ label: 'Calories', value: d.calories, unit: 'KCAL', tone: 'strength' })
+    if (d.avgHr) out.push({ label: 'Avg heart rate', value: d.avgHr, unit: 'bpm' })
+    if (d.calories) out.push({ label: 'Calories', value: d.calories, unit: 'kcal' })
   }
-  if (d.protein) out.push({ label: 'Protein', value: d.protein, unit: 'G' })
-  if (d.creatine) out.push({ label: 'Creatine', value: d.creatine, unit: 'G' })
+  if (d.protein) out.push({ label: 'Protein', value: d.protein, unit: 'g' })
+  if (d.creatine) out.push({ label: 'Creatine', value: d.creatine, unit: 'g' })
   return out.slice(0, 3)
 }
 
@@ -120,7 +131,7 @@ export function buildPrCard({ liftName, history, unit, targetId, kind }: PrCardI
     unit: u,
     reps: String(top.reps),
     chip,
-    dateLabel: friendlyDate(toLocalDateString(new Date(target.p.recorded_at))),
+    dateLabel: cardDate(toLocalDateString(new Date(target.p.recorded_at))),
   }
 }
 
@@ -147,7 +158,19 @@ export function weekRange(date: string, weekStart: WeekStart): { from: string; t
 export function buildWeekCard(i: WeekCardInput): WeekCardData {
   const { from, to } = weekRange(i.date, i.weekStart)
   const inWeek = (d: string) => d >= from && d <= to
-  const sessions = new Set(i.logs.filter((l) => isShareableLog(l) && inWeek(l.log_date)).map((l) => l.log_date)).size
+  const trained = i.logs.filter((l) => isShareableLog(l) && inWeek(l.log_date))
+  const trainedDays = new Set(trained.map((l) => l.log_date))
+  const sessions = trainedDays.size
+  const today = i.today ?? toLocalDateString()
+  const weekDays = Array.from({ length: 7 }, (_, k) => {
+    const date = addDays(from, k)
+    return { letter: parseLocalDate(date).toLocaleDateString('en-US', { weekday: 'narrow' }), trained: trainedDays.has(date), future: date > today }
+  })
+  const totalMin = trained.reduce((sum, l) => {
+    const t = parseDuration(l.duration)
+    return sum + t.hours * 60 + t.minutes
+  }, 0)
+  const hours = Math.floor(totalMin / 60)
 
   const week = i.history.filter((p) => inWeek(toLocalDateString(new Date(p.recorded_at))))
   const volume = toPoints(week, i.unit).reduce((sum, x) => sum + volumeOf(x.sets), 0)
@@ -173,7 +196,11 @@ export function buildWeekCard(i: WeekCardInput): WeekCardData {
     sessions,
     goal: Math.max(1, i.weeklyGoal),
     rangeLabel: `${friendlyDateShort(from)} – ${friendlyDateShort(to)}`,
-    streak: inWeek(i.today ?? toLocalDateString()) ? Math.max(0, i.streak) : null,
+    current: inWeek(today),
+    streak: inWeek(today) ? Math.max(0, i.streak) : null,
+    days: weekDays,
+    // formatDuration caps hours at 12, a week can hold more
+    time: totalMin > 0 ? (hours > 12 ? `${hours}h${totalMin % 60 ? ` ${totalMin % 60}m` : ''}` : formatDuration(hours, totalMin % 60)) : null,
     volume: volume > 0 ? int(volume) : null,
     volumeUnit: i.unit.toUpperCase(),
     prs: prSets.size,
@@ -182,17 +209,15 @@ export function buildWeekCard(i: WeekCardInput): WeekCardData {
   }
 }
 
-/** Stats under the weekly ring. */
-export function weekStats(d: WeekCardData, o: CardOptions = {}): Stat[] {
-  const out: Stat[] = []
-  if (d.streak != null) out.push({ label: 'Streak', value: String(d.streak), unit: d.streak === 1 ? 'DAY' : 'DAYS' })
-  out.push(
-    { label: 'Volume', value: d.volume ?? '—', unit: d.volume ? d.volumeUnit : undefined, tone: 'strength' },
-    { label: 'PRs', value: String(d.prs) },
-  )
-  if (!o.hideFood && d.protein && d.kcal) {
-    out.push({ label: 'Avg protein', value: d.protein, unit: 'G' }, { label: 'Avg calories', value: d.kcal, unit: 'KCAL', tone: 'activity' })
-  }
+/** The quiet lines under the week's day strip: training totals, then food averages unless hidden. */
+export function weekLines(d: WeekCardData, o: CardOptions = {}): string[] {
+  const work = [
+    d.volume ? `${d.volume} ${d.volumeUnit.toLowerCase()} lifted` : null,
+    d.time,
+    d.prs > 0 ? `${d.prs} ${d.prs === 1 ? 'PR' : 'PRs'}` : null,
+  ].filter(Boolean)
+  const out = work.length ? [work.join(' · ')] : []
+  if (!o.hideFood && d.protein && d.kcal) out.push(`${d.kcal} kcal · ${d.protein} g protein a day`)
   return out
 }
 

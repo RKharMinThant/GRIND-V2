@@ -46,8 +46,8 @@
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .tr-chip[aria-current='true'] {
-  color: var(--accent-ink);
-  background: var(--accent-dim);
+  color: var(--bg);
+  background: var(--text);
 }
 .tr-chip:focus-visible,
 .tr-link:focus-visible,
@@ -85,34 +85,12 @@
   inset: -14px -8px;
 }
 
-.tr-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-.tr-grid .dc {
-  min-height: 172px;
-}
-.tr-grid .dc-value {
-  flex-wrap: wrap;
-  font-size: 28px;
-}
-.tr-grid .dc-title,
-.tr-grid .dc-caption,
-.tr-grid .dc-empty-text {
+.tr-rows .mrow-title,
+.tr-rows .mrow-caption {
   overflow-wrap: anywhere;
 }
-
-@media (min-width: 720px) {
-  .tr-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-  }
-}
-@media (min-width: 1180px) {
-  .tr-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.tr-rows .mrow-title {
+  white-space: normal;
 }
 
 .tr-note {
@@ -270,41 +248,17 @@
   letter-spacing: inherit;
 }
 
-/* Stats: inset grouped rows, label left, value right */
+/* Stats: one inset grouped list, label left, value right */
 .dp-stats {
-  padding: 0 16px;
-}
-.dp-stats dl {
-  display: block;
   margin: 0;
-}
-.dp-stats dl > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  padding: 11px 0;
-  border-bottom: 0.5px solid var(--separator);
-  min-width: 0;
-}
-.dp-stats dl > div:last-child {
-  border-bottom: 0;
 }
 .dp-stats dt {
   font-family: var(--font);
   font-size: var(--fs-body);
-  letter-spacing: 0;
   color: var(--text);
 }
 .dp-stats dd {
   margin: 0;
-  text-align: right;
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-body);
-  color: var(--muted);
-  overflow-wrap: anywhere;
 }
 
 /* Actions */
@@ -354,7 +308,7 @@
   color: var(--muted);
 }
 .dp-day-diff.is-good {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 .dp-day-none {
   grid-column: 2 / 4;
@@ -410,12 +364,9 @@
   font-size: var(--fs-caption);
 }
 .dp-pr {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-dim);
-  font-size: var(--fs-caption);
+  font-size: var(--fs-footnote);
   font-weight: 600;
-  color: var(--accent-ink);
+  color: var(--text);
 }
 .dp-hist-row:not(:has(.dp-pr)) {
   grid-template-columns: 52px minmax(0, 1fr) auto;

@@ -3,7 +3,7 @@ import type { GrindAgeOk } from '../../health/grindAge'
 import { EMPTY_HEALTH_FIELDS } from '../../health/types'
 import type { LiftHistoryPoint } from '../overload'
 import type { Log, Meal } from '../../types/database'
-import { buildAgeCard, buildPrCard, buildWeekCard, buildWorkoutCard, liftUnit, prTargetIndex, streakForDay, weekStats, workoutStats } from './cardData'
+import { buildAgeCard, buildPrCard, buildWeekCard, buildWorkoutCard, liftUnit, prTargetIndex, streakForDay, weekLines, workoutStats } from './cardData'
 
 function log(over: Partial<Log> = {}): Log {
   return {
@@ -27,8 +27,10 @@ describe('workout card', () => {
   })
   it('hides health stats on request and caps at three', () => {
     const d = buildWorkoutCard(log({ avg_hr: 130, calories_kcal: 400, creatine_g: 5 }), 1)!
-    expect(workoutStats(d).map((s) => s.label)).toEqual(['Time', 'Avg HR', 'Calories'])
-    expect(workoutStats(d, { hideHealth: true }).map((s) => s.label)).toEqual(['Time', 'Protein', 'Creatine'])
+    expect(workoutStats(d).map((s) => s.label)).toEqual(['Avg heart rate', 'Calories', 'Protein'])
+    expect(workoutStats(d, { hideHealth: true }).map((s) => s.label)).toEqual(['Protein', 'Creatine'])
+    expect(workoutStats(d, { hideHealth: true }, true).map((s) => s.label)).toEqual(['Time', 'Protein', 'Creatine'])
+    expect(workoutStats(d)[0]).toEqual({ label: 'Avg heart rate', value: '130', unit: 'bpm' })
   })
 })
 
@@ -70,13 +72,19 @@ describe('week card', () => {
     expect(c.prs).toBe(1)
     expect(c.rangeLabel).toBe('Nov 23 – Nov 29')
     expect(c.protein).toBeNull()
+    // Mon 23 and Wed 25 trained; Tue 24 was a rest day
+    expect(c.days.map((d) => d.trained)).toEqual([true, false, true, false, false, false, false])
+    expect(c.days.map((d) => d.letter).join('')).toBe('MTWTFSS')
+    expect(c.days.map((d) => d.future)).toEqual([false, false, false, false, true, true, true])
+    expect(c.time).toBe('2h 20m')
+    expect(weekLines(c)).toEqual(['525 kg lifted · 2h 20m · 1 PR'])
   })
   it('averages food over days with food only', () => {
     const c = buildWeekCard({ ...base, meals: [meal('2026-11-23', 2000, 100), meal('2026-11-24', 2400, 140), meal('2026-11-01', 9999, 1)] })
     expect(c.kcal).toBe('2,200')
     expect(c.protein).toBe('120')
-    expect(weekStats(c, { hideFood: true })).toHaveLength(3)
-    expect(weekStats(c)).toHaveLength(5)
+    expect(weekLines(c, { hideFood: true })).toHaveLength(1)
+    expect(weekLines(c)[1]).toBe('2,200 kcal · 120 g protein a day')
   })
 })
 
@@ -108,10 +116,10 @@ describe('streak rule', () => {
     const base = { logs: [], date: '2026-11-18', weekStart: 1 as const, weeklyGoal: 4, streak: 6, history: [], unit: 'kg' as const, meals: null }
     const past = buildWeekCard({ ...base, today: '2026-11-25' })
     expect(past.streak).toBeNull()
-    expect(weekStats(past).map((s) => s.label)).not.toContain('Streak')
+    expect(past.current).toBe(false)
     const now = buildWeekCard({ ...base, date: '2026-11-25', today: '2026-11-25' })
     expect(now.streak).toBe(6)
-    expect(weekStats(now)[0].label).toBe('Streak')
+    expect(now.current).toBe(true)
   })
 })
 

@@ -20,8 +20,7 @@
   min-height: 28px;
   padding: 3px 10px;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
+  background: transparent;
   color: var(--accent-ink);
   font-family: var(--font);
   font-size: var(--fs-footnote);
@@ -29,7 +28,6 @@
   margin-left: auto;
 }
 .tc-table-btn[aria-expanded='true'] {
-  background: var(--fill);
   color: var(--text);
 }
 
@@ -393,7 +391,7 @@
   color: var(--muted);
 }
 .dc-delta.is-good {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 .dc-delta.is-bad {
   color: var(--danger-ink);
@@ -458,13 +456,13 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 16px;
   min-width: 0;
 }
 .mcp-head {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: 0 4px;
 }
 .mcp-title {
   font-family: var(--font);
@@ -486,29 +484,25 @@
   line-height: var(--lh-subhead);
   color: var(--muted);
 }
-.mcp-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-  margin: 0;
+.mcp-card {
+  padding: 16px;
 }
-.mcp-stats > div {
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  background: var(--surface-2);
+.mcp-stats {
+  margin: 0;
 }
 .mcp-stats dt {
   font-family: var(--font);
-  font-size: var(--fs-footnote);
-  letter-spacing: 0;
-  color: var(--muted);
+  font-size: var(--fs-body);
+  color: var(--text);
 }
 .mcp-stats dd {
-  margin: 2px 0 0;
-  font-family: var(--font);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs-callout);
-  color: var(--text);
+  margin: 0;
+}
+
+/* Trends rows: skeleton while data loads */
+.mrow--skeleton {
+  gap: 8px;
+  min-height: 108px;
 }
 
 @media (prefers-reduced-motion: reduce) {

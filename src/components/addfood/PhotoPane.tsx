@@ -178,7 +178,7 @@ export function PhotoPane({ visible, onAdd, onManual, onOpenSettings, onStatus, 
           <div>
             <p className="t-headline">Check what we found</p>
             <p className="t-footnote meal-confidence">
-              <span className="chip" data-confidence={confidence}>
+              <span data-confidence={confidence}>
                 Confidence: {CONFIDENCE_LABEL[confidence]}
               </span>
               {confidence === 'low' && <span> Check portions</span>}

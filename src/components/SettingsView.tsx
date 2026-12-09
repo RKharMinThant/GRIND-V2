@@ -306,9 +306,7 @@ function GeminiKeyGroup({ override, focus }: { override?: GeminiKeyStatus; focus
                   <span className="set-row-note">{keyUpdatedLabel(status?.updated_at ?? null)}</span>
                 )}
               </span>
-              <span className="set-chip" data-status="connected">
-                Active
-              </span>
+              <span className="list-row-value">Active</span>
             </div>
             <button type="button" className="list-row set-action" onClick={() => setReplacing(true)} disabled={busy}>
               Replace
@@ -461,6 +459,21 @@ export function SettingsView({
     setBirth(birthDate ?? '')
   }, [displayName, weeklyGoal, dailyStepGoal, birthDate])
 
+  const dirty =
+    name !== displayName ||
+    goal !== String(weeklyGoal) ||
+    stepGoal !== String(dailyStepGoal) ||
+    birth !== (birthDate ?? '')
+
+  function saveProfile() {
+    void save({
+      display_name: name.trim() || displayName,
+      weekly_goal: Math.min(14, Math.max(1, Number(goal) || 4)),
+      daily_step_goal: Math.min(100000, Math.max(1000, Math.round((Number(stepGoal) || 10000) / 500) * 500)),
+      ...(birth && birth !== (birthDate ?? '') ? { birth_date: birth } : {}),
+    })
+  }
+
   async function save(patch: ProfilePatch, quiet = false) {
     setSaving(true)
     setError(null)
@@ -574,12 +587,26 @@ export function SettingsView({
             Back
           </button>
         )}
-        <h1 className="page-title">Me</h1>
+        <div className="set-title-row">
+          <h1 className="page-title">Me</h1>
+          <button type="button" className="set-done" disabled={!dirty || saving} onClick={saveProfile}>
+            {saving ? 'Saving…' : saved && !dirty ? 'Saved' : 'Done'}
+          </button>
+        </div>
       </div>
 
       {desktop && <SettingsNav sections={sections} active={activeId} onJump={jumpTo} />}
 
-      <div className="set-main" ref={mainRef}>
+      <div
+        className="set-main"
+        ref={mainRef}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && dirty && !saving && e.target instanceof HTMLInputElement && e.target.closest('.set-group--tight')) {
+            e.preventDefault()
+            saveProfile()
+          }
+        }}
+      >
         <div className="set-profile">
           <span className="set-avatar" aria-hidden>
             {(name.trim() || email || 'G').charAt(0).toUpperCase()}
@@ -661,22 +688,6 @@ export function SettingsView({
             {error}
           </p>
         )}
-        <button
-          type="button"
-          className="btn btn-primary btn-full set-save"
-          disabled={saving}
-          onClick={() =>
-            void save({
-              display_name: name.trim() || displayName,
-              weekly_goal: Math.min(14, Math.max(1, Number(goal) || 4)),
-              daily_step_goal: Math.min(100000, Math.max(1000, Math.round((Number(stepGoal) || 10000) / 500) * 500)),
-              ...(birth && birth !== (birthDate ?? '') ? { birth_date: birth } : {}),
-            })
-          }
-        >
-          {saving ? 'Saving…' : saved ? 'Saved' : 'Save profile'}
-        </button>
-
         {onOpenTargets && (
           <Group
             title="Food targets"

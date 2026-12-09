@@ -1,9 +1,10 @@
-import type { Tone } from './canvas'
-
 export type CardKind = 'workout' | 'pr' | 'week' | 'age'
-export type CardStyle = 'photo' | 'sticker' | 'solid'
+/** Photo: the log photo behind the card (pure black without one). Sticker: transparent PNG. */
+export type CardStyle = 'photo' | 'sticker'
 
-export type Stat = { label: string; value: string; unit?: string; tone?: Tone }
+export type Stat = { label: string; value: string; unit?: string }
+
+export type WeekDay = { letter: string; trained: boolean; future: boolean }
 
 export type WorkoutCardData = {
   kind: 'workout'
@@ -37,6 +38,12 @@ export type WeekCardData = {
   sessions: number
   goal: number
   rangeLabel: string
+  /** The week holds today */
+  current: boolean
+  /** Monday-or-Sunday first, as the user's week starts */
+  days: WeekDay[]
+  /** Total logged training time, "4h 35m"; null when none logged */
+  time: string | null
   /** null when the week is not the current one (a streak is only true today) */
   streak: number | null
   volume: string | null

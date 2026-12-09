@@ -103,7 +103,7 @@ export function VitalsSection({ health }: { health: HealthState }) {
                 {t.id !== 'weight' && t.date !== today ? ` · ${friendlyDateShort(t.date)}` : ''}
               </span>
               {expanded && t.series.length > 1 && (
-                <Sparkline values={t.series} tone={t.tone === 'muted' ? 'accent' : t.tone} height={44} ariaLabel={`${t.label}, recent trend`} />
+                <Sparkline values={t.series} tone={t.tone === 'muted' ? 'activity' : t.tone} height={44} ariaLabel={`${t.label}, recent trend`} />
               )}
             </button>
           )

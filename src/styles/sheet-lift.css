@@ -150,7 +150,7 @@
 }
 
 .lift-summary-nums {
-  color: var(--accent-ink);
+  color: var(--muted);
   font-family: var(--font);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-subhead);

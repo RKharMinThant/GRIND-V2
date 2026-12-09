@@ -1,35 +1,8 @@
 /* ── Progress (a Trends segment) ───────────────────────────────────────────────
-   Health-style section headers over borderless cards; lime for training, strength orange
+   Health-style section headers over borderless cards; strength orange
    for lifting, activity teal for cardio. The Lifts rules (muscle-*, lift-trend,
    progress-empty) style LiftBoard on Train; classes below the "Lift progress detail
    sheet" marker belong to LiftProgressSheet. */
-
-/* Small tinted icon badge used on list rows */
-.icon-badge {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-  color: var(--muted);
-  background: var(--fill);
-}
-
-.icon-badge svg {
-  width: 18px;
-  height: 18px;
-}
-
-.icon-badge--strength {
-  color: var(--strength-ink);
-  background: color-mix(in srgb, var(--c-strength) 16%, transparent);
-}
-
-.icon-badge--activity {
-  color: var(--activity-ink);
-  background: color-mix(in srgb, var(--c-activity) 16%, transparent);
-}
 
 .unit {
   font-family: var(--font);
@@ -84,28 +57,13 @@
 }
 
 .load-row .load-chip {
-  padding: 2px 8px;
-  font-family: var(--font);
   font-variant-numeric: tabular-nums;
-  font-size: 10.5px;
-  line-height: 1.3;
-  background: var(--fill);
   color: var(--muted);
-}
-
-.load-row .load-chip--steady {
-  background: var(--accent-dim);
-  color: var(--accent-ink);
-}
-
-.load-row .load-chip--ramping {
-  background: color-mix(in srgb, var(--warn) 20%, transparent);
-  color: var(--warn-ink);
 }
 
 .load-status-text {
   flex: 0 0 100%;
-  padding-left: 44px;
+  
   color: var(--muted);
 }
 
@@ -273,7 +231,7 @@
 }
 
 .lift-trend.status-up {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 
 .lift-trend.status-down {
@@ -307,13 +265,6 @@
   background: var(--surface-2);
 }
 
-.lift-delta-banner.status-up {
-  background: var(--accent-dim);
-}
-
-.lift-delta-banner.status-down {
-  background: var(--danger-dim);
-}
 
 .lift-delta-arrow {
   font-size: 1.6rem;
@@ -324,7 +275,7 @@
 }
 
 .lift-delta-banner.status-up .lift-delta-arrow {
-  color: var(--accent-ink);
+  color: var(--good-ink);
 }
 
 .lift-delta-banner.status-down .lift-delta-arrow {
@@ -427,7 +378,7 @@
   max-width: 22px;
   min-height: 4px;
   border-radius: 3px 3px 0 0;
-  background: var(--accent);
+  background: var(--c-strength);
   transition: height 280ms var(--ease-out);
 }
 

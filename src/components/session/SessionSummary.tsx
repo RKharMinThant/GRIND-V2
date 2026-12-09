@@ -38,14 +38,14 @@ type Props = {
   onDone: () => void
 }
 
-function Tile({ label, value, unit }: { label: string; value: string; unit?: string }) {
+function Stat({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
-    <div className="session-tile">
-      <p className="label">{label}</p>
-      <p className="session-tile-value num">
+    <div className="list-row session-stat">
+      <span>{label}</span>
+      <span className="list-row-value num">
         {value}
-        {unit && <span className="unit"> {unit}</span>}
-      </p>
+        {unit && ` ${unit}`}
+      </span>
     </div>
   )
 }
@@ -94,14 +94,14 @@ export function SessionSummary({ draft, now, weightUnit, prs, save, skipped = []
 
       <div className="session-body" ref={ref} tabIndex={-1}>
         <div className="session-col session-col--summary">
-          <div className="session-tiles">
-            <Tile label="Duration" value={duration} unit={hours > 0 ? 'h:mm' : 'min'} />
-            <Tile label="Volume" value={totals.volume.toLocaleString('en-US')} unit={weightUnit} />
-            <Tile label="Sets done" value={String(totals.sets)} />
+          <div className="list-group">
+            <Stat label="Duration" value={duration} unit={hours > 0 ? 'h:mm' : 'min'} />
+            <Stat label="Volume" value={totals.volume.toLocaleString('en-US')} unit={weightUnit} />
+            <Stat label="Sets done" value={String(totals.sets)} />
           </div>
 
           <section className="session-prs" aria-label="Personal records" aria-busy={prs === null}>
-            <h3 className="label">Personal records</h3>
+            <h3 className="session-prs-title">Personal records</h3>
             {prs === null ? (
               <p className="session-note">Checking your history.</p>
             ) : prs.length === 0 ? (
@@ -110,7 +110,6 @@ export function SessionSummary({ draft, now, weightUnit, prs, save, skipped = []
               <ul className="session-pr-list">
                 {prs.map((p) => (
                   <li key={p.liftKey} className="session-pr">
-                    <span className="session-pr-badge">PR</span>
                     <span className="session-pr-main">
                       <span className="session-pr-name">{p.liftName}</span>
                       <span className="session-pr-detail num">{p.labels.join(' · ')}</span>

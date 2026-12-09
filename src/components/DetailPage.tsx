@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 type Props = {
   title: string
-  /** Mono line under the title, e.g. the muscle group */
+  /** Line under the title, e.g. the muscle group */
   subtitle?: ReactNode
   /** Title of the tab this page was opened from (the Back label) */
   backLabel: string
@@ -52,20 +52,18 @@ export function DetailBlock({ order, children, className }: { order: number; chi
   )
 }
 
-/** Stats as an outlined label/value grid */
+/** Stats as one inset grouped list: label left, value right */
 export function StatsCard({ stats, label = 'Stats' }: { stats: [string, string][]; label?: string }) {
   if (!stats.length) return null
   return (
-    <section className="card dp-stats" aria-label={label}>
-      <dl>
-        {stats.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <dl className="list-group dp-stats" aria-label={label}>
+      {stats.map(([k, v]) => (
+        <div key={k} className="list-row">
+          <dt>{k}</dt>
+          <dd className="list-row-value">{v}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
