@@ -288,75 +288,6 @@
 }
 
 /* ── Data card ─────────────────────────────────────────────────────────────── */
-.dc {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  width: 100%;
-  min-width: 0;
-  padding: 16px;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-  transition: transform 0.12s ease-out;
-  -webkit-tap-highlight-color: transparent;
-}
-.dc:active {
-  transform: scale(0.97);
-}
-.dc:focus-visible {
-  outline: 2px solid var(--accent-ink);
-  outline-offset: 2px;
-}
-.dc .ms {
-  margin-top: auto;
-  padding-top: 10px;
-  box-sizing: content-box;
-}
-.dc-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-}
-.dc-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-family: var(--font);
-  font-size: var(--fs-subhead);
-  line-height: var(--lh-subhead);
-  font-weight: 600;
-  letter-spacing: 0;
-  color: var(--mc-ink, var(--accent-ink));
-}
-.dc-icon {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.dc-chev {
-  flex: none;
-  width: 7px;
-  height: 12px;
-  fill: none;
-  stroke: var(--muted-2);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .dc-value,
 .mcp-value {
   font-family: var(--font-num);
@@ -369,9 +300,6 @@
   align-items: baseline;
   gap: 5px;
   font-variant-numeric: tabular-nums;
-}
-.dc-value--empty {
-  color: var(--muted-2);
 }
 .dc-unit {
   font-family: var(--font);
@@ -410,37 +338,6 @@
 }
 
 /* Skeleton: opacity pulse only */
-.dc--skeleton {
-  cursor: default;
-  min-height: 150px;
-}
-.dc--skeleton:active {
-  transform: none;
-}
-.dc-sk {
-  display: block;
-  border-radius: var(--radius-xs);
-  background: var(--fill);
-  animation: dc-pulse 1.4s ease-in-out infinite;
-}
-.dc-sk--title {
-  width: 40%;
-  height: 10px;
-}
-.dc-sk--value {
-  width: 60%;
-  height: 28px;
-  margin-top: 4px;
-}
-.dc-sk--delta {
-  width: 75%;
-  height: 10px;
-}
-.dc-sk--spark {
-  width: 100%;
-  height: 36px;
-  margin-top: auto;
-}
 @keyframes dc-pulse {
   0%,
   100% {

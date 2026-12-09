@@ -42,12 +42,10 @@ function setThemeAttributes(resolved: ResolvedTheme): void {
     meta.setAttribute('name', 'theme-color')
     document.head.appendChild(meta)
   }
-  // The marketing site (route "/") keeps its own colours; the app uses the system ones
-  const marketing = location.pathname === '/'
   const dark = resolved === 'dark'
   meta.setAttribute(
     'content',
-    marketing ? (dark ? '#07080A' : '#F3F5EC') : dark ? '#0B0C0A' : '#F1F3EC',
+    dark ? '#000000' : '#F2F2F7',
   )
 }
 

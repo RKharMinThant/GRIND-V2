@@ -1,170 +1,77 @@
-import type { ReactNode } from 'react'
 import frameSrc from '../assets/iphone-frame-portrait.png'
+import type { ResolvedTheme } from '../lib/theme'
 
-/**
- * Real device chrome (src/assets/iphone-frame-portrait.png) over a screen layer.
- * Screen insets measured from the PNG transparent hole.
- */
-function PhoneChrome({ children, className = '' }: { children: ReactNode; className?: string }) {
+/** Screens captured from the real app (/preview fixtures) at 390 x 803, 2x, one per theme. */
+export type ScreenId = 'home' | 'session' | 'trends' | 'food' | 'settings'
+
+type Props = {
+  screen: ScreenId
+  theme: ResolvedTheme
+  /** What the screen shows, for screen readers */
+  alt: string
+  /** The hero phone loads first; the rest wait until they are near */
+  priority?: boolean
+  className?: string
+}
+
+function StatusBar() {
   return (
-    <div className={`mkt-device ${className}`.trim()} aria-hidden>
-      <div className="mkt-device-stage">
-        <div className="mkt-device-screen">
-          <div className="mkt-status-bar">
-            <span className="mkt-status-time">9:41</span>
-            <span className="mkt-status-trail">
-              <span className="mkt-status-signal" />
-              <span className="mkt-status-wifi" />
-              <span className="mkt-status-battery" />
-            </span>
-          </div>
-          <div className="mkt-screen-body">{children}</div>
-          <div className="mkt-home-indicator" />
-        </div>
-        <img
-          className="mkt-device-frame"
-          src={frameSrc}
-          alt=""
-          width={502}
-          height={1036}
-          draggable={false}
-        />
-      </div>
+    <div className="mkt-status" aria-hidden>
+      <span className="mkt-status-time">9:41</span>
+      <span className="mkt-status-icons">
+        <svg viewBox="0 0 18 12" width="17" height="11">
+          <rect x="0" y="8" width="3" height="4" rx="1" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+          <rect x="10" y="3" width="3" height="9" rx="1" />
+          <rect x="15" y="0" width="3" height="12" rx="1" />
+        </svg>
+        <svg viewBox="0 0 16 12" width="15" height="11">
+          <path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .4 10.4 10.4 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4Z" />
+          <path d="M8 5.6c1.4 0 2.7.5 3.6 1.4l1.2-1.3A7 7 0 0 0 8 3.8a7 7 0 0 0-4.8 1.9L4.4 7A5.2 5.2 0 0 1 8 5.6Z" />
+          <path d="M8 9.1c.5 0 1 .2 1.3.5L8 11 6.7 9.6c.3-.3.8-.5 1.3-.5Z" />
+        </svg>
+        <svg viewBox="0 0 27 12" width="25" height="11">
+          <rect
+            x="0.5"
+            y="0.5"
+            width="22"
+            height="11"
+            rx="3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.4"
+          />
+          <rect x="2" y="2" width="19" height="8" rx="2" />
+          <path d="M24.5 4v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fillOpacity="0.4" />
+        </svg>
+      </span>
     </div>
   )
 }
 
-export function PhoneHomeFrame() {
+/**
+ * A real app screen inside the iPhone frame (src/assets/iphone-frame-portrait.png, 502 x 1036).
+ * The frame is drawn over the screen by .mkt-device::after; the screen's insets are measured
+ * from the PNG's transparent hole.
+ */
+export function PhoneScreen({ screen, theme, alt, priority = false, className = '' }: Props) {
   return (
-    <PhoneChrome className="mkt-device--home">
-      <div className="mkt-screen-home">
-        <div className="mkt-screen-eyebrow">Tue, Jul 14</div>
-        <div className="mkt-screen-greeting">
-          Good evening, <em>Andrew</em>
-        </div>
-
-        <div className="mkt-screen-hero">
-          <div className="mkt-screen-hero-main">
-            <div className="mkt-screen-label">Current streak</div>
-            <div className="mkt-screen-streak">12</div>
-            <p className="mkt-screen-hero-note">12 days locked in.</p>
-          </div>
-          <div className="mkt-screen-ring-wrap">
-            <div className="mkt-screen-ring" />
-            <span className="mkt-screen-ring-label">
-              4<span>/5</span>
-            </span>
-          </div>
-          <div className="mkt-screen-actions">
-            <span className="mkt-screen-badge-live">
-              <span className="mkt-screen-live-dot" />
-              Today open
-            </span>
-            <span className="mkt-screen-pill mkt-screen-pill--lime">+ Log session</span>
-            <span className="mkt-screen-pill">Rest day</span>
-          </div>
-        </div>
-
-        <div className="mkt-screen-week">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
-            <div key={`${d}-${i}`} className={`mkt-screen-day${i < 4 || i === 5 ? ' is-done' : ''}${i === 1 ? ' is-today' : ''}`}>
-              <span>{d}</span>
-              <i />
-            </div>
-          ))}
-        </div>
-
-        <div className="mkt-screen-card mkt-screen-card--rest">
-          <span className="mkt-screen-card-kicker">Recovery</span>
-          <span className="mkt-screen-card-title">Rest day</span>
-          <span className="mkt-screen-card-meta">Yesterday · streak held</span>
-        </div>
-
-        <div className="mkt-screen-dock">
-          <span className="is-on" />
-          <span />
-          <span className="mkt-screen-dock-plus">+</span>
-          <span />
-          <span />
-        </div>
+    <div className={`mkt-device ${className}`.trim()} style={{ ['--frame' as string]: `url(${frameSrc})` }}>
+      <div className="mkt-device-screen">
+        <StatusBar />
+        <img
+          className="mkt-device-shot"
+          src={`/marketing/${screen}-${theme}.webp`}
+          alt={alt}
+          width={780}
+          height={1606}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          // React 19 passes fetchPriority through to the attribute
+          fetchPriority={priority ? 'high' : 'auto'}
+          draggable={false}
+        />
       </div>
-    </PhoneChrome>
-  )
-}
-
-export function PhoneProgressFrame() {
-  return (
-    <PhoneChrome className="mkt-device--progress">
-      <div className="mkt-screen-progress">
-        <div className="mkt-screen-bar">
-          <div>
-            <div className="mkt-screen-title">Progress</div>
-            <div className="mkt-screen-sub">Working sets by muscle</div>
-          </div>
-          <span className="mkt-screen-pill mkt-screen-pill--lime mkt-screen-pill--sm">Add lift</span>
-        </div>
-
-        <div className="mkt-screen-chart-block">
-          <div className="mkt-screen-chart-label">Last 4 weeks</div>
-          <div className="mkt-screen-chart">
-            {[
-              { h: 42, n: 3, l: 'W1' },
-              { h: 58, n: 4, l: 'W2' },
-              { h: 50, n: 3, l: 'W3' },
-              { h: 86, n: 5, l: 'W4' },
-            ].map((b) => (
-              <div key={b.l} className="mkt-screen-chart-col">
-                <div className="mkt-screen-chart-track">
-                  <div className="mkt-screen-chart-fill" style={{ height: `${b.h}%` }} />
-                </div>
-                <span className="mkt-screen-chart-n">{b.n}</span>
-                <span className="mkt-screen-chart-l">{b.l}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="mkt-screen-group">
-          <div className="mkt-screen-group-head">
-            <span>Chest</span>
-            <span className="mkt-screen-group-count">2</span>
-          </div>
-          <div className="mkt-screen-lift">
-            <div>
-              <div className="mkt-screen-lift-name">Bench Press</div>
-              <div className="mkt-screen-lift-nums">
-                <span className="up">↑</span> 3×8 @ 60 kg
-              </div>
-              <div className="mkt-screen-lift-when">2d ago</div>
-            </div>
-            <span className="mkt-screen-badge">+2.5 kg</span>
-          </div>
-          <div className="mkt-screen-lift">
-            <div>
-              <div className="mkt-screen-lift-name">Incline Press</div>
-              <div className="mkt-screen-lift-nums">15 · 12 · 10 @ 30 kg</div>
-              <div className="mkt-screen-lift-when">Today</div>
-            </div>
-            <span className="mkt-screen-badge mkt-screen-badge--hold">Hold</span>
-          </div>
-        </div>
-
-        <div className="mkt-screen-group mkt-screen-group--dim">
-          <div className="mkt-screen-group-head">
-            <span>Back</span>
-            <span className="mkt-screen-group-count">1</span>
-          </div>
-          <div className="mkt-screen-lift">
-            <div>
-              <div className="mkt-screen-lift-name">Lat Pulldown</div>
-              <div className="mkt-screen-lift-nums">
-                <span className="up">↑</span> 3×10 @ 45 kg
-              </div>
-            </div>
-            <span className="mkt-screen-badge">+5 kg</span>
-          </div>
-        </div>
-      </div>
-    </PhoneChrome>
+    </div>
   )
 }

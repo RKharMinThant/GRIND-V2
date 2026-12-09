@@ -1,45 +1,40 @@
 import { Link } from 'react-router-dom'
 import { ThemeIconButton } from '../components/ThemeControls'
 import type { ResolvedTheme, ThemePreference } from '../lib/theme'
-import { useScrollProgress } from './useScrollProgress'
 import { Logo } from '../components/brand/Logo'
 
 type Props = {
   resolved: ResolvedTheme
   preference: ThemePreference
   onThemeCycle: () => void
+  primaryLabel: string
 }
 
-export function MarketingNav({ resolved, preference, onThemeCycle }: Props) {
-  const progress = useScrollProgress()
+export const NAV_LINKS = [
+  ['#log', 'Log'],
+  ['#progress', 'Progress'],
+  ['#fuel', 'Fuel'],
+  ['#privacy', 'Privacy'],
+] as const
 
+export function MarketingNav({ resolved, preference, onThemeCycle, primaryLabel }: Props) {
   return (
-    <header className="mkt-nav">
-      <div
-        className="mkt-scroll-progress"
-        style={{ transform: `scaleX(${progress})` }}
-        aria-hidden
-      />
-      <div className="mkt-nav-inner">
-        <a href="#top" className="mkt-logo" aria-label="GRIND home">
-          <Logo height={22} title="" />
+    <header className="nav mkt-nav">
+      <div className="wrap mkt-wrap mkt-nav-inner">
+        <a href="#top" className="mkt-logo" aria-label="GRIND, back to top">
+          <Logo height={18} title="" />
         </a>
-        <nav className="mkt-nav-links" aria-label="Marketing">
-          <a href="#features">Features</a>
-          <a href="#progress">Progress</a>
-          <a href="#privacy">Privacy</a>
+        <nav className="mkt-nav-links" aria-label="Sections">
+          {NAV_LINKS.map(([href, label]) => (
+            <a key={href} href={href}>
+              {label}
+            </a>
+          ))}
         </nav>
         <div className="mkt-nav-actions">
-          <ThemeIconButton
-            resolved={resolved}
-            preference={preference}
-            onCycle={onThemeCycle}
-          />
-          <Link to="/app" className="mkt-btn mkt-btn--ghost">
-            Open app
-          </Link>
-          <Link to="/app" className="mkt-btn mkt-btn--primary mkt-nav-cta">
-            Start free
+          <ThemeIconButton resolved={resolved} preference={preference} onCycle={onThemeCycle} />
+          <Link to="/app" className="mkt-btn mkt-btn--primary mkt-btn--sm">
+            {primaryLabel}
           </Link>
         </div>
       </div>

@@ -14,8 +14,8 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="GRIND" />
-    <meta name="theme-color" content="#F3F5EC" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#07080A" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Sessions, progressive overload, and rest days — private by default."
@@ -41,17 +41,6 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <script>
-      // Outfit is only for the marketing site (route "/"); the app uses the system font.
-      if (location.pathname === '/') {
-        var o = document.createElement('link')
-        o.id = 'outfit-font'
-        o.rel = 'stylesheet'
-        o.href =
-          'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap'
-        document.head.appendChild(o)
-      }
-    </script>
     <title>GRIND — Show up. Log the work. Repeat.</title>
     <!-- Prevent theme flash before React boots -->
     <script>
@@ -73,12 +62,7 @@
             meta.setAttribute('name', 'theme-color')
             document.head.appendChild(meta)
           }
-          // The marketing site (route "/") keeps its own colours; the app uses the system ones
-          var marketing = location.pathname === '/'
-          meta.setAttribute(
-            'content',
-            marketing ? (dark ? '#07080A' : '#F3F5EC') : dark ? '#0B0C0A' : '#F1F3EC',
-          )
+          meta.setAttribute('content', dark ? '#000000' : '#F2F2F7')
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark')
         }

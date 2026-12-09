@@ -30,3 +30,4 @@ supabase/.branches
 # Google OAuth client credential downloads (contain the client secret)
 Grind-V2-Google-Health-Api.json
 client_secret*.json
+.taste-skill/
